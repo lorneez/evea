@@ -279,39 +279,76 @@ export default function CartPage() {
           </p>
         </div>
 
-        {/* spotlight: a cone of light from the top of the site down onto
-            the hovered/tapped item, with a pool of glow where it lands */}
+        {/* spotlight: a soft cone of light from the top of the site down
+            onto the hovered/tapped item, with a pool of glow where it
+            lands. Every layer is feathered (blur + horizontal mask) so
+            no edge reads as cut out — the light melts into the scene. */}
         {activeSpot && geom && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10">
+            {/* soft source glow where the light enters, top of the site */}
+            <div
+              className="absolute top-0 rounded-[50%] bg-[radial-gradient(closest-side,rgba(255,250,228,0.95),rgba(255,244,205,0.45)_55%,rgba(255,244,205,0)_75%)] blur-[10px]"
+              style={{
+                left: `${geom.cxPct - 7}%`,
+                width: "14%",
+                height: "9%",
+                transform: "translateY(-45%)",
+              }}
+            />
+            {/* wide ambient wash: melts the beam into the scene */}
+            <div
+              className="anim-beam-wash absolute top-0"
+              style={{
+                left: `${geom.cxPct - Math.max(20, geom.widthPct * 2.2)}%`,
+                width: `${Math.max(40, geom.widthPct * 4.4)}%`,
+                height: `${geom.bottomPct}%`,
+                filter: "blur(30px)",
+                background:
+                  "linear-gradient(180deg, rgba(255,247,218,0.30) 0%, rgba(255,242,200,0.30) 55%, rgba(255,236,186,0.42) 100%)",
+              }}
+            />
+            {/* outer beam: soft trapezoid, heavily feathered edges */}
             <div
               className="anim-beam absolute top-0"
               style={{
-                left: `${geom.cxPct - Math.max(10, geom.widthPct * 1.15)}%`,
-                width: `${Math.max(20, geom.widthPct * 2.3)}%`,
+                left: `${geom.cxPct - Math.max(14, geom.widthPct * 1.5)}%`,
+                width: `${Math.max(28, geom.widthPct * 3.0)}%`,
                 height: `${geom.bottomPct}%`,
-                clipPath: "polygon(46% 0, 54% 0, 100% 100%, 0% 100%)",
+                clipPath: "polygon(43% 0, 57% 0, 100% 100%, 0% 100%)",
+                filter: "blur(16px)",
+                WebkitMaskImage:
+                  "linear-gradient(90deg, transparent 0%, black 22%, black 78%, transparent 100%)",
+                maskImage:
+                  "linear-gradient(90deg, transparent 0%, black 22%, black 78%, transparent 100%)",
                 background:
-                  "linear-gradient(180deg, rgba(255,246,214,0.15) 0%, rgba(255,240,196,0.5) 55%, rgba(255,233,176,0.72) 100%)",
+                  "linear-gradient(180deg, rgba(255,247,218,0.28) 0%, rgba(255,241,198,0.62) 55%, rgba(255,234,178,0.85) 100%)",
               }}
             />
+            {/* bright core: narrower, strongest at the item */}
             <div
-              className="anim-beam absolute top-0"
+              className="anim-beam-core absolute top-0"
               style={{
-                left: `${geom.cxPct - Math.max(4, geom.widthPct * 0.45)}%`,
-                width: `${Math.max(8, geom.widthPct * 0.9)}%`,
+                left: `${geom.cxPct - Math.max(6, geom.widthPct * 0.6)}%`,
+                width: `${Math.max(12, geom.widthPct * 1.2)}%`,
                 height: `${geom.bottomPct}%`,
-                clipPath: "polygon(48% 0, 52% 0, 82% 100%, 18% 100%)",
+                clipPath: "polygon(46% 0, 54% 0, 88% 100%, 12% 100%)",
+                filter: "blur(9px)",
+                WebkitMaskImage:
+                  "linear-gradient(90deg, transparent 0%, black 20%, black 80%, transparent 100%)",
+                maskImage:
+                  "linear-gradient(90deg, transparent 0%, black 20%, black 80%, transparent 100%)",
                 background:
-                  "linear-gradient(180deg, rgba(255,250,228,0.55) 0%, rgba(255,244,205,0.75) 60%, rgba(255,238,190,0.9) 100%)",
+                  "linear-gradient(180deg, rgba(255,251,232,0.70) 0%, rgba(255,245,208,0.85) 60%, rgba(255,239,192,0.98) 100%)",
               }}
             />
+            {/* glow pool where the light lands — wider and warmer */}
             <div
-              className="anim-glow-pool absolute rounded-[50%] bg-[radial-gradient(closest-side,rgba(255,240,196,0.85),rgba(255,240,196,0)_72%)] blur-[6px]"
+              className="anim-glow-pool absolute rounded-[50%] bg-[radial-gradient(closest-side,rgba(255,243,203,0.98),rgba(255,240,196,0.55)_55%,rgba(255,240,196,0)_78%)] blur-[10px]"
               style={{
                 left: `${geom.cxPct}%`,
-                top: `${geom.bottomPct - 4}%`,
-                width: `${Math.max(16, geom.widthPct * 2.1)}%`,
-                aspectRatio: "2.6 / 1",
+                top: `${geom.bottomPct - 5}%`,
+                width: `${Math.max(24, geom.widthPct * 2.7)}%`,
+                aspectRatio: "2.2 / 1",
               }}
             />
           </div>
@@ -347,14 +384,14 @@ export default function CartPage() {
                   }}
                   className={cn(
                     "group relative block w-full transition-all duration-300 focus-visible:outline-2 focus-visible:outline-burgundy",
-                    isActive && "z-30 scale-[1.06]"
+                    isActive && "z-30 scale-[1.08] brightness-[1.05]"
                   )}
                 >
                   <div
                     className={cn(
                       "overflow-hidden border shadow-[0_24px_45px_-18px_rgba(48,43,44,0.55)] transition-shadow duration-300",
                       isActive
-                        ? "border-burgundy/60 shadow-[0_0_0_3px_rgba(255,240,196,0.9),0_28px_55px_-18px_rgba(48,43,44,0.6)]"
+                        ? "border-burgundy/60 shadow-[0_0_46px_8px_rgba(255,236,190,0.85),0_0_0_3px_rgba(255,240,196,0.95),0_28px_55px_-18px_rgba(48,43,44,0.6)]"
                         : "border-line/60"
                     )}
                   >

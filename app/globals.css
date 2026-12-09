@@ -187,22 +187,38 @@ body {
 
 /* ---- nightstand spotlight ---- */
 @keyframes beam-shimmer {
-  0%, 100% { opacity: 0.7; }
+  0%, 100% { opacity: 0.88; }
+  50% { opacity: 1; }
+}
+@keyframes beam-core-shimmer {
+  0%, 100% { opacity: 0.92; }
+  50% { opacity: 1; }
+}
+@keyframes beam-wash-drift {
+  0%, 100% { opacity: 0.8; }
   50% { opacity: 1; }
 }
 @keyframes glow-pulse {
-  0%, 100% { opacity: 0.55; transform: translateX(-50%) scale(1); }
-  50% { opacity: 0.85; transform: translateX(-50%) scale(1.07); }
+  0%, 100% { opacity: 0.78; transform: translateX(-50%) scale(1); }
+  50% { opacity: 1; transform: translateX(-50%) scale(1.08); }
 }
 .anim-beam {
-  animation: beam-shimmer 5s ease-in-out infinite;
+  animation: beam-shimmer 6s ease-in-out infinite;
+}
+.anim-beam-core {
+  animation: beam-core-shimmer 4.5s ease-in-out infinite;
+}
+.anim-beam-wash {
+  animation: beam-wash-drift 7.5s ease-in-out infinite;
 }
 .anim-glow-pool {
-  animation: glow-pulse 5s ease-in-out infinite;
+  animation: glow-pulse 6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .anim-beam,
+  .anim-beam-core,
+  .anim-beam-wash,
   .anim-glow-pool {
     animation: none !important;
   }

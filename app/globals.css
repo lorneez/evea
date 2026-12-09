@@ -185,7 +185,29 @@ body {
   }
 }
 
-/* ---- living mesh: parallax, glow, mood + time-of-day ---- */
+/* ---- nightstand spotlight ---- */
+@keyframes beam-shimmer {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.55; transform: translateX(-50%) scale(1); }
+  50% { opacity: 0.85; transform: translateX(-50%) scale(1.07); }
+}
+.anim-beam {
+  animation: beam-shimmer 5s ease-in-out infinite;
+}
+.anim-glow-pool {
+  animation: glow-pulse 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-beam,
+  .anim-glow-pool {
+    animation: none !important;
+  }
+}
+
 .mesh-root {
   --mx: 0;
   --my: 0;

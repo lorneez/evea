@@ -1,0 +1,192 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import ProductArt from "@/components/product-art";
+import { Button } from "@/components/ui/button";
+import { money, NIGHT_EDIT, PRODUCTS } from "@/lib/data";
+import { useShop } from "@/lib/store";
+
+type Option = { label: string; note?: string; points: Record<string, number> };
+type Question = { id: string; prompt: string; options: Option[] };
+
+const QUESTIONS: Question[] = [
+  {
+    id: "evening",
+    prompt: "what is the evening for?",
+    options: [
+      { label: "winding down, properly", points: { "sleep-mask": 2, "night-edit": 1 } },
+      { label: "resetting my skin", points: { moisturizer: 2, "night-edit": 1 } },
+      { label: "one small, good habit", points: { "no-001": 2 } },
+      { label: "keeping the routine on the road", points: { "travel-case": 2, "night-edit": 1 } },
+    ],
+  },
+  {
+    id: "bothers",
+    prompt: "what bothers you most at night?",
+    options: [
+      { label: "dry, tight lips by morning", points: { "no-001": 3 } },
+      { label: "skin that feels thirsty", points: { moisturizer: 3 } },
+      { label: "light waking me too early", points: { "sleep-mask": 3 } },
+      { label: "my routine falling apart when I travel", points: { "travel-case": 3 } },
+    ],
+  },
+  {
+    id: "how-much",
+    prompt: "how much ritual do you want?",
+    options: [
+      { label: "one step, every night", points: { "no-001": 2, moisturizer: 1 } },
+      { label: "two steps, done well", points: { moisturizer: 2, "sleep-mask": 1 } },
+      { label: "the full evening", points: { "night-edit": 3, "sleep-mask": 1 } },
+    ],
+  },
+  {
+    id: "start",
+    prompt: "where do you want to start?",
+    options: [
+      { label: "the smallest spend", points: { "no-001": 2 } },
+      { label: "the core of it", points: { moisturizer: 2, "no-001": 1 } },
+      { label: "everything, at once", points: { "night-edit": 3 } },
+    ],
+  },
+];
+
+const ALL = [...PRODUCTS, NIGHT_EDIT];
+
+export default function Quiz() {
+  const { addToBag, setBagOpen, justAdded } = useShop();
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState<number[]>([]);
+
+  const result = useMemo(() => {
+    if (answers.length < QUESTIONS.length) return null;
+    const scores: Record<string, number> = {};
+    QUESTIONS.forEach((q, i) => {
+      const opt = q.options[answers[i]];
+      Object.entries(opt.points).forEach(([id, pts]) => {
+        scores[id] = (scores[id] ?? 0) + pts;
+      });
+    });
+    const winner = ALL.map((p) => p).sort(
+      (a, b) => (scores[b.id] ?? 0) - (scores[a.id] ?? 0)
+    )[0];
+    return { product: winner, scores };
+  }, [answers]);
+
+  function choose(i: number) {
+    const next = [...answers, i];
+    setAnswers(next);
+    if (next.length < QUESTIONS.length) setStep(step + 1);
+  }
+
+  function restart() {
+    setAnswers([]);
+    setStep(0);
+  }
+
+  const reason = useMemo(() => {
+    if (!result) return "";
+    const picks = QUESTIONS.map((q, i) => q.options[answers[i]].label);
+    const { product } = result;
+    const bits: Record<string, string> = {
+      "no-001": `you asked for ${picks[2].toLowerCase()} and named ${picks[1].toLowerCase()} — no. 001 is the one-step answer.`,
+      moisturizer: `you're resetting skin, and ${picks[1].toLowerCase()} points straight at barrier care overnight.`,
+      "sleep-mask": `the evening is for winding down, and light is what's waking you — darkness first, everything else second.`,
+      "travel-case": `your routine travels or it falls apart — this keeps the whole ritual orderly, anywhere.`,
+      "night-edit": `you want ${picks[2].toLowerCase()} and to start with everything at once — so, everything, in one box.`,
+    };
+    return bits[product.id] ?? "it fits what you described.";
+  }, [result, answers]);
+
+  if (result) {
+    const { product } = result;
+    const added = justAdded === product.id;
+    return (
+      <div
+        key="result"
+        className="anim-fade-up grid gap-8 rounded-[26px] border border-line/60 bg-[#fffdfb]/70 p-6 backdrop-blur-sm sm:grid-cols-[280px_1fr] sm:p-10"
+      >
+        <ProductArt art={product.art} className="aspect-[4/5] w-full rounded-[18px]" />
+        <div className="flex flex-col justify-center">
+          <p className="text-[11px] tracking-[0.22em] uppercase text-rose-deep">
+            your recommendation
+          </p>
+          <h2 className="mt-2 font-display text-[36px] leading-[1.05] text-charcoal lowercase sm:text-[44px]">
+            {product.name}
+          </h2>
+          <p className="mt-1 text-[15px] text-charcoal-soft">
+            {product.no} · {money(product.price)}
+            {product.compareAt && (
+              <span className="ml-2 line-through">{money(product.compareAt)}</span>
+            )}
+          </p>
+          <p className="mt-4 max-w-md text-[16px] leading-relaxed text-charcoal">
+            {reason}
+          </p>
+          <p className="mt-3 max-w-md text-[15px] leading-relaxed text-charcoal-soft">
+            {product.detail}
+          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-4">
+            <Button
+              size="lg"
+              onClick={() => {
+                addToBag(product);
+                window.setTimeout(() => setBagOpen(true), 350);
+              }}
+            >
+              {added ? "added to your bag ✓" : `add to bag — ${money(product.price)}`}
+            </Button>
+            <button
+              type="button"
+              onClick={restart}
+              className="text-sm text-burgundy underline decoration-burgundy/40 underline-offset-4 transition-colors hover:text-burgundy-deep"
+            >
+              retake the quiz
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const q = QUESTIONS[step];
+  return (
+    <div>
+      <div className="mb-8 flex items-center gap-3" aria-label={`question ${step + 1} of ${QUESTIONS.length}`}>
+        {QUESTIONS.map((_, i) => (
+          <span
+            key={i}
+            className={`h-[3px] flex-1 rounded-full transition-colors duration-500 ${
+              i <= step ? "bg-burgundy" : "bg-line"
+            }`}
+          />
+        ))}
+        <span className="ml-2 whitespace-nowrap text-[13px] tracking-[0.14em] text-charcoal-soft">
+          {step + 1} / {QUESTIONS.length}
+        </span>
+      </div>
+
+      <div key={step} className="quiz-step">
+        <h2 className="font-display text-[36px] leading-[1.05] text-charcoal lowercase sm:text-[46px]">
+          {q.prompt}
+        </h2>
+        <div className="mt-8 grid gap-3 sm:grid-cols-2">
+          {q.options.map((opt, i) => (
+            <button
+              key={opt.label}
+              type="button"
+              onClick={() => choose(i)}
+              className="group rounded-2xl border border-line bg-[#fffdfb]/70 px-5 py-5 text-left backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-burgundy/50 hover:shadow-[0_16px_40px_-20px_rgba(123,30,58,0.35)]"
+            >
+              <span className="font-subhead text-[22px] leading-snug text-charcoal lowercase transition-colors group-hover:text-burgundy">
+                {opt.label}
+              </span>
+              <span className="mt-2 block text-[13px] tracking-[0.14em] uppercase text-charcoal-soft/70 transition-colors group-hover:text-burgundy">
+                choose →
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

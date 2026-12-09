@@ -1,51 +1,69 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import ProductArt from "@/components/product-art";
+import { useEffect, useMemo, useState } from "react";
+import ProductPhoto from "@/components/product-photo";
 import { Button } from "@/components/ui/button";
 import { money, NIGHT_EDIT, PRODUCTS } from "@/lib/data";
-import { useShop } from "@/lib/store";
+import { useShop, type MeshMood } from "@/lib/store";
 
-type Option = { label: string; note?: string; points: Record<string, number> };
-type Question = { id: string; prompt: string; options: Option[] };
+type Option = { label: string; note?: string; points: Record<string, number>; mood: MeshMood };
+type Question = { id: string; prompt: string; ambience: string; options: Option[] };
+
+const MOOD_WASH: Record<MeshMood, string> = {
+  calm: "radial-gradient(70% 60% at 20% 0%, rgba(244, 221, 228, 0.55) 0%, rgba(244, 221, 228, 0) 70%)",
+  warm: "radial-gradient(70% 60% at 80% 0%, rgba(213, 154, 174, 0.5) 0%, rgba(213, 154, 174, 0) 70%)",
+  dusk: "radial-gradient(70% 60% at 20% 100%, rgba(123, 30, 58, 0.22) 0%, rgba(123, 30, 58, 0) 70%)",
+  deep: "radial-gradient(70% 60% at 50% 100%, rgba(92, 18, 41, 0.26) 0%, rgba(92, 18, 41, 0) 70%)",
+};
+
+const MOOD_LINES: Record<MeshMood, string> = {
+  calm: "the room stays soft.",
+  warm: "the room warms.",
+  dusk: "the room dims.",
+  deep: "the room goes quiet and deep.",
+};
 
 const QUESTIONS: Question[] = [
   {
     id: "evening",
     prompt: "what is the evening for?",
+    ambience: "answer honestly — the room is listening.",
     options: [
-      { label: "winding down, properly", points: { "sleep-mask": 2, "night-edit": 1 } },
-      { label: "resetting my skin", points: { moisturizer: 2, "night-edit": 1 } },
-      { label: "one small, good habit", points: { "no-001": 2 } },
-      { label: "keeping the routine on the road", points: { "travel-case": 2, "night-edit": 1 } },
+      { label: "winding down, properly", points: { "sleep-mask": 2, "night-edit": 1 }, mood: "dusk" },
+      { label: "resetting my skin", points: { moisturizer: 2, "night-edit": 1 }, mood: "warm" },
+      { label: "one small, good habit", points: { "no-001": 2 }, mood: "calm" },
+      { label: "keeping the routine on the road", points: { "travel-case": 2, "night-edit": 1 }, mood: "deep" },
     ],
   },
   {
     id: "bothers",
     prompt: "what bothers you most at night?",
+    ambience: "name it. the recommendation follows it.",
     options: [
-      { label: "dry, tight lips by morning", points: { "no-001": 3 } },
-      { label: "skin that feels thirsty", points: { moisturizer: 3 } },
-      { label: "light waking me too early", points: { "sleep-mask": 3 } },
-      { label: "my routine falling apart when I travel", points: { "travel-case": 3 } },
+      { label: "dry, tight lips by morning", points: { "no-001": 3 }, mood: "warm" },
+      { label: "skin that feels thirsty", points: { moisturizer: 3 }, mood: "warm" },
+      { label: "light waking me too early", points: { "sleep-mask": 3 }, mood: "dusk" },
+      { label: "my routine falling apart when I travel", points: { "travel-case": 3 }, mood: "deep" },
     ],
   },
   {
     id: "how-much",
     prompt: "how much ritual do you want?",
+    ambience: "there is no wrong amount of evening.",
     options: [
-      { label: "one step, every night", points: { "no-001": 2, moisturizer: 1 } },
-      { label: "two steps, done well", points: { moisturizer: 2, "sleep-mask": 1 } },
-      { label: "the full evening", points: { "night-edit": 3, "sleep-mask": 1 } },
+      { label: "one step, every night", points: { "no-001": 2, moisturizer: 1 }, mood: "calm" },
+      { label: "two steps, done well", points: { moisturizer: 2, "sleep-mask": 1 }, mood: "warm" },
+      { label: "the full evening", points: { "night-edit": 3, "sleep-mask": 1 }, mood: "deep" },
     ],
   },
   {
     id: "start",
     prompt: "where do you want to start?",
+    ambience: "last one. the room dims for the answer.",
     options: [
-      { label: "the smallest spend", points: { "no-001": 2 } },
-      { label: "the core of it", points: { moisturizer: 2, "no-001": 1 } },
-      { label: "everything, at once", points: { "night-edit": 3 } },
+      { label: "the smallest spend", points: { "no-001": 2 }, mood: "calm" },
+      { label: "the core of it", points: { moisturizer: 2, "no-001": 1 }, mood: "warm" },
+      { label: "everything, at once", points: { "night-edit": 3 }, mood: "deep" },
     ],
   },
 ];
@@ -53,9 +71,14 @@ const QUESTIONS: Question[] = [
 const ALL = [...PRODUCTS, NIGHT_EDIT];
 
 export default function Quiz() {
-  const { addToBag, setBagOpen, justAdded } = useShop();
+  const { addToBag, setBagOpen, justAdded, mood, setMood } = useShop();
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
+
+  // Leaving the quiz returns the room to calm.
+  useEffect(() => {
+    return () => setMood("calm");
+  }, [setMood]);
 
   const result = useMemo(() => {
     if (answers.length < QUESTIONS.length) return null;
@@ -75,12 +98,15 @@ export default function Quiz() {
   function choose(i: number) {
     const next = [...answers, i];
     setAnswers(next);
+    // The answer shifts the room: mesh mood + the wash behind the quiz.
+    setMood(QUESTIONS[step].options[i].mood);
     if (next.length < QUESTIONS.length) setStep(step + 1);
   }
 
   function restart() {
     setAnswers([]);
     setStep(0);
+    setMood("calm");
   }
 
   const reason = useMemo(() => {
@@ -101,11 +127,17 @@ export default function Quiz() {
     const { product } = result;
     const added = justAdded === product.id;
     return (
-      <div
-        key="result"
-        className="anim-fade-up grid gap-8 rounded-[26px] border border-line/60 bg-[#fffdfb]/70 p-6 backdrop-blur-sm sm:grid-cols-[280px_1fr] sm:p-10"
-      >
-        <ProductArt art={product.art} className="aspect-[4/5] w-full rounded-[18px]" />
+      <div className="relative">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-6 rounded-[32px] transition-all duration-1000 sm:-inset-10"
+          style={{ background: MOOD_WASH[mood] }}
+        />
+        <div
+          key="result"
+          className="anim-fade-up relative grid gap-8 rounded-[26px] border border-line/60 bg-[#fffdfb]/70 p-6 backdrop-blur-sm sm:grid-cols-[280px_1fr] sm:p-10"
+        >
+        <ProductPhoto product={product} className="aspect-[4/5] w-full rounded-[18px]" />
         <div className="flex flex-col justify-center">
           <p className="text-[11px] tracking-[0.22em] uppercase text-rose-deep">
             your recommendation
@@ -144,13 +176,20 @@ export default function Quiz() {
             </button>
           </div>
         </div>
+        </div>
       </div>
     );
   }
 
   const q = QUESTIONS[step];
   return (
-    <div>
+    <div className="relative">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-6 rounded-[32px] transition-all duration-1000 sm:-inset-10"
+        style={{ background: MOOD_WASH[mood] }}
+      />
+      <div className="relative">
       <div className="mb-8 flex items-center gap-3" aria-label={`question ${step + 1} of ${QUESTIONS.length}`}>
         {QUESTIONS.map((_, i) => (
           <span
@@ -169,6 +208,9 @@ export default function Quiz() {
         <h2 className="font-display text-[36px] leading-[1.05] text-charcoal lowercase sm:text-[46px]">
           {q.prompt}
         </h2>
+        <p key={mood} className="anim-fade-in mt-3 font-subhead text-[20px] italic leading-snug text-burgundy">
+          {q.ambience} <span className="not-italic text-charcoal-soft">{MOOD_LINES[mood]}</span>
+        </p>
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
           {q.options.map((opt, i) => (
             <button
@@ -186,6 +228,7 @@ export default function Quiz() {
             </button>
           ))}
         </div>
+      </div>
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import ProductArt from "@/components/product-art";
+import ProductPhoto from "@/components/product-photo";
 import { Button } from "@/components/ui/button";
 import { money, type Product } from "@/lib/data";
 import { useShop } from "@/lib/store";
@@ -13,7 +13,7 @@ export function ProductCard({ product }: { product: Product }) {
   return (
     <article className="group flex flex-col">
       <div className="relative overflow-hidden rounded-[22px] border border-line/60">
-        <ProductArt art={product.art} className="aspect-[4/5] w-full" />
+        <ProductPhoto product={product} className="aspect-[4/5] w-full" />
         {product.tag && (
           <span className="absolute left-4 top-4 rounded-full bg-ivory/90 px-3 py-1 text-[11px] tracking-[0.16em] uppercase text-burgundy backdrop-blur-sm">
             {product.tag}
@@ -56,7 +56,7 @@ export function ProductRow({ product }: { product: Product }) {
   const added = justAdded === product.id;
   return (
     <article className="grid gap-6 rounded-[26px] border border-line/60 bg-[#fffdfb]/70 p-5 backdrop-blur-sm sm:grid-cols-[240px_1fr] sm:gap-10 sm:p-8">
-      <ProductArt art={product.art} className="aspect-[4/5] w-full rounded-[18px] sm:aspect-auto sm:h-full sm:min-h-[300px]" />
+      <ProductPhoto product={product} className="aspect-[4/5] w-full rounded-[18px] sm:aspect-auto sm:h-full sm:min-h-[300px]" />
       <div className="flex flex-col justify-center">
         <p className="text-[11px] tracking-[0.2em] uppercase text-rose-deep">{product.no}</p>
         <h3 className="mt-1 font-display text-[32px] leading-[1.05] text-charcoal lowercase sm:text-[40px]">

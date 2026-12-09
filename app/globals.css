@@ -184,3 +184,126 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---- living mesh: parallax, glow, mood + time-of-day ---- */
+.mesh-root {
+  --mx: 0;
+  --my: 0;
+  --scroll: 0px;
+  --opa-a: 0.2;
+  --opa-b: 0.3;
+  --opa-c: 0.5;
+  --opa-d: 0.1;
+}
+.mesh-root[data-tod="morning"] { --opa-a: 0.13; --opa-b: 0.34; --opa-c: 0.55; --opa-d: 0.06; }
+.mesh-root[data-tod="afternoon"] { --opa-a: 0.2; --opa-b: 0.3; --opa-c: 0.5; --opa-d: 0.1; }
+.mesh-root[data-tod="evening"] { --opa-a: 0.27; --opa-b: 0.26; --opa-c: 0.44; --opa-d: 0.14; }
+.mesh-root[data-tod="night"] { --opa-a: 0.32; --opa-b: 0.22; --opa-c: 0.4; --opa-d: 0.18; }
+
+.mesh-parallax {
+  will-change: transform;
+}
+.mesh-parallax-a {
+  opacity: var(--opa-a);
+  transform: translate3d(calc(var(--mx) * 26px), calc(var(--my) * 18px + var(--scroll) * 0.06), 0);
+}
+.mesh-parallax-b {
+  opacity: var(--opa-b);
+  transform: translate3d(calc(var(--mx) * -20px), calc(var(--my) * -14px + var(--scroll) * 0.03), 0);
+}
+.mesh-parallax-c {
+  opacity: var(--opa-c);
+  transform: translate3d(calc(var(--mx) * 14px), calc(var(--my) * 10px - var(--scroll) * 0.04), 0);
+}
+.mesh-parallax-d {
+  opacity: var(--opa-d);
+  transform: translate3d(calc(var(--mx) * -30px), calc(var(--my) * -20px + var(--scroll) * 0.08), 0);
+}
+.mesh-glow {
+  left: 50%;
+  top: 42%;
+  transform: translate(calc(-50% + var(--mx) * 38vw), calc(-50% + var(--my) * 30vh));
+  will-change: transform;
+}
+.mesh-root[data-tod="night"] .mesh-glow,
+.mesh-root[data-tod="evening"] .mesh-glow {
+  background: radial-gradient(circle, rgba(168, 50, 88, 0.16) 0%, rgba(168, 50, 88, 0) 65%);
+}
+.mesh-mood-tint {
+  opacity: 0;
+  transition: opacity 1.4s ease, background 1.4s ease;
+}
+.mesh-root[data-mood="warm"] .mesh-mood-tint {
+  opacity: 1;
+  background: radial-gradient(80% 60% at 72% 18%, rgba(213, 154, 174, 0.3) 0%, rgba(213, 154, 174, 0) 70%);
+}
+.mesh-root[data-mood="dusk"] .mesh-mood-tint {
+  opacity: 1;
+  background: radial-gradient(85% 65% at 28% 82%, rgba(123, 30, 58, 0.24) 0%, rgba(123, 30, 58, 0) 70%);
+}
+.mesh-root[data-mood="deep"] .mesh-mood-tint {
+  opacity: 1;
+  background: radial-gradient(90% 70% at 50% 100%, rgba(92, 18, 41, 0.28) 0%, rgba(123, 30, 58, 0) 72%);
+}
+
+/* ---- bold editorial type ---- */
+.display-giant {
+  font-family: var(--font-display);
+  font-size: clamp(3.6rem, 13.5vw, 11rem);
+  line-height: 0.88;
+  letter-spacing: -0.02em;
+}
+.display-huge {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 8.5vw, 6.25rem);
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+}
+.vertical-label {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
+}
+.anim-breathe {
+  animation: breathe 12s ease-in-out infinite;
+}
+
+@keyframes marquee-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  animation: marquee-drift 46s linear infinite;
+  will-change: transform;
+}
+
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.anim-float-soft {
+  animation: float-soft 7s ease-in-out infinite;
+}
+
+body {
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mesh-glow,
+  .mesh-parallax {
+    transform: none !important;
+  }
+  .mesh-mood-tint {
+    transition: none;
+  }
+  .anim-breathe,
+  .anim-float-soft,
+  .marquee-track {
+    animation: none !important;
+  }
+}

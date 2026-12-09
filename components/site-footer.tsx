@@ -128,6 +128,7 @@ export default function SiteFooter() {
               <Link href="/ritual" className="text-sm text-charcoal-soft transition-colors hover:text-burgundy">ritual</Link>
               <Link href="/about" className="text-sm text-charcoal-soft transition-colors hover:text-burgundy">about</Link>
               <Link href="/quiz" className="text-sm text-charcoal-soft transition-colors hover:text-burgundy">what&rsquo;s best for me</Link>
+              <Link href="/cart" className="text-sm text-charcoal-soft transition-colors hover:text-burgundy">your nightstand</Link>
             </nav>
             <p className="text-xs leading-relaxed text-charcoal-soft/70">
               the art of taking care.

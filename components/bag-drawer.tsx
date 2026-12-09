@@ -3,7 +3,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import Link from "next/link";
 import { useState } from "react";
-import ProductArt from "@/components/product-art";
+import ProductPhoto from "@/components/product-photo";
 import { Button } from "@/components/ui/button";
 import { money, WELCOME_CODE } from "@/lib/data";
 import { useShop } from "@/lib/store";
@@ -56,7 +56,7 @@ export default function BagDrawer() {
                       <ul className="flex flex-col gap-6">
                         {lines.map(({ product, qty }) => (
                           <li key={product.id} className="flex gap-4">
-                            <ProductArt art={product.art} className="h-24 w-20 shrink-0 rounded-xl" />
+                            <ProductPhoto product={product} className="h-24 w-20 shrink-0 rounded-xl" />
                             <div className="flex flex-1 flex-col">
                               <div className="flex items-start justify-between gap-3">
                                 <div>
@@ -131,6 +131,14 @@ export default function BagDrawer() {
                       >
                         checkout
                       </Button>
+                      <Dialog.Close asChild>
+                        <Link
+                          href="/cart"
+                          className="mt-3 block text-center text-sm text-burgundy underline decoration-burgundy/40 underline-offset-4 transition-colors hover:text-burgundy-deep"
+                        >
+                          see your nightstand →
+                        </Link>
+                      </Dialog.Close>
                       {checkoutNote && (
                         <p role="status" className="mt-3 text-center text-sm leading-relaxed text-charcoal-soft">
                           checkout isn&rsquo;t connected yet — this is a design preview,
@@ -141,7 +149,7 @@ export default function BagDrawer() {
                         <p className="mt-3 text-center text-sm text-charcoal-soft">
                           join with your email to take 10% off this order.{" "}
                           <Dialog.Close asChild>
-                            <Link href="/#join" className="text-burgundy underline decoration-burgundy/40 underline-offset-4">
+                            <Link href="/#join" className="whitespace-nowrap text-burgundy underline decoration-burgundy/40 underline-offset-4">
                               claim it
                             </Link>
                           </Dialog.Close>

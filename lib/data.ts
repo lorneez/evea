@@ -6,7 +6,10 @@ export type Product = {
   compareAt?: number;
   blurb: string;
   detail: string;
-  art: "lip" | "cream" | "mask" | "case" | "edit";
+  /** Realistic product photograph (local file). Bundles use `photos` instead. */
+  photo?: string;
+  /** Bundle flat-lay: rendered as a grid of the member photos. */
+  photos?: string[];
   tag?: string;
 };
 
@@ -19,7 +22,7 @@ export const PRODUCTS: Product[] = [
     blurb: "wake to softer lips.",
     detail:
       "a rich overnight treatment that cushions lips while you sleep. unscented, considered, and made to be the first step you never skip.",
-    art: "lip",
+    photo: "/products/lip-treatment.jpg",
     tag: "the hero",
   },
   {
@@ -30,7 +33,7 @@ export const PRODUCTS: Product[] = [
     blurb: "barrier care, overnight.",
     detail:
       "a cushiony night cream that supports the skin barrier while you rest. no fragrance, no noise — just the work done quietly.",
-    art: "cream",
+    photo: "/products/moisturizer.jpg",
   },
   {
     id: "sleep-mask",
@@ -40,7 +43,7 @@ export const PRODUCTS: Product[] = [
     blurb: "total dark, softly.",
     detail:
       "mulberry silk, cut wide, with a strap that stays put. darkness is the cheapest luxury there is — this is the good version of it.",
-    art: "mask",
+    photo: "/products/sleep-mask.jpg",
   },
   {
     id: "travel-case",
@@ -50,7 +53,7 @@ export const PRODUCTS: Product[] = [
     blurb: "the ritual, packed.",
     detail:
       "a structured case that holds the whole ritual and keeps it orderly in a suitcase. the routine travels; the standards travel with it.",
-    art: "case",
+    photo: "/products/travel-case.jpg",
   },
 ];
 
@@ -63,7 +66,12 @@ export const NIGHT_EDIT: Product = {
   blurb: "all four pieces, one box.",
   detail:
     "no. 001, no. 002, no. 003 and no. 004 — the whole evening, in one box, with a printed ritual guide.",
-  art: "edit",
+  photos: [
+    "/products/lip-treatment.jpg",
+    "/products/moisturizer.jpg",
+    "/products/sleep-mask.jpg",
+    "/products/travel-case.jpg",
+  ],
   tag: "the collection",
 };
 

@@ -12,6 +12,8 @@ import { WELCOME_DISCOUNT, type Product } from "@/lib/data";
 
 export type BagLine = { product: Product; qty: number };
 
+export type MeshMood = "calm" | "warm" | "dusk" | "deep";
+
 type ShopState = {
   lines: BagLine[];
   bagOpen: boolean;
@@ -28,6 +30,9 @@ type ShopState = {
   signup: (email: string) => { ok: boolean; error?: string };
   signOut: () => void;
   justAdded: string | null;
+  /** Ambient mood the mesh background + interactive moments respond to. Front-end only. */
+  mood: MeshMood;
+  setMood: (mood: MeshMood) => void;
 };
 
 const ShopContext = createContext<ShopState | null>(null);
@@ -37,6 +42,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const [bagOpen, setBagOpen] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
   const [justAdded, setJustAdded] = useState<string | null>(null);
+  const [mood, setMood] = useState<MeshMood>("calm");
 
   const addToBag = useCallback((product: Product, qty = 1) => {
     setLines((prev) => {
@@ -104,6 +110,8 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     signup,
     signOut,
     justAdded,
+    mood,
+    setMood,
   };
 
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;

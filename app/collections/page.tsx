@@ -110,7 +110,12 @@ export default function CollectionsPage() {
         compareAt: c.compareAt,
         blurb: c.blurb,
         detail: c.note,
-        art: "edit",
+        photos: [
+          "/products/lip-treatment.jpg",
+          "/products/moisturizer.jpg",
+          "/products/sleep-mask.jpg",
+          "/products/travel-case.jpg",
+        ],
       });
     }
     window.setTimeout(() => setBagOpen(true), 350);

@@ -37,9 +37,17 @@ jobs:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: us-east-1
 
+      # One password: gates the whole site and unlocks the control panel.
+      - name: sync control-panel passcode to convex (production)
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+        run: npx convex env set PANEL_PASSCODE "$SITE_PASSWORD"
+
       - name: deploy convex + site
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
         run: >
           npx convex deploy
           --cmd 'npx sst deploy --stage production'

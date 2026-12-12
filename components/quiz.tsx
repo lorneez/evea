@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import ProductPhoto from "@/components/product-photo";
 import { Button } from "@/components/ui/button";
-import { money, NIGHT_EDIT, PRODUCTS } from "@/lib/data";
+import { money } from "@/lib/data";
+import { useCatalog } from "@/lib/settings";
 import { useShop, type MeshMood } from "@/lib/store";
 
 type Option = { label: string; note?: string; points: Record<string, number>; mood: MeshMood };
@@ -68,10 +69,9 @@ const QUESTIONS: Question[] = [
   },
 ];
 
-const ALL = [...PRODUCTS, NIGHT_EDIT];
-
 export default function Quiz() {
   const { addToBag, setBagOpen, justAdded, mood, setMood } = useShop();
+  const { products, nightEdit } = useCatalog();
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
 
@@ -89,11 +89,11 @@ export default function Quiz() {
         scores[id] = (scores[id] ?? 0) + pts;
       });
     });
-    const winner = ALL.map((p) => p).sort(
+    const winner = [...products, nightEdit].sort(
       (a, b) => (scores[b.id] ?? 0) - (scores[a.id] ?? 0)
     )[0];
     return { product: winner, scores };
-  }, [answers]);
+  }, [answers, products, nightEdit]);
 
   function choose(i: number) {
     const next = [...answers, i];
@@ -144,14 +144,14 @@ export default function Quiz() {
         />
         <div
           key="result"
-          className="anim-fade-up relative grid gap-8 rounded-[26px] border border-line/60 bg-[#fffdfb]/70 p-6 backdrop-blur-sm sm:grid-cols-[280px_1fr] sm:p-10"
+          className="anim-fade-up relative grid gap-8 rounded-[32px] border border-white/70 bg-white/65 p-5 shadow-[var(--shadow-lift)] ring-1 ring-line/60 backdrop-blur-xl sm:grid-cols-[300px_1fr] sm:gap-12 sm:p-8"
         >
-        <ProductPhoto product={product} className="aspect-[4/5] w-full rounded-[18px]" />
+        <div className="zoom-frame rounded-[22px]"><ProductPhoto product={product} className="aspect-[4/5] w-full" /></div>
         <div className="flex flex-col justify-center">
           <p className="text-[11px] tracking-[0.22em] uppercase text-rose-deep">
             your recommendation
           </p>
-          <h2 className="mt-2 font-display text-[36px] leading-[1.05] text-charcoal lowercase sm:text-[44px]">
+          <h2 className="h-card mt-2 text-charcoal">
             {product.name}
           </h2>
           <p className="mt-1 text-[15px] text-charcoal-soft">
@@ -204,7 +204,7 @@ export default function Quiz() {
           <span
             key={i}
             className={`h-[3px] flex-1 rounded-full transition-colors duration-500 ${
-              i <= step ? "bg-burgundy" : "bg-line"
+              i <= step ? "bg-burgundy" : "bg-charcoal/10"
             }`}
           />
         ))}
@@ -214,7 +214,7 @@ export default function Quiz() {
       </div>
 
       <div key={step} className="quiz-step">
-        <h2 className="font-display text-[36px] leading-[1.05] text-charcoal lowercase sm:text-[46px]">
+        <h2 className="h-card text-charcoal sm:!text-[3.25rem]">
           {q.prompt}
         </h2>
         <p key={mood} className="anim-fade-in mt-3 font-subhead text-[20px] italic leading-snug text-burgundy">
@@ -226,13 +226,19 @@ export default function Quiz() {
               key={opt.label}
               type="button"
               onClick={() => choose(i)}
-              className="group rounded-2xl border border-line bg-[#fffdfb]/70 px-5 py-5 text-left backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-burgundy/50 hover:shadow-[0_16px_40px_-20px_rgba(123,30,58,0.35)]"
+              className="group relative overflow-hidden rounded-[24px] bg-white/60 px-6 py-6 text-left ring-1 ring-line/80 backdrop-blur-md transition-all duration-500 ease-[var(--ease-out)] hover:-translate-y-1 hover:bg-white/90 hover:shadow-[var(--shadow-lift)] hover:ring-burgundy/40 active:scale-[0.98]"
             >
-              <span className="font-subhead text-[22px] leading-snug text-charcoal lowercase transition-colors group-hover:text-burgundy">
+              <span className="font-display text-[15px] text-rose-deep" aria-hidden="true">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span className="mt-3 block font-subhead text-[24px] leading-snug text-charcoal lowercase transition-colors group-hover:text-burgundy">
                 {opt.label}
               </span>
-              <span className="mt-2 block text-[13px] tracking-[0.14em] uppercase text-charcoal-soft transition-colors group-hover:text-burgundy">
-                choose →
+              <span
+                aria-hidden="true"
+                className="absolute bottom-5 right-6 text-[18px] text-burgundy opacity-0 transition-all duration-500 group-hover:translate-x-1 group-hover:opacity-100"
+              >
+                →
               </span>
             </button>
           ))}

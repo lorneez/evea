@@ -62,13 +62,13 @@ export function ChapterScroll({ chapters }: { chapters: Chapter[] }) {
     <div ref={containerRef} style={{ height: `${n * 115}vh` }} className="relative">
       <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden">
         {/* chapter counter + progress hairline */}
-        <div className="pointer-events-none absolute left-5 top-36 z-20 sm:left-8 lg:top-28">
-          <p className="text-[11px] tracking-[0.26em] uppercase text-rose-deep">
+        <div className="pointer-events-none absolute left-5 top-24 z-20 sm:left-8 lg:top-28">
+          <p className="eyebrow">
             chapter {WORDS[Math.round(x)] ?? "one"} / {WORDS[n - 1]}
           </p>
-          <div className="mt-3 h-[2px] w-24 overflow-hidden rounded-full bg-line">
+          <div className="mt-3 h-[2px] w-28 overflow-hidden rounded-full bg-charcoal/10">
             <div
-              className="h-full bg-burgundy transition-[width] duration-150 ease-out"
+              className="h-full rounded-full bg-burgundy transition-[width] duration-300 ease-out"
               style={{ width: `${((x + 1) / n) * 100}%` }}
             />
           </div>
@@ -82,7 +82,7 @@ export function ChapterScroll({ chapters }: { chapters: Chapter[] }) {
             <article
               key={chapter.kicker}
               aria-hidden={!active}
-              className="absolute inset-0 mx-auto grid w-full max-w-6xl content-start items-center gap-6 px-5 pb-6 pt-52 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:content-normal lg:gap-8 lg:pb-0 lg:pt-0"
+              className="absolute inset-0 mx-auto grid w-full max-w-6xl content-start items-center gap-6 px-5 pb-6 pt-44 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:content-normal lg:gap-8 lg:pb-0 lg:pt-0"
               style={{
                 opacity,
                 transform: `translate3d(0, ${d * 54}px, 0) scale(${1 - Math.min(0.05, Math.abs(d) * 0.05)})`,
@@ -91,19 +91,19 @@ export function ChapterScroll({ chapters }: { chapters: Chapter[] }) {
               }}
             >
               <div>
-                <p className="text-[11px] tracking-[0.26em] uppercase text-rose-deep">
+                <p className="eyebrow">
                   {chapter.kicker}
                 </p>
-                <h3 className="display-huge mt-4 text-charcoal lowercase">{chapter.title}</h3>
-                <p className="mt-5 max-w-md font-subhead text-[23px] leading-snug text-charcoal-soft">
+                <h3 className="h-section mt-5">{chapter.title}</h3>
+                <p className="lead mt-5 max-w-md">
                   {chapter.body}
                 </p>
-                <p className="mt-6 text-[13px] tracking-[0.14em] uppercase text-charcoal-soft">
+                <p className="mt-7 inline-flex rounded-full bg-white/70 px-4 py-2 text-[12px] tracking-[0.08em] text-charcoal-soft ring-1 ring-white/80 backdrop-blur-md">
                   {chapter.footnote}
                 </p>
               </div>
               <div className="anim-breathe mx-auto w-full max-w-[380px] max-lg:[@media(max-height:700px)]:hidden">
-                <div className="mx-auto overflow-hidden rounded-t-[999px] rounded-b-[24px] border border-line/60 shadow-[0_40px_80px_-40px_rgba(123,30,58,0.4)] max-lg:h-[min(30svh,300px)] max-lg:w-auto max-lg:aspect-[3/4] lg:w-full">
+                <div className="mx-auto overflow-hidden rounded-t-[999px] rounded-b-[28px] shadow-[0_50px_90px_-44px_rgba(123,30,58,0.55)] ring-1 ring-black/[0.04] max-lg:h-[min(30svh,300px)] max-lg:w-auto max-lg:aspect-[3/4] lg:w-full">
                   <img src={chapter.photo} alt="" className="h-full w-full object-cover lg:aspect-[3/4] lg:h-auto" />
                 </div>
               </div>

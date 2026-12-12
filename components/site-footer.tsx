@@ -1,14 +1,18 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useState, type FormEvent } from "react";
 import { useJoin } from "@/components/signup-backend";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { useCatalog } from "@/lib/settings";
 import { useShop } from "@/lib/store";
-import { WELCOME_CODE } from "@/lib/data";
 
 /** Email-only signup, stored in Convex (see convex/signups.ts). */
-export function SignupForm({ compact = false }: { compact?: boolean }) {
+export function SignupForm() {
   const { signup, email, signedUp } = useShop();
+  const { discountPct, discountCode } = useCatalog();
   const join = useJoin();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -37,17 +41,12 @@ export function SignupForm({ compact = false }: { compact?: boolean }) {
 
   if (signedUp && (done || email)) {
     return (
-      <div
-        className="rounded-2xl border border-burgundy/25 bg-blush/50 px-5 py-4 text-left"
-        role="status"
-      >
-        <p className="font-subhead text-[22px] leading-snug text-burgundy">
-          welcome — you&rsquo;re in.
-        </p>
-        <p className="mt-1 text-sm leading-relaxed text-charcoal-soft">
-          your account is <span className="text-charcoal">{email}</span>. code{" "}
-          <span className="font-semibold tracking-[0.12em] text-burgundy">{WELCOME_CODE}</span>{" "}
-          takes 10% off your bag, and it&rsquo;s already applied at checkout.
+      <div className="pop-in rounded-3xl bg-burgundy p-6 text-ivory" role="status">
+        <p className="font-subhead text-[26px] leading-snug">welcome — you&rsquo;re in.</p>
+        <p className="mt-2 text-sm leading-relaxed text-ivory/80">
+          your account is <span className="text-ivory">{email}</span>. code{" "}
+          <span className="font-semibold tracking-[0.12em] text-blush">{discountCode}</span> takes{" "}
+          {discountPct}% off your bag, and it&rsquo;s already applied at checkout.
         </p>
       </div>
     );
@@ -55,15 +54,11 @@ export function SignupForm({ compact = false }: { compact?: boolean }) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="w-full">
-      <div
-        className={`flex flex-col gap-3 sm:flex-row ${
-          compact ? "" : "mx-auto max-w-md"
-        }`}
-      >
+      <div className="flex flex-col gap-3 sm:flex-row">
         <label htmlFor="join-email" className="sr-only">
           email address
         </label>
-        <input
+        <Input
           id="join-email"
           name="email"
           type="email"
@@ -77,15 +72,11 @@ export function SignupForm({ compact = false }: { compact?: boolean }) {
           }}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "join-error" : undefined}
-          className="h-12 w-full min-w-0 rounded-full border border-line bg-[#fffdfb] px-5 text-[15px] text-charcoal sm:flex-1 placeholder:text-charcoal-soft focus:border-burgundy focus:outline-none"
+          className="rounded-full px-5 sm:flex-1"
         />
-        <button
-          type="submit"
-          disabled={busy}
-          className="h-12 shrink-0 rounded-full bg-burgundy px-6 text-sm font-medium tracking-wide text-ivory transition-colors duration-300 hover:bg-burgundy-deep disabled:opacity-60"
-        >
-          {busy ? "joining…" : "claim 10% off"}
-        </button>
+        <Button type="submit" size="lg" disabled={busy} className="shrink-0">
+          {busy ? "joining…" : `claim ${discountPct}% off`}
+        </Button>
       </div>
       {error && (
         <p id="join-error" role="alert" className="mt-3 text-sm text-raspberry">
@@ -93,53 +84,70 @@ export function SignupForm({ compact = false }: { compact?: boolean }) {
         </p>
       )}
       <p className="mt-3 text-xs leading-relaxed text-charcoal-soft">
-        email only. no password, no spam — just the discount and the occasional note
-        worth opening.
+        email only. no password, no spam — just the discount and the occasional note worth opening.
       </p>
     </form>
   );
 }
 
+const LINKS = [
+  { href: "/shop", label: "shop" },
+  { href: "/collections", label: "collections" },
+  { href: "/ritual", label: "ritual" },
+  { href: "/about", label: "about" },
+  { href: "/quiz", label: "what’s best for me" },
+  { href: "/cart", label: "your nightstand" },
+];
+
 export default function SiteFooter() {
+  const { siteName, discountPct } = useCatalog();
   return (
-    <footer className="relative z-10 border-t border-line/70">
-      <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
-        <div className="grid gap-12 md:grid-cols-[1.2fr_1fr]">
-          <div id="join">
-            <p className="text-[11px] tracking-[0.22em] uppercase text-rose-deep">
-              the ritual edit
-            </p>
-            <h2 className="mt-3 font-display text-[34px] leading-[1.05] text-charcoal lowercase">
-              take 10% off your first ritual.
+    <footer className="relative z-10 overflow-hidden px-3 pb-3 pt-10 sm:px-5">
+      <div className="mx-auto max-w-6xl">
+        <Card id="join" className="grid gap-10 p-7 sm:p-12 md:grid-cols-[1.15fr_1fr] md:gap-16">
+          <div>
+            <p className="eyebrow">the ritual edit</p>
+            <h2 className="h-card mt-4 max-w-md text-charcoal">
+              take {discountPct}% off your first ritual.
             </h2>
-            <p className="mt-3 max-w-md text-[15px] leading-relaxed text-charcoal-soft">
-              join with your email. your account is your email — more detail only
-              when you check out.
+            <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-charcoal-soft">
+              join with your email. your account is your email — more detail only when you check out.
             </p>
-            <div className="mt-6 max-w-md">
+            <div className="mt-7 max-w-md">
               <SignupForm />
             </div>
           </div>
-          <div className="flex flex-col justify-between gap-10 md:items-end md:text-right">
-            <Link
-              href="/"
-              className="font-display text-[30px] leading-none text-burgundy lowercase"
+          <nav className="grid content-start grid-cols-2 gap-x-6 gap-y-1 md:pl-6" aria-label="footer">
+            <p className="eyebrow col-span-2 mb-3">explore</p>
+            {LINKS.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                className="link-u w-fit py-1.5 font-subhead text-[22px] leading-tight text-charcoal transition-colors hover:text-burgundy"
+              >
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+        </Card>
+
+        <div className="relative mt-8 select-none text-center" aria-hidden="true">
+          <p className="font-display text-[clamp(5rem,26vw,20rem)] leading-[0.8] tracking-[-0.03em] text-transparent [-webkit-text-stroke:1px_rgba(123,30,58,0.22)] lowercase">
+            {siteName}
+          </p>
+        </div>
+
+        <div className="relative z-10 -mt-2 flex flex-col items-center justify-between gap-3 pb-6 pt-4 text-xs text-charcoal-soft sm:flex-row">
+          <p>the art of taking care.</p>
+          <div className="flex items-center gap-5">
+            <p>prices and products are placeholders while the brand takes shape.</p>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event("open-control-panel"))}
+              className="link-u rounded-full border border-line px-3 py-1.5 text-[12px] text-burgundy transition-colors hover:border-burgundy/50"
             >
-              evéa
-            </Link>
-            <nav className="flex flex-col gap-2 md:items-end" aria-label="footer">
-              <Link href="/shop" className="w-fit py-1.5 text-sm text-charcoal-soft transition-colors hover:text-burgundy">shop</Link>
-              <Link href="/collections" className="w-fit py-1.5 text-sm text-charcoal-soft transition-colors hover:text-burgundy">collections</Link>
-              <Link href="/ritual" className="w-fit py-1.5 text-sm text-charcoal-soft transition-colors hover:text-burgundy">ritual</Link>
-              <Link href="/about" className="w-fit py-1.5 text-sm text-charcoal-soft transition-colors hover:text-burgundy">about</Link>
-              <Link href="/quiz" className="w-fit py-1.5 text-sm text-charcoal-soft transition-colors hover:text-burgundy">what&rsquo;s best for me</Link>
-              <Link href="/cart" className="w-fit py-1.5 text-sm text-charcoal-soft transition-colors hover:text-burgundy">your nightstand</Link>
-            </nav>
-            <p className="text-xs leading-relaxed text-charcoal-soft">
-              the art of taking care.
-              <br />
-              prices and products are placeholders while the brand takes shape.
-            </p>
+              customize
+            </button>
           </div>
         </div>
       </div>

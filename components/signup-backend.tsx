@@ -15,6 +15,9 @@ export function useJoin(): Join {
   return useContext(SignupBackendContext);
 }
 
+/** True when a Convex deployment is configured for this build. */
+export const HAS_BACKEND = Boolean(process.env.NEXT_PUBLIC_CONVEX_URL);
+
 export default function SignupBackend({ children }: { children: ReactNode }) {
   const url = process.env.NEXT_PUBLIC_CONVEX_URL;
   const client = useMemo(() => (url ? new ConvexReactClient(url) : null), [url]);

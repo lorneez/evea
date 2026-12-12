@@ -75,69 +75,58 @@ export const NIGHT_EDIT: Product = {
   tag: "the collection",
 };
 
-export type Collection = {
+/** Static definition. Prices of pieces and the derived numbers (compare-at,
+ *  savings, per-piece) are resolved at runtime from the live settings. */
+export type CollectionDef = {
   id: string;
   name: string;
   price: number;
-  compareAt: number;
-  perPiece: string;
   blurb: string;
-  includes: { qty: number; label: string }[];
+  /** Product ids included, one of each. */
+  pieces: string[];
+  /** Free extras, listed after the pieces. */
+  extras?: string[];
   note: string;
 };
 
-export const COLLECTIONS: Collection[] = [
+export type Collection = CollectionDef & {
+  compareAt: number;
+  perPiece: string;
+  includes: { qty: number; label: string }[];
+};
+
+export const COLLECTIONS: CollectionDef[] = [
   {
     id: "discovery",
     name: "discovery",
     price: 24,
-    compareAt: 28,
-    perPiece: "$24 for one piece",
     blurb: "start with the hero.",
-    includes: [{ qty: 1, label: "no. 001 overnight lip treatment" }],
+    pieces: ["no-001"],
     note: "the smallest way in. try the ritual for a week.",
   },
   {
     id: "signature",
     name: "signature",
     price: 54,
-    compareAt: 66,
-    perPiece: "$27.00 per piece",
     blurb: "lips + barrier.",
-    includes: [
-      { qty: 1, label: "no. 001 overnight lip treatment" },
-      { qty: 1, label: "no. 002 overnight moisturizer" },
-    ],
+    pieces: ["no-001", "moisturizer"],
     note: "the two pieces that do the nightly work.",
   },
   {
     id: "elevated",
     name: "elevated",
     price: 92,
-    compareAt: 114,
-    perPiece: "$30.67 per piece",
     blurb: "add the dark.",
-    includes: [
-      { qty: 1, label: "no. 001 overnight lip treatment" },
-      { qty: 1, label: "no. 002 overnight moisturizer" },
-      { qty: 1, label: "no. 003 signature silk sleep mask" },
-    ],
+    pieces: ["no-001", "moisturizer", "sleep-mask"],
     note: "treatment, barrier, and the sleep itself.",
   },
   {
     id: "night-edit-collection",
     name: "the night edit",
     price: 128,
-    compareAt: 146,
-    perPiece: "$32.00 per piece",
     blurb: "the whole ritual.",
-    includes: [
-      { qty: 1, label: "no. 001 overnight lip treatment" },
-      { qty: 1, label: "no. 002 overnight moisturizer" },
-      { qty: 1, label: "no. 003 signature silk sleep mask" },
-      { qty: 1, label: "no. 004 night ritual travel case" },
-      { qty: 1, label: "printed ritual guide (included free)" },
-    ],
+    pieces: ["no-001", "moisturizer", "sleep-mask", "travel-case"],
+    extras: ["printed ritual guide (included free)"],
     note: "everything, in one box. the complete evening.",
   },
 ];
@@ -158,11 +147,14 @@ export const CIRCLE = {
 export const WELCOME_DISCOUNT = 0.1;
 export const WELCOME_CODE = "EVEA10";
 
+export const DEFAULT_SITE = {
+  siteName: "evéa",
+  headlineTop: "the art of",
+  headlineAccent: "taking care.",
+  heroSub:
+    "nighttime beauty maintenance, considered. nothing you don\u2019t need — everything the evening asks for.",
+};
+
 export function money(n: number): string {
   return `$${n % 1 === 0 ? n : n.toFixed(2)}`;
-}
-
-export function savings(c: Collection): { dollars: number; pct: number } {
-  const dollars = c.compareAt - c.price;
-  return { dollars, pct: Math.round((dollars / c.compareAt) * 100) };
 }

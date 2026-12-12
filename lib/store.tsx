@@ -8,7 +8,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { WELCOME_DISCOUNT, type Product } from "@/lib/data";
+import type { Product } from "@/lib/data";
+import { useCatalog } from "@/lib/settings";
 
 export type BagLine = { product: Product; qty: number };
 
@@ -38,6 +39,7 @@ type ShopState = {
 const ShopContext = createContext<ShopState | null>(null);
 
 export function ShopProvider({ children }: { children: ReactNode }) {
+  const { discountPct } = useCatalog();
   const [lines, setLines] = useState<BagLine[]>([]);
   const [bagOpen, setBagOpen] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
@@ -72,14 +74,14 @@ export function ShopProvider({ children }: { children: ReactNode }) {
 
   const signup = useCallback((raw: string) => {
     const value = raw.trim().toLowerCase();
-    if (!value) return { ok: false, error: "add your email to claim 10% off" };
+    if (!value) return { ok: false, error: `add your email to claim ${discountPct}% off` };
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) {
       return { ok: false, error: "that email doesn't look quite right — try again" };
     }
     // Simulated only: no backend, no network calls. The account is the email.
     setEmail(value);
     return { ok: true };
-  }, []);
+  }, [discountPct]);
 
   const signOut = useCallback(() => setEmail(null), []);
 
@@ -89,8 +91,8 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     [lines]
   );
   const discount = useMemo(
-    () => (email ? Math.round(subtotal * WELCOME_DISCOUNT * 100) / 100 : 0),
-    [email, subtotal]
+    () => (email ? Math.round(subtotal * discountPct) / 100 : 0),
+    [email, subtotal, discountPct]
   );
   const total = subtotal - discount;
 

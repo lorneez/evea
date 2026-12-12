@@ -10,14 +10,8 @@ import {
 } from "react";
 import ProductPhoto from "@/components/product-photo";
 import { Button } from "@/components/ui/button";
-import {
-  COLLECTIONS,
-  money,
-  NIGHT_EDIT,
-  PRODUCTS,
-  WELCOME_CODE,
-  type Product,
-} from "@/lib/data";
+import { COLLECTIONS, money, NIGHT_EDIT, PRODUCTS, type Product } from "@/lib/data";
+import { useCatalog } from "@/lib/settings";
 import { useShop, type BagLine } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -26,20 +20,12 @@ import { cn } from "@/lib/utils";
 function filledIds(lines: BagLine[]): Set<string> {
   const filled = new Set<string>();
   for (const { product } of lines) {
-    if (product.id === NIGHT_EDIT.id) {
-      filled.add(NIGHT_EDIT.id);
-      continue;
-    }
-    if (PRODUCTS.some((p) => p.id === product.id)) {
+    if (product.id === NIGHT_EDIT.id || PRODUCTS.some((p) => p.id === product.id)) {
       filled.add(product.id);
       continue;
     }
     if (product.id.startsWith("collection-")) {
-      const c = COLLECTIONS.find((x) => `collection-${x.id}` === product.id);
-      c?.includes.forEach((item) => {
-        const p = PRODUCTS.find((pp) => item.label.toLowerCase().includes(pp.no));
-        if (p) filled.add(p.id);
-      });
+      COLLECTIONS.find((x) => `collection-${x.id}` === product.id)?.pieces.forEach((id) => filled.add(id));
     }
   }
   return filled;
@@ -55,10 +41,7 @@ function shownCount(lines: BagLine[], spot: SpotDef): number {
   for (const l of lines) {
     if (!l.product.id.startsWith("collection-")) continue;
     const c = COLLECTIONS.find((x) => `collection-${x.id}` === l.product.id);
-    const has = c?.includes.some((item) =>
-      item.label.toLowerCase().includes(spot.product.no)
-    );
-    if (has) n += l.qty;
+    if (c?.pieces.includes(spot.product.id)) n += l.qty;
   }
   return n;
 }
@@ -80,7 +63,7 @@ type SpotDef = {
  * tuned to the hand-drawn scene: tabletop band, books left, candle
  * and brush right. Mobile coordinates differ because the scene
  * crops to its center slice on narrow screens. */
-const SPOTS: SpotDef[] = [
+const STATIC_SPOTS: SpotDef[] = [
   {
     product: PRODUCTS[0],
     place: "leaning on the books",
@@ -133,6 +116,11 @@ type Geom = {
 };
 
 export default function CartPage() {
+  const catalog = useCatalog();
+  const SPOTS = useMemo(
+    () => STATIC_SPOTS.map((sp) => ({ ...sp, product: catalog.byId(sp.product.id) ?? sp.product })),
+    [catalog]
+  );
   const {
     lines,
     setQty,
@@ -242,7 +230,7 @@ export default function CartPage() {
   const activeQty = activeSpot ? shownCount(lines, activeSpot) : 0;
   const activeTotal = activeSpot
     ? activeSpot.product.id === NIGHT_EDIT.id
-      ? (activeLine?.qty ?? 0) * NIGHT_EDIT.price
+      ? (activeLine?.qty ?? 0) * catalog.nightEdit.price
       : activeQty * activeSpot.product.price
     : 0;
 
@@ -475,9 +463,9 @@ export default function CartPage() {
               every outline is a piece waiting for its place. no. 001 is a
               good first — the ritual starts with one piece.
             </p>
-            <Link href="/shop" className="mt-4 inline-block">
-              <Button size="lg">shop the ritual</Button>
-            </Link>
+            <Button asChild size="lg" className="mt-4">
+              <Link href="/shop">shop the ritual</Link>
+            </Button>
           </div>
         )}
       </section>
@@ -604,7 +592,7 @@ export default function CartPage() {
                       {signedUp && discount > 0 && (
                         <div className="flex justify-between text-ivory">
                           <dt>
-                            welcome discount · {WELCOME_CODE}
+                            welcome discount · {catalog.discountCode}
                             <span className="block text-[12px] text-blush/85">
                               for {email}
                             </span>
@@ -636,7 +624,7 @@ export default function CartPage() {
                     )}
                     {!signedUp && (
                       <p className="mt-3 text-center text-sm leading-relaxed text-blush/90">
-                        join with your email to take 10% off this order.{" "}
+                        join with your email to take {catalog.discountPct}% off this order.{" "}
                         <Link
                           href="/#join"
                           className="text-ivory underline decoration-ivory/50 underline-offset-4 hover:text-blush"
@@ -667,10 +655,10 @@ export default function CartPage() {
                           {missing.some((s) => s.product.id === NIGHT_EDIT.id) && (
                             <button
                               type="button"
-                              onClick={() => addToBag(NIGHT_EDIT)}
+                              onClick={() => addToBag(catalog.nightEdit)}
                               className="rounded-full border border-ivory/50 bg-ivory/10 px-4 py-2 text-[13px] text-ivory transition-all duration-300 hover:border-ivory hover:bg-ivory/20"
                             >
-                              + the night edit — $128 · save $18
+                              + the night edit — {money(catalog.nightEdit.price)} · save {money(catalog.nightEditSavings)}
                             </button>
                           )}
                         </div>

@@ -24,10 +24,14 @@ export default $config({
     if (!convexUrl) {
       throw new Error("Set NEXT_PUBLIC_CONVEX_URL for the deploy (the Convex deployment this stage should use).");
     }
+    const sitePassword = process.env.SITE_PASSWORD;
+    if (!sitePassword) {
+      throw new Error("Set SITE_PASSWORD: the site is private and fails closed without it.");
+    }
     const site = new sst.aws.Nextjs("Site", {
       // SST's bundled OpenNext (3.9.x) can't bundle Next 16.5's image optimizer.
       openNextVersion: "4.3.0",
-      environment: { NEXT_PUBLIC_CONVEX_URL: convexUrl },
+      environment: { NEXT_PUBLIC_CONVEX_URL: convexUrl, SITE_PASSWORD: sitePassword },
     });
     return { url: site.url };
   },

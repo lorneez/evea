@@ -1,183 +1,183 @@
 "use client";
 
-import * as Dialog from "@radix-ui/react-dialog";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import ProductPhoto from "@/components/product-photo";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { money, WELCOME_CODE } from "@/lib/data";
+import { Separator } from "@/components/ui/separator";
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { money } from "@/lib/data";
+import { useCatalog } from "@/lib/settings";
 import { useShop } from "@/lib/store";
 
 export default function BagDrawer() {
-  const { lines, bagOpen, setBagOpen, setQty, removeFromBag, subtotal, discount, total, signedUp, email } =
+  const { lines, bagOpen, setBagOpen, setQty, removeFromBag, subtotal, discount, total, signedUp, email, bagCount } =
     useShop();
+  const { discountCode, discountPct } = useCatalog();
   const [checkoutNote, setCheckoutNote] = useState(false);
-  // The drawer is opened programmatically (no Dialog.Trigger), so Radix has
-  // nowhere to return focus on close: remember the opener ourselves.
+  // The drawer is opened programmatically (no Trigger), so Radix has nowhere to
+  // return focus on close: remember the opener ourselves.
   const opener = useRef<HTMLElement | null>(null);
 
   return (
-    <Dialog.Root open={bagOpen} onOpenChange={setBagOpen}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="bag-overlay fixed inset-0 z-50 bg-charcoal/35 backdrop-blur-[2px]" />
-        <Dialog.Content
-          asChild
-          aria-describedby={undefined}
-          onOpenAutoFocus={() => {
-            opener.current = document.activeElement as HTMLElement | null;
-          }}
-          onCloseAutoFocus={(e) => {
-            const el = opener.current;
-            if (el && el.isConnected && el !== document.body) {
-              e.preventDefault();
-              el.focus();
-            }
-            opener.current = null;
-          }}
-        >
-          <aside
-            className="bag-panel fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col bg-ivory shadow-2xl"
-            aria-label="your bag"
+    <Sheet open={bagOpen} onOpenChange={setBagOpen}>
+      <SheetContent
+        side="right"
+        aria-describedby={undefined}
+        onOpenAutoFocus={() => {
+          opener.current = document.activeElement as HTMLElement | null;
+        }}
+        onCloseAutoFocus={(e) => {
+          const el = opener.current;
+          if (el && el.isConnected && el !== document.body) {
+            e.preventDefault();
+            el.focus();
+          }
+          opener.current = null;
+        }}
+      >
+        <div className="flex items-center justify-between px-6 pb-4 pt-6">
+          <div>
+            <SheetTitle className="font-display text-[30px] leading-none text-charcoal lowercase">
+              your bag
+            </SheetTitle>
+            <SheetDescription className="mt-1.5 text-[13px] text-charcoal-soft">
+              {bagCount === 0 ? "nothing yet" : `${bagCount} piece${bagCount === 1 ? "" : "s"}`}
+            </SheetDescription>
+          </div>
+          <SheetClose
+            aria-label="close bag"
+            className="flex size-10 items-center justify-center rounded-full transition-colors hover:bg-burgundy/[0.06]"
           >
-                <div className="flex items-center justify-between border-b border-line px-6 py-5">
-                  <Dialog.Title className="font-display text-[26px] text-charcoal lowercase">
-                    your bag
-                  </Dialog.Title>
-                  <Dialog.Close asChild>
-                    <button
-                      type="button"
-                      className="text-sm tracking-[0.14em] uppercase text-charcoal-soft transition-colors hover:text-burgundy"
-                    >
-                      close
-                    </button>
-                  </Dialog.Close>
-                </div>
+            <span className="relative block size-[18px]" aria-hidden="true">
+              <span className="absolute left-0 top-1/2 h-px w-full rotate-45 bg-charcoal" />
+              <span className="absolute left-0 top-1/2 h-px w-full -rotate-45 bg-charcoal" />
+            </span>
+          </SheetClose>
+        </div>
+        <Separator />
 
-                {lines.length === 0 ? (
-                  <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center">
-                    <p className="font-subhead text-[26px] text-charcoal">
-                      nothing here yet.
-                    </p>
-                    <p className="text-sm leading-relaxed text-charcoal-soft">
-                      the ritual starts with one piece. no. 001 is a good first.
-                    </p>
-                    <Dialog.Close asChild>
-                      <Link href="/shop" className={buttonVariants({ variant: "outline" })}>
-                        browse the shop
-                      </Link>
-                    </Dialog.Close>
-                  </div>
-                ) : (
-                  <>
-                    <div className="flex-1 overflow-y-auto px-6 py-5">
-                      <ul className="flex flex-col gap-6">
-                        {lines.map(({ product, qty }) => (
-                          <li key={product.id} className="flex gap-4">
-                            <ProductPhoto product={product} className="h-24 w-20 shrink-0 rounded-xl" />
-                            <div className="flex flex-1 flex-col">
-                              <div className="flex items-start justify-between gap-3">
-                                <div>
-                                  <p className="text-[11px] tracking-[0.18em] uppercase text-rose-deep">
-                                    {product.no}
-                                  </p>
-                                  <p className="font-subhead text-[19px] leading-tight text-charcoal lowercase">
-                                    {product.name}
-                                  </p>
-                                </div>
-                                <p className="text-[15px] font-medium text-charcoal">
-                                  {money(product.price * qty)}
-                                </p>
-                              </div>
-                              <div className="mt-auto flex items-center justify-between pt-3">
-                                <div className="flex items-center rounded-full border border-line">
-                                  <button
-                                    type="button"
-                                    aria-label={`decrease quantity of ${product.name}`}
-                                    onClick={() => setQty(product.id, qty - 1)}
-                                    className="flex h-8 w-8 items-center justify-center text-[16px] text-charcoal transition-colors hover:text-burgundy"
-                                  >
-                                    −
-                                  </button>
-                                  <span className="w-6 text-center text-sm text-charcoal">{qty}</span>
-                                  <button
-                                    type="button"
-                                    aria-label={`increase quantity of ${product.name}`}
-                                    onClick={() => setQty(product.id, qty + 1)}
-                                    className="flex h-8 w-8 items-center justify-center text-[16px] text-charcoal transition-colors hover:text-burgundy"
-                                  >
-                                    +
-                                  </button>
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() => removeFromBag(product.id)}
-                                  className="text-[13px] text-charcoal-soft underline decoration-line underline-offset-4 transition-colors hover:text-burgundy"
-                                >
-                                  remove
-                                </button>
-                              </div>
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div className="border-t border-line px-6 py-5">
-                      <dl className="flex flex-col gap-2 text-[15px]">
-                        <div className="flex justify-between text-charcoal-soft">
-                          <dt>subtotal</dt>
-                          <dd className="text-charcoal">{money(subtotal)}</dd>
+        {lines.length === 0 ? (
+          <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center">
+            <div className="flex size-16 items-center justify-center rounded-full bg-blush text-burgundy" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M6 8h12l-1 12H7L6 8Z" />
+                <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+              </svg>
+            </div>
+            <p className="font-subhead text-[28px] leading-tight text-charcoal">nothing here yet.</p>
+            <p className="max-w-[260px] text-sm leading-relaxed text-charcoal-soft">
+              the ritual starts with one piece. no. 001 is a good first.
+            </p>
+            <SheetClose asChild>
+              <Link href="/shop" className={buttonVariants({ variant: "outline" })}>
+                browse the shop
+              </Link>
+            </SheetClose>
+          </div>
+        ) : (
+          <>
+            <div className="flex-1 overflow-y-auto px-6 py-6">
+              <ul className="flex flex-col gap-6">
+                {lines.map(({ product, qty }) => (
+                  <li key={product.id} className="stagger flex gap-4">
+                    <ProductPhoto product={product} className="h-28 w-24 shrink-0 rounded-2xl" />
+                    <div className="flex flex-1 flex-col">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="eyebrow !text-[10px]">{product.no}</p>
+                          <p className="mt-1 font-subhead text-[21px] leading-tight text-charcoal lowercase">
+                            {product.name}
+                          </p>
                         </div>
-                        {signedUp && discount > 0 && (
-                          <div className="flex justify-between text-burgundy">
-                            <dt>
-                              welcome discount · {WELCOME_CODE} ({email})
-                            </dt>
-                            <dd>−{money(discount)}</dd>
-                          </div>
-                        )}
-                        <div className="flex justify-between border-t border-line pt-3 text-[17px] font-medium text-charcoal">
-                          <dt>total</dt>
-                          <dd>{money(total)}</dd>
+                        <p className="text-[15px] font-medium text-charcoal tabular-nums">
+                          {money(product.price * qty)}
+                        </p>
+                      </div>
+                      <div className="mt-auto flex items-center justify-between pt-3">
+                        <div className="flex items-center rounded-full border border-line bg-white/60">
+                          <button
+                            type="button"
+                            aria-label={`decrease quantity of ${product.name}`}
+                            onClick={() => setQty(product.id, qty - 1)}
+                            className="flex size-9 items-center justify-center rounded-full text-[16px] text-charcoal transition-colors hover:bg-burgundy/[0.06] hover:text-burgundy"
+                          >
+                            −
+                          </button>
+                          <span className="w-6 text-center text-sm tabular-nums text-charcoal">{qty}</span>
+                          <button
+                            type="button"
+                            aria-label={`increase quantity of ${product.name}`}
+                            onClick={() => setQty(product.id, qty + 1)}
+                            className="flex size-9 items-center justify-center rounded-full text-[16px] text-charcoal transition-colors hover:bg-burgundy/[0.06] hover:text-burgundy"
+                          >
+                            +
+                          </button>
                         </div>
-                      </dl>
-                      <Button
-                        className="mt-5 w-full"
-                        size="lg"
-                        onClick={() => setCheckoutNote(true)}
-                      >
-                        checkout
-                      </Button>
-                      <Dialog.Close asChild>
-                        <Link
-                          href="/cart"
-                          className="mt-3 block text-center text-sm text-burgundy underline decoration-burgundy/40 underline-offset-4 transition-colors hover:text-burgundy-deep"
+                        <button
+                          type="button"
+                          onClick={() => removeFromBag(product.id)}
+                          className="link-u py-2 text-[13px] text-charcoal-soft transition-colors hover:text-burgundy"
                         >
-                          see your nightstand →
-                        </Link>
-                      </Dialog.Close>
-                      {checkoutNote && (
-                        <p role="status" className="mt-3 text-center text-sm leading-relaxed text-charcoal-soft">
-                          checkout isn&rsquo;t connected yet — this is a design preview,
-                          and no payment is taken.
-                        </p>
-                      )}
-                      {!signedUp && (
-                        <p className="mt-3 text-center text-sm text-charcoal-soft">
-                          join with your email to take 10% off this order.{" "}
-                          <Dialog.Close asChild>
-                            <Link href="/#join" className="whitespace-nowrap text-burgundy underline decoration-burgundy/40 underline-offset-4">
-                              claim it
-                            </Link>
-                          </Dialog.Close>
-                        </p>
-                      )}
+                          remove
+                        </button>
+                      </div>
                     </div>
-                  </>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="border-t border-line bg-white/50 px-6 pb-6 pt-5">
+              <dl className="flex flex-col gap-2 text-[15px]">
+                <div className="flex justify-between text-charcoal-soft">
+                  <dt>subtotal</dt>
+                  <dd className="tabular-nums text-charcoal">{money(subtotal)}</dd>
+                </div>
+                {signedUp && discount > 0 && (
+                  <div className="flex justify-between gap-4 text-burgundy">
+                    <dt>
+                      welcome · {discountCode} ({discountPct}%)
+                      <span className="block text-[12px] text-charcoal-soft">{email}</span>
+                    </dt>
+                    <dd className="tabular-nums">−{money(discount)}</dd>
+                  </div>
                 )}
-              </aside>
-            </Dialog.Content>
-          </Dialog.Portal>
-    </Dialog.Root>
+                <div className="mt-1 flex items-baseline justify-between border-t border-line pt-3 text-charcoal">
+                  <dt className="text-[15px]">total</dt>
+                  <dd className="font-display text-[28px] leading-none tabular-nums">{money(total)}</dd>
+                </div>
+              </dl>
+              <Button className="mt-5 w-full" size="lg" onClick={() => setCheckoutNote(true)}>
+                checkout
+              </Button>
+              <SheetClose asChild>
+                <Link
+                  href="/cart"
+                  className="link-u mt-3 block py-2 text-center text-sm text-burgundy"
+                >
+                  see your nightstand →
+                </Link>
+              </SheetClose>
+              {checkoutNote && (
+                <p role="status" className="mt-2 text-center text-sm leading-relaxed text-charcoal-soft">
+                  checkout isn&rsquo;t connected yet — this is a design preview, and no payment is taken.
+                </p>
+              )}
+              {!signedUp && (
+                <p className="mt-2 text-center text-sm text-charcoal-soft">
+                  join with your email to take {discountPct}% off this order.{" "}
+                  <SheetClose asChild>
+                    <Link href="/#join" className="link-u whitespace-nowrap text-burgundy">
+                      claim it
+                    </Link>
+                  </SheetClose>
+                </p>
+              )}
+            </div>
+          </>
+        )}
+      </SheetContent>
+    </Sheet>
   );
 }

@@ -22,13 +22,13 @@ export default function SiteHeader() {
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <div className="flex items-center justify-between gap-4 py-4">
           {/* left nav — desktop */}
-          <nav className="hidden flex-1 items-center gap-6 md:flex" aria-label="primary">
+          <nav className="hidden flex-1 items-center gap-6 lg:flex" aria-label="primary">
             {NAV.slice(0, 3).map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "text-[13px] tracking-[0.14em] uppercase text-charcoal-soft transition-colors duration-300 hover:text-burgundy",
+                  "whitespace-nowrap text-[13px] tracking-[0.14em] uppercase text-charcoal-soft transition-colors duration-300 hover:text-burgundy",
                   pathname === item.href && "text-burgundy"
                 )}
               >
@@ -38,7 +38,7 @@ export default function SiteHeader() {
           </nav>
 
           {/* wordmark */}
-          <div className="flex-1 md:flex-none md:text-center">
+          <div className="flex-1 lg:flex-none lg:text-center">
             <Link
               href="/"
               className="font-display text-[34px] leading-none tracking-[0.02em] text-burgundy lowercase"
@@ -50,13 +50,13 @@ export default function SiteHeader() {
 
           {/* right actions */}
           <div className="flex flex-1 items-center justify-end gap-4 sm:gap-6">
-            <nav className="hidden items-center gap-6 md:flex" aria-label="secondary">
+            <nav className="hidden items-center gap-6 lg:flex" aria-label="secondary">
               {NAV.slice(3).map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "text-[13px] tracking-[0.14em] uppercase text-charcoal-soft transition-colors duration-300 hover:text-burgundy",
+                    "whitespace-nowrap text-[13px] tracking-[0.14em] uppercase text-charcoal-soft transition-colors duration-300 hover:text-burgundy",
                     pathname === item.href && "text-burgundy"
                   )}
                 >
@@ -66,14 +66,14 @@ export default function SiteHeader() {
             </nav>
             <Link
               href="/#join"
-              className="hidden text-[13px] tracking-[0.14em] uppercase text-charcoal-soft transition-colors duration-300 hover:text-burgundy sm:block"
+              className="hidden whitespace-nowrap text-[13px] tracking-[0.14em] uppercase text-charcoal-soft transition-colors duration-300 hover:text-burgundy sm:block"
             >
               {signedUp ? email?.split("@")[0] : "join"}
             </Link>
             <button
               type="button"
               onClick={() => setBagOpen(true)}
-              className="relative text-[13px] tracking-[0.14em] uppercase text-burgundy transition-colors duration-300 hover:text-burgundy-deep"
+              className="relative -my-2 py-2 text-[13px] tracking-[0.14em] uppercase text-burgundy transition-colors duration-300 hover:text-burgundy-deep"
               aria-label={`open bag, ${bagCount} items`}
             >
               bag
@@ -88,7 +88,7 @@ export default function SiteHeader() {
 
         {/* mobile nav */}
         <nav
-          className="flex gap-5 overflow-x-auto pb-3 [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden"
+          className="flex flex-wrap gap-x-5 gap-y-0.5 pb-2 lg:hidden"
           aria-label="primary mobile"
         >
           {NAV.map((item) => (
@@ -96,14 +96,13 @@ export default function SiteHeader() {
               key={item.href}
               href={item.href}
               className={cn(
-                "whitespace-nowrap text-[12px] tracking-[0.14em] uppercase text-charcoal-soft transition-colors duration-300 hover:text-burgundy",
+                "whitespace-nowrap py-1.5 text-[12px] tracking-[0.14em] uppercase text-charcoal-soft transition-colors duration-300 hover:text-burgundy",
                 pathname === item.href && "text-burgundy"
               )}
             >
               {item.label}
             </Link>
           ))}
-          <span className="w-2 shrink-0" aria-hidden="true" />
         </nav>
       </div>
     </header>

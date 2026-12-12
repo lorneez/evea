@@ -6,7 +6,7 @@
   --color-ivory-deep: #ede4da;
   --color-blush: #f4dde4;
   --color-rose: #d59aae;
-  --color-rose-deep: #c07f95;
+  --color-rose-deep: #98506b; /* deepened for AA contrast (5.1:1 on ivory) on small labels */
   --color-burgundy: #7b1e3a;
   --color-burgundy-deep: #5c1229;
   --color-charcoal: #302b2c;
@@ -232,6 +232,14 @@ body {
   --opa-b: 0.3;
   --opa-c: 0.5;
   --opa-d: 0.1;
+  /* overall strength of the blobs; eased on phones, where the vmax-sized
+     blobs cover most of the viewport and read as a heavy pink wash */
+  --mesh-k: 1;
+}
+@media (max-width: 639px) {
+  .mesh-root {
+    --mesh-k: 0.55;
+  }
 }
 .mesh-root[data-tod="morning"] { --opa-a: 0.13; --opa-b: 0.34; --opa-c: 0.55; --opa-d: 0.06; }
 .mesh-root[data-tod="afternoon"] { --opa-a: 0.2; --opa-b: 0.3; --opa-c: 0.5; --opa-d: 0.1; }
@@ -242,19 +250,19 @@ body {
   will-change: transform;
 }
 .mesh-parallax-a {
-  opacity: var(--opa-a);
+  opacity: calc(var(--opa-a) * var(--mesh-k));
   transform: translate3d(calc(var(--mx) * 26px), calc(var(--my) * 18px + var(--scroll) * 0.06), 0);
 }
 .mesh-parallax-b {
-  opacity: var(--opa-b);
+  opacity: calc(var(--opa-b) * var(--mesh-k));
   transform: translate3d(calc(var(--mx) * -20px), calc(var(--my) * -14px + var(--scroll) * 0.03), 0);
 }
 .mesh-parallax-c {
-  opacity: var(--opa-c);
+  opacity: calc(var(--opa-c) * var(--mesh-k));
   transform: translate3d(calc(var(--mx) * 14px), calc(var(--my) * 10px - var(--scroll) * 0.04), 0);
 }
 .mesh-parallax-d {
-  opacity: var(--opa-d);
+  opacity: calc(var(--opa-d) * var(--mesh-k));
   transform: translate3d(calc(var(--mx) * -30px), calc(var(--my) * -20px + var(--scroll) * 0.08), 0);
 }
 .mesh-glow {

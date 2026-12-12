@@ -2,7 +2,7 @@
 
 import { Reveal } from "@/components/reveal";
 import { Button } from "@/components/ui/button";
-import { CIRCLE, COLLECTIONS, money } from "@/lib/data";
+import { CIRCLE, COLLECTIONS, money, PRODUCTS } from "@/lib/data";
 import { useShop } from "@/lib/store";
 import { NIGHT_EDIT } from "@/lib/data";
 
@@ -47,7 +47,7 @@ function CollectionCard({
         </h2>
         <p className={`text-[17px] font-medium ${featured ? "text-ivory" : "text-charcoal"}`}>
           {money(price)}
-          <span className={`ml-2 text-sm font-normal line-through ${featured ? "text-ivory/60" : "text-charcoal-soft"}`}>
+          <span className={`ml-2 text-sm font-normal line-through ${featured ? "text-ivory/75" : "text-charcoal-soft"}`}>
             {money(compareAt)}
           </span>
         </p>
@@ -64,8 +64,8 @@ function CollectionCard({
         save {money(dollars)} · {pct}% off · {perPiece}
       </p>
 
-      <p className={`mt-6 text-[11px] tracking-[0.2em] uppercase ${featured ? "text-ivory/70" : "text-rose-deep"}`}>
-        what's inside
+      <p className={`mt-6 text-[11px] tracking-[0.2em] uppercase ${featured ? "text-ivory/80" : "text-rose-deep"}`}>
+        what&rsquo;s inside
       </p>
       <ul className="mt-3 flex flex-col gap-2">
         {includes.map((item) => (
@@ -110,12 +110,9 @@ export default function CollectionsPage() {
         compareAt: c.compareAt,
         blurb: c.blurb,
         detail: c.note,
-        photos: [
-          "/products/lip-treatment.jpg",
-          "/products/moisturizer.jpg",
-          "/products/sleep-mask.jpg",
-          "/products/travel-case.jpg",
-        ],
+        photos: PRODUCTS.filter((p) =>
+          c.includes.some((item) => item.label.includes(p.no))
+        ).map((p) => p.photo as string),
       });
     }
     window.setTimeout(() => setBagOpen(true), 350);
@@ -143,7 +140,10 @@ export default function CollectionsPage() {
               {...c}
               featured={c.id === "night-edit-collection"}
               onAdd={() => addCollection(c.id)}
-              added={justAdded === `collection-${c.id}` || justAdded === NIGHT_EDIT.id}
+              added={
+                justAdded ===
+                (c.id === "night-edit-collection" ? NIGHT_EDIT.id : `collection-${c.id}`)
+              }
             />
           </Reveal>
         ))}

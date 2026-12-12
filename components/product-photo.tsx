@@ -17,17 +17,23 @@ export default function ProductPhoto({
   if (product.photos && product.photos.length > 0) {
     return (
       <div
-        className={`grid grid-cols-2 overflow-hidden bg-ivory-deep ${className}`}
+        className={`grid ${product.photos.length === 1 ? "grid-cols-1" : "grid-cols-2"} overflow-hidden bg-ivory-deep ${className}`}
         role="img"
-        aria-label={`${product.name} — the four night ritual pieces`}
+        aria-label={
+          product.photos.length === 4
+            ? `${product.name} — the four night ritual pieces`
+            : product.name
+        }
       >
-        {product.photos.map((src) => (
+        {product.photos.map((src, i) => (
           <img
             key={src}
             src={src}
             alt=""
             loading={eager ? "eager" : "lazy"}
-            className="h-full w-full object-cover"
+            className={`h-full w-full object-cover ${
+              product.photos!.length === 3 && i === 2 ? "col-span-2" : ""
+            }`}
           />
         ))}
       </div>

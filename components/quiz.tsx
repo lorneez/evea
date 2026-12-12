@@ -103,6 +103,15 @@ export default function Quiz() {
     if (next.length < QUESTIONS.length) setStep(step + 1);
   }
 
+  function back() {
+    if (step === 0) return;
+    const prev = answers.slice(0, step - 1);
+    setAnswers(prev);
+    setStep(step - 1);
+    const last = prev.length - 1;
+    setMood(last >= 0 ? QUESTIONS[last].options[prev[last]].mood : "calm");
+  }
+
   function restart() {
     setAnswers([]);
     setStep(0);
@@ -130,7 +139,7 @@ export default function Quiz() {
       <div className="relative">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-6 rounded-[32px] transition-all duration-1000 sm:-inset-10"
+          className="pointer-events-none absolute -inset-4 rounded-[32px] transition-all duration-1000 sm:-inset-8"
           style={{ background: MOOD_WASH[mood] }}
         />
         <div
@@ -186,7 +195,7 @@ export default function Quiz() {
     <div className="relative">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-6 rounded-[32px] transition-all duration-1000 sm:-inset-10"
+        className="pointer-events-none absolute -inset-4 rounded-[32px] transition-all duration-1000 sm:-inset-8"
         style={{ background: MOOD_WASH[mood] }}
       />
       <div className="relative">
@@ -222,12 +231,21 @@ export default function Quiz() {
               <span className="font-subhead text-[22px] leading-snug text-charcoal lowercase transition-colors group-hover:text-burgundy">
                 {opt.label}
               </span>
-              <span className="mt-2 block text-[13px] tracking-[0.14em] uppercase text-charcoal-soft/70 transition-colors group-hover:text-burgundy">
+              <span className="mt-2 block text-[13px] tracking-[0.14em] uppercase text-charcoal-soft transition-colors group-hover:text-burgundy">
                 choose →
               </span>
             </button>
           ))}
         </div>
+        {step > 0 && (
+          <button
+            type="button"
+            onClick={back}
+            className="mt-6 py-2 text-sm text-burgundy underline decoration-burgundy/40 underline-offset-4 transition-colors hover:text-burgundy-deep"
+          >
+            ← back
+          </button>
+        )}
       </div>
       </div>
     </div>

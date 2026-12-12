@@ -12,11 +12,13 @@ taking care."
 
 - Next.js (App Router) + TypeScript + Tailwind CSS v4
 - shadcn/ui-style components on Radix primitives
-- Framer Motion for motion
-- Mock data only — no backend yet
+- Motion is CSS keyframes/transitions only (Framer Motion was removed)
+- Fonts self-hosted via @fontsource (Bodoni Moda, Cormorant Garamond, Inter)
+- Mock catalog and cart (no payments, no auth)
+- Convex: email signup only (`convex/signups.ts`); stores addresses, deduped
+- SST config for AWS hosting (`sst.config.ts`) — not deployed yet
 
-Deferred to the real-build phase: AWS SST hosting, Convex (probable)
-database, AWS Cognito auth, Stripe payments, SES email, S3 + CloudFront
+Deferred to the real-build phase: AWS Cognito auth, Stripe payments, SES email, S3 + CloudFront
 media, Route 53 + Cloudflare DNS.
 
 ## Develop
@@ -29,16 +31,11 @@ npm run build
 
 ## Verify visually
 
-```bash
-npm run dev &
-/opt/meta-chromium/chrome --headless=new --no-sandbox --disable-gpu \
-  --remote-debugging-port=9222 --user-data-dir=/tmp/evea-chrome \
-  --window-size=1440,900 about:blank &
-node scripts/shot.mjs http://127.0.0.1:3000 screenshots
-```
+Run `npm run dev` and click through every route in a real browser at ~1440px
+and ~390px: `/`, `/shop`, `/collections`, `/ritual`, `/about`, `/quiz`, `/cart`.
 
-Screenshots land in `screenshots/`. The driver also audits the page for
-default-blue link text and reports console errors.
+`scripts/*.mjs` are the old headless-screenshot drivers. They hardcode a
+sandbox Chromium path and will not run as-is on another machine.
 
 ## Brand rules (from the brief)
 
@@ -50,6 +47,6 @@ default-blue link text and reports console errors.
 - No default browser blue/purple on any link or button, in any state.
 - Minimal short copy. No insecurity-selling, fake urgency, or anti-aging
   fear framing. No unsupported claims.
-- Email signup is simulated front-end only (no backend, no network calls).
-  Checkout is not connected.
+- Email signup stores the address in Convex (dev deployment for now).
+  Checkout is not connected; the cart is mock.
 - Mouth tape is research-only — never feature it as a product.

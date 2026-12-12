@@ -2,12 +2,14 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useJoin } from "@/components/signup-backend";
 import { useShop } from "@/lib/store";
 import { WELCOME_CODE } from "@/lib/data";
 
-/** Email-only signup. Simulated front-end only — no backend, no network. */
+/** Email-only signup, stored in Convex (see convex/signups.ts). */
 export function SignupForm({ compact = false }: { compact?: boolean }) {
   const { signup, email, signedUp } = useShop();
+  const join = useJoin();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -17,17 +19,20 @@ export function SignupForm({ compact = false }: { compact?: boolean }) {
     e.preventDefault();
     if (busy) return;
     setBusy(true);
-    // simulate the moment of "creating" the account — local only
-    window.setTimeout(() => {
-      const res = signup(value);
-      setBusy(false);
-      if (!res.ok) {
-        setError(res.error ?? "something went wrong — try again");
-        return;
-      }
-      setError(null);
-      setDone(true);
-    }, 350);
+    // Server first (it validates and stores the address); the local state, and
+    // with it the bag discount, only updates once the server has said yes.
+    join(value)
+      .then((res) => {
+        const local = res.ok ? signup(value) : res;
+        if (!local.ok) {
+          setError(local.error ?? "something went wrong — try again");
+          return;
+        }
+        setError(null);
+        setDone(true);
+      })
+      .catch(() => setError("couldn't reach the server — try again in a moment"))
+      .finally(() => setBusy(false));
   }
 
   if (signedUp && (done || email)) {
@@ -72,7 +77,7 @@ export function SignupForm({ compact = false }: { compact?: boolean }) {
           }}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "join-error" : undefined}
-          className="h-12 flex-1 rounded-full border border-line bg-[#fffdfb] px-5 text-[15px] text-charcoal placeholder:text-charcoal-soft/60 focus:border-burgundy focus:outline-none"
+          className="h-12 w-full min-w-0 rounded-full border border-line bg-[#fffdfb] px-5 text-[15px] text-charcoal sm:flex-1 placeholder:text-charcoal-soft focus:border-burgundy focus:outline-none"
         />
         <button
           type="submit"
@@ -87,7 +92,7 @@ export function SignupForm({ compact = false }: { compact?: boolean }) {
           {error}
         </p>
       )}
-      <p className="mt-3 text-xs leading-relaxed text-charcoal-soft/80">
+      <p className="mt-3 text-xs leading-relaxed text-charcoal-soft">
         email only. no password, no spam — just the discount and the occasional note
         worth opening.
       </p>
@@ -123,14 +128,14 @@ export default function SiteFooter() {
               evéa
             </Link>
             <nav className="flex flex-col gap-2 md:items-end" aria-label="footer">
-              <Link href="/shop" className="text-sm text-charcoal-soft transition-colors hover:text-burgundy">shop</Link>
-              <Link href="/collections" className="text-sm text-charcoal-soft transition-colors hover:text-burgundy">collections</Link>
-              <Link href="/ritual" className="text-sm text-charcoal-soft transition-colors hover:text-burgundy">ritual</Link>
-              <Link href="/about" className="text-sm text-charcoal-soft transition-colors hover:text-burgundy">about</Link>
-              <Link href="/quiz" className="text-sm text-charcoal-soft transition-colors hover:text-burgundy">what&rsquo;s best for me</Link>
-              <Link href="/cart" className="text-sm text-charcoal-soft transition-colors hover:text-burgundy">your nightstand</Link>
+              <Link href="/shop" className="w-fit py-1.5 text-sm text-charcoal-soft transition-colors hover:text-burgundy">shop</Link>
+              <Link href="/collections" className="w-fit py-1.5 text-sm text-charcoal-soft transition-colors hover:text-burgundy">collections</Link>
+              <Link href="/ritual" className="w-fit py-1.5 text-sm text-charcoal-soft transition-colors hover:text-burgundy">ritual</Link>
+              <Link href="/about" className="w-fit py-1.5 text-sm text-charcoal-soft transition-colors hover:text-burgundy">about</Link>
+              <Link href="/quiz" className="w-fit py-1.5 text-sm text-charcoal-soft transition-colors hover:text-burgundy">what&rsquo;s best for me</Link>
+              <Link href="/cart" className="w-fit py-1.5 text-sm text-charcoal-soft transition-colors hover:text-burgundy">your nightstand</Link>
             </nav>
-            <p className="text-xs leading-relaxed text-charcoal-soft/70">
+            <p className="text-xs leading-relaxed text-charcoal-soft">
               the art of taking care.
               <br />
               prices and products are placeholders while the brand takes shape.

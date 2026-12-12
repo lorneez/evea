@@ -2,9 +2,9 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import ProductPhoto from "@/components/product-photo";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { money, WELCOME_CODE } from "@/lib/data";
 import { useShop } from "@/lib/store";
 
@@ -12,12 +12,29 @@ export default function BagDrawer() {
   const { lines, bagOpen, setBagOpen, setQty, removeFromBag, subtotal, discount, total, signedUp, email } =
     useShop();
   const [checkoutNote, setCheckoutNote] = useState(false);
+  // The drawer is opened programmatically (no Dialog.Trigger), so Radix has
+  // nowhere to return focus on close: remember the opener ourselves.
+  const opener = useRef<HTMLElement | null>(null);
 
   return (
     <Dialog.Root open={bagOpen} onOpenChange={setBagOpen}>
       <Dialog.Portal>
         <Dialog.Overlay className="bag-overlay fixed inset-0 z-50 bg-charcoal/35 backdrop-blur-[2px]" />
-        <Dialog.Content asChild>
+        <Dialog.Content
+          asChild
+          aria-describedby={undefined}
+          onOpenAutoFocus={() => {
+            opener.current = document.activeElement as HTMLElement | null;
+          }}
+          onCloseAutoFocus={(e) => {
+            const el = opener.current;
+            if (el && el.isConnected && el !== document.body) {
+              e.preventDefault();
+              el.focus();
+            }
+            opener.current = null;
+          }}
+        >
           <aside
             className="bag-panel fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col bg-ivory shadow-2xl"
             aria-label="your bag"
@@ -45,8 +62,8 @@ export default function BagDrawer() {
                       the ritual starts with one piece. no. 001 is a good first.
                     </p>
                     <Dialog.Close asChild>
-                      <Link href="/shop">
-                        <Button variant="outline">browse the shop</Button>
+                      <Link href="/shop" className={buttonVariants({ variant: "outline" })}>
+                        browse the shop
                       </Link>
                     </Dialog.Close>
                   </div>

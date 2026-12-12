@@ -221,6 +221,8 @@ export default function CartPage() {
   }, []);
 
   useEffect(() => {
+    // Syncs React state to measured DOM geometry (an external system).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     measure(activeId);
   }, [activeId, lines, measure]);
 
@@ -425,8 +427,8 @@ export default function CartPage() {
                   </span>
                 </Link>
               )}
-              <p className="pointer-events-none mt-2 hidden text-center sm:block">
-                <span className="rounded-full bg-ivory/85 px-2.5 py-0.5 font-subhead text-[16px] leading-tight text-charcoal lowercase shadow-sm sm:text-[18px]">
+              <p className="pointer-events-none mt-2 hidden text-center lg:block">
+                <span className="rounded-full bg-ivory/85 px-2.5 py-0.5 font-subhead text-[18px] leading-tight text-charcoal lowercase shadow-sm">
                   {spot.product.name}
                 </span>
               </p>

@@ -84,7 +84,7 @@ export function ProductRow({ product }: { product: Product }) {
           </Button>
           <Link
             href="/quiz"
-            className="text-sm text-burgundy underline decoration-burgundy/40 underline-offset-4 transition-colors hover:text-burgundy-deep"
+            className="py-2 text-sm text-burgundy underline decoration-burgundy/40 underline-offset-4 transition-colors hover:text-burgundy-deep"
           >
             not sure? take the quiz
           </Link>

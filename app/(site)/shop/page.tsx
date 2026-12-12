@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCatalog } from "@/lib/settings";
 
 export default function ShopPage() {
-  const { products, nightEdit } = useCatalog();
+  const { products, extras, nightEdit } = useCatalog();
   const grid = (items: typeof products) => (
     <div className="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
       {items.map((p, i) => (
@@ -20,7 +20,7 @@ export default function ShopPage() {
 
   return (
     <>
-      <PageHero eyebrow="shop" title="the night ritual," accent="four pieces.">
+      <PageHero eyebrow="shop" title="the night ritual," accent="and what goes with it.">
         nothing extra. each piece earns its place in the evening — and only in the evening.
       </PageHero>
 
@@ -30,15 +30,19 @@ export default function ShopPage() {
             <TabsTrigger value="all">all</TabsTrigger>
             <TabsTrigger value="care">lips + barrier</TabsTrigger>
             <TabsTrigger value="sleep">sleep + travel</TabsTrigger>
+            <TabsTrigger value="vanity">the vanity</TabsTrigger>
           </TabsList>
           <TabsContent value="all" className="mt-10">
-            {grid(products)}
+            {grid([...products, ...extras])}
           </TabsContent>
           <TabsContent value="care" className="mt-10">
             {grid(products.slice(0, 2))}
           </TabsContent>
           <TabsContent value="sleep" className="mt-10">
             {grid(products.slice(2))}
+          </TabsContent>
+          <TabsContent value="vanity" className="mt-10">
+            {grid(extras)}
           </TabsContent>
         </Tabs>
       </div>

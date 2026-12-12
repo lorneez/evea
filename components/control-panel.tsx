@@ -35,7 +35,7 @@ function toForm(c: ReturnType<typeof useCatalog>): Form {
     heroSub: c.heroSub,
     discountPct: String(c.discountPct),
     discountCode: c.discountCode,
-    products: c.products.map((p) => ({ id: p.id, no: p.no, name: p.name, price: String(p.price), blurb: p.blurb })),
+    products: [...c.products, ...c.extras].map((p) => ({ id: p.id, no: p.no, name: p.name, price: String(p.price), blurb: p.blurb })),
     collections: c.collections.map((x) => ({ id: x.id, label: x.name, price: String(x.price) })),
   };
 }

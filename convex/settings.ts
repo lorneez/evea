@@ -2,7 +2,10 @@ import { ConvexError, v } from "convex/values";
 import { mutation, query, type MutationCtx } from "./_generated/server";
 import { siteSettingsFields } from "./schema";
 
-const PRODUCT_IDS = ["no-001", "moisturizer", "sleep-mask", "travel-case"];
+const PRODUCT_IDS = ["no-001", "moisturizer", "sleep-mask", "travel-case",
+  "cuticle-oil", "lip-liner", "cheek-balm", "scrunchies", "eye-patches", "sheet-masks", "cleanser", "serum",
+  "face-roller", "gua-sha", "face-mist", "hand-cream", "eye-cream", "hand-mirror",
+];
 const COLLECTION_IDS = ["discovery", "signature", "elevated", "night-edit-collection"];
 
 const settingsReturn = v.union(v.null(), v.object(siteSettingsFields));

@@ -13,6 +13,8 @@ import { api } from "@/convex/_generated/api";
 import {
   COLLECTIONS,
   DEFAULT_SITE,
+  EXTRAS,
+  type ExtraProduct,
   NIGHT_EDIT,
   PRODUCTS,
   WELCOME_CODE,
@@ -41,6 +43,8 @@ export type Catalog = {
   discountPct: number;
   discountCode: string;
   products: Product[];
+  /** the vanity's extra pieces */
+  extras: ExtraProduct[];
   nightEdit: Product;
   collections: Collection[];
   /** Savings of the full night edit vs buying the four pieces separately. */
@@ -52,6 +56,10 @@ export type Catalog = {
 export function resolve(raw: SiteOverrides | null | undefined): Catalog {
   const o = raw ?? {};
   const products = PRODUCTS.map((p) => {
+    const ov = o.products?.find((x) => x.id === p.id);
+    return ov ? { ...p, name: ov.name, price: ov.price, blurb: ov.blurb } : p;
+  });
+  const extras = EXTRAS.map((p) => {
     const ov = o.products?.find((x) => x.id === p.id);
     return ov ? { ...p, name: ov.name, price: ov.price, blurb: ov.blurb } : p;
   });
@@ -84,7 +92,7 @@ export function resolve(raw: SiteOverrides | null | undefined): Catalog {
     detail: `${products.map((p) => p.no).join(", ")} — the whole evening, in one box, with a printed ritual guide.`,
   };
 
-  const all = [...products, nightEdit];
+  const all: Product[] = [...products, ...extras, nightEdit];
   return {
     siteName: o.siteName ?? DEFAULT_SITE.siteName,
     headlineTop: o.headlineTop ?? DEFAULT_SITE.headlineTop,
@@ -93,6 +101,7 @@ export function resolve(raw: SiteOverrides | null | undefined): Catalog {
     discountPct: o.discountPct ?? WELCOME_DISCOUNT * 100,
     discountCode: o.discountCode ?? WELCOME_CODE,
     products,
+    extras,
     nightEdit,
     collections,
     nightEditSavings: Math.max(0, edit.compareAt - edit.price),

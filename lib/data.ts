@@ -11,6 +11,8 @@ export type Product = {
   /** Bundle flat-lay: rendered as a grid of the member photos. */
   photos?: string[];
   tag?: string;
+  /** Drawn illustration key (vanity extras have no photograph). */
+  art?: string;
 };
 
 export const PRODUCTS: Product[] = [
@@ -55,6 +57,38 @@ export const PRODUCTS: Product[] = [
       "a structured case that holds the whole ritual and keeps it orderly in a suitcase. the routine travels; the standards travel with it.",
     photo: "/products/travel-case.jpg",
   },
+];
+
+
+/** The vanity's extra pieces: draft names, prices and lines (placeholders for
+ *  Evelina to confirm). Every field is editable from the control panel. */
+export type ExtraProduct = Product & { art: string; place: "top" | "deep" | "shelf" | "box" | "table" };
+
+const x = (
+  n: number,
+  id: string,
+  name: string,
+  price: number,
+  blurb: string,
+  detail: string,
+  place: ExtraProduct["place"]
+): ExtraProduct => ({ id, no: `no. ${String(n).padStart(3, "0")}`, name, price, blurb, detail, art: id, place });
+
+export const EXTRAS: ExtraProduct[] = [
+  x(5, "cuticle-oil", "cuticle oil", 18, "small, quiet, nightly.", "a small bottle for the last step. one drop per nail, pressed in with a thumb.", "top"),
+  x(6, "lip-liner", "soft lip liner", 20, "a quiet edge.", "a creamy pencil in a rosy neutral. defines softly and wears like a balm.", "top"),
+  x(7, "cheek-balm", "cream cheek balm", 26, "a little color, blended in.", "a sheer cream for cheeks and lips, pressed on with a fingertip. looks like you, only rested.", "top"),
+  x(8, "scrunchies", "silk scrunchie set", 18, "three, in the evening colors.", "mulberry silk scrunchies that hold a loose knot without a crease. for the ritual and for sleep.", "top"),
+  x(9, "eye-patches", "cooling eye patches", 26, "ten minutes, lying down.", "cooling patches for tired eyes. a reason to lie still for ten minutes.", "deep"),
+  x(10, "sheet-masks", "hydrating sheet masks", 28, "five, for sunday nights.", "five single-use masks, soaked in a light hydrating essence. unscented. twenty minutes, then pat in what's left.", "deep"),
+  x(11, "cleanser", "gentle cleanser", 24, "the first step.", "a soft, low-foam cleanser that rinses clean without tightness. unscented.", "shelf"),
+  x(12, "serum", "night serum", 44, "one pump, quietly.", "a lightweight hydrating serum for under the moisturizer. fragrance-free.", "shelf"),
+  x(13, "face-roller", "rose quartz roller", 32, "cool, slow, an easy minute.", "a smooth stone roller. kept cool, rolled up and out while the serum settles.", "box"),
+  x(14, "gua-sha", "gua sha stone", 28, "for the last two minutes.", "a smooth, palm-sized stone for a gentle evening massage. includes a short how-to card.", "box"),
+  x(15, "face-mist", "rose water mist", 22, "a cool veil, before bed.", "a light mist for the end of the day. one pass, eyes closed.", "table"),
+  x(16, "hand-cream", "overnight hand cream", 24, "soft hands by morning.", "a rich, unscented cream for hands and cuticles, worked in as the lights go down.", "table"),
+  x(17, "eye-cream", "overnight eye cream", 36, "a little, patted in.", "a cushiony eye cream, patted in with a ring finger. the last thing before the mask.", "table"),
+  x(18, "hand-mirror", "hand mirror", 36, "for the back of your head.", "a small, weighty mirror with a burgundy-wrapped handle.", "table"),
 ];
 
 export const NIGHT_EDIT: Product = {

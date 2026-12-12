@@ -29,6 +29,14 @@ npm run dev      # http://localhost:3000
 npm run build
 ```
 
+## Vanity images
+
+`/cart` is built from photographs in `public/vanity/`, prepared from
+`art-source/` by `swift scripts/prepare-art.swift` (macOS 14+). The current
+files in `art-source/standins/` are low-resolution stand-ins; see
+`docs/shot-list.md` for the replacements. Slot positions on each scene are in
+`lib/vanity-scenes.ts`.
+
 ## Verify visually
 
 Run `npm run dev` and click through every route in a real browser at ~1440px

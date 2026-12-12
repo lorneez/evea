@@ -1,85 +1,52 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import ItemArt from "@/components/vanity/item-art";
-import {
-  BoxBackdrop,
-  DeepDrawerBackdrop,
-  ShelfBackdrop,
-  TopDrawerBackdrop,
-  VanityBackdrop,
-  VB_H,
-  VB_W,
-} from "@/components/vanity/backdrops";
+/* eslint-disable @next/next/no-img-element -- prepared, pre-sized cut-outs positioned in scene coordinates */
+
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { ColorSwatches, cutoutSrc } from "@/components/color-swatches";
 import { Button } from "@/components/ui/button";
-import { COLLECTIONS, money, type Product } from "@/lib/data";
+import art from "@/lib/art.json";
+import { COLLECTIONS, FEATURED, money, type Product } from "@/lib/data";
 import { useCatalog } from "@/lib/settings";
-import { useShop, type BagLine } from "@/lib/store";
+import { lineKey, useShop, type BagLine } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { beamAngle, MIRROR, OVERVIEW, SCENE_IDS, SCENES, type Rect, type SceneId, type Slot } from "@/lib/vanity-scenes";
 
-type SceneId = "top" | "deep" | "shelf" | "box";
+/** desktop stage, matching the vanity photograph */
+const STAGE_AR = 1.5;
 
-type Slot = {
-  id: string;
-  /** centre x/y in the 1000×860 box (y = bottom edge when `bottom`) */
-  x: number;
-  y: number;
-  w: number;
-  /** width / height of the item's box (photos); art is square */
-  ar?: number;
-  rot?: number;
-  bottom?: boolean;
-};
+const ITEMS = art.items as Record<string, { w: number; h: number }>;
+const IMAGES = art.scenes as Record<string, { w: number; h: number }>;
 
-const OVERVIEW: Slot[] = [
-  { id: "hand-mirror", x: 352, y: 406, w: 86, rot: 0 },
-  { id: "face-mist", x: 640, y: 418, w: 58 },
-  { id: "hand-cream", x: 702, y: 419, w: 54 },
-  { id: "eye-cream", x: 776, y: 414, w: 66 },
-];
+const pct = (n: number) => `${+(n * 100).toFixed(3)}%`;
 
-const SLOTS: Record<SceneId, Slot[]> = {
-  top: [
-    { id: "no-001", x: 218, y: 336, w: 150, ar: 0.8, rot: -4 },
-    { id: "cuticle-oil", x: 218, y: 580, w: 110, rot: 6 },
-    { id: "scrunchies", x: 495, y: 322, w: 180 },
-    { id: "cheek-balm", x: 495, y: 562, w: 210, rot: -3 },
-    { id: "lip-liner", x: 775, y: 336, w: 170, rot: 4 },
-  ],
-  deep: [
-    { id: "travel-case", x: 256, y: 450, w: 215, ar: 0.75, rot: -2 },
-    { id: "night-edit", x: 540, y: 452, w: 200, ar: 1, rot: 2 },
-    { id: "sheet-masks", x: 786, y: 330, w: 170, rot: -3 },
-    { id: "eye-patches", x: 786, y: 578, w: 170, rot: 3 },
-  ],
-  shelf: [
-    { id: "moisturizer", x: 230, y: 330, w: 150, ar: 1, bottom: true },
-    { id: "sleep-mask", x: 560, y: 330, w: 220, ar: 4 / 3, bottom: true },
-    { id: "cleanser", x: 300, y: 560, w: 190, bottom: true },
-    { id: "serum", x: 600, y: 560, w: 180, bottom: true },
-  ],
-  box: [
-    { id: "face-roller", x: 346, y: 592, w: 230, rot: 8 },
-    { id: "gua-sha", x: 658, y: 592, w: 230, rot: -4 },
-  ],
-};
+/** Position of a scene image in the stage: contained on desktop, cropped to
+ *  its focus area on phones. */
+function canvasVars(image: { w: number; h: number }, focus: Rect): CSSProperties {
+  const ar = image.w / image.h;
+  const w = Math.min(1, ar / STAGE_AR);
+  const h = Math.min(1, STAGE_AR / ar);
+  return {
+    "--l": pct((1 - w) / 2),
+    "--t": pct((1 - h) / 2),
+    "--w": pct(w),
+    "--h": pct(h),
+    "--ml": pct(-focus.x / focus.w),
+    "--mt": pct(-focus.y / focus.h),
+    "--mw": pct(1 / focus.w),
+    "--mh": pct(1 / focus.h),
+  } as CSSProperties;
+}
+const focusAspect = (image: { w: number; h: number }, f: Rect) => (f.w * image.w) / (f.h * image.h);
 
-const ZONES: {
-  id: SceneId;
-  label: string;
-  hint: string;
-  rect: { x: number; y: number; w: number; h: number };
-  title: string;
-  blurb: string;
-}[] = [
-  { id: "top", label: "little drawer", hint: "hair + small things", rect: { x: 118, y: 492, w: 274, h: 100 }, title: "the little drawer", blurb: "the small things you reach for every night." },
-  { id: "deep", label: "deep drawer", hint: "sleep + travel", rect: { x: 118, y: 606, w: 274, h: 132 }, title: "the deep drawer", blurb: "everything that goes with you, and everything that keeps you warm." },
-  { id: "shelf", label: "cabinet", hint: "the ritual itself", rect: { x: 606, y: 492, w: 288, h: 246 }, title: "the cabinet", blurb: "linens, and the pieces the ritual is built on." },
-  { id: "box", label: "beauty box", hint: "tools", rect: { x: 150, y: 352, w: 140, h: 88 }, title: "the beauty box", blurb: "the little tools for the last two minutes." },
-];
-
-const pctX = (x: number) => `${(x / VB_W) * 100}%`;
-const pctY = (y: number) => `${(y / VB_H) * 100}%`;
+/** fit the cut-out inside its slot; everything in image fractions */
+function place(slot: Slot, image: { w: number; h: number }) {
+  const item = ITEMS[slot.id];
+  const scale = Math.min((slot.w * image.w) / item.w, (slot.h * image.h) / item.h);
+  const w = (item.w * scale) / image.w;
+  const h = (item.h * scale) / image.h;
+  return { left: slot.x - w / 2, top: slot.stand ? slot.y - h : slot.y - h / 2, w, h };
+}
 
 /** How many of each product are "on the vanity": direct adds, plus pieces that
  *  come inside a collection or the night edit. */
@@ -100,15 +67,17 @@ function useCounts(lines: BagLine[]) {
 
 export default function Vanity() {
   const catalog = useCatalog();
-  const { lines, addToBag, setQty, removeFromBag } = useShop();
+  const { lines, addToBag, setQty, removeFromBag, picked } = useShop();
   const counts = useCounts(lines);
 
   const [scene, setScene] = useState<SceneId | null>(null);
-  const [hoverZone, setHoverZone] = useState<SceneId | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [litId, setLitId] = useState<string | null>(null);
   const zoneBtn = useRef(new Map<SceneId, HTMLButtonElement>());
+  const itemBtn = useRef(new Map<string, HTMLButtonElement>());
   const backBtn = useRef<HTMLButtonElement | null>(null);
-  const stageRef = useRef<HTMLDivElement | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const cardRef = useRef<HTMLDivElement | null>(null);
 
   const productOf = useCallback(
     (id: string): Product | undefined => (id === "night-edit" ? catalog.nightEdit : catalog.byId(id)),
@@ -117,168 +86,235 @@ export default function Vanity() {
 
   const open = (id: SceneId) => {
     setSelectedId(null);
+    setLitId(null);
     setScene(id);
-    stageRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    rootRef.current?.scrollIntoView({ block: "nearest" });
     window.setTimeout(() => backBtn.current?.focus({ preventScroll: true }), 650);
   };
   const close = useCallback(() => {
     const was = scene;
     setSelectedId(null);
+    setLitId(null);
     setScene(null);
     if (was) window.setTimeout(() => zoneBtn.current.get(was)?.focus({ preventScroll: true }), 650);
   }, [scene]);
+  const dismiss = useCallback(() => {
+    if (selectedId) itemBtn.current.get(selectedId)?.focus({ preventScroll: true });
+    setSelectedId(null);
+  }, [selectedId]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      if (selectedId) setSelectedId(null);
+      // the bag and control panel are dialogs with their own Escape
+      if (e.key !== "Escape" || document.querySelector(".sheet[data-state='open']")) return;
+      if (selectedId) dismiss();
       else if (scene) close();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [scene, selectedId, close]);
+  }, [scene, selectedId, close, dismiss]);
+
+  // on phones the card sits under the picture: bring it into view
+  useEffect(() => {
+    if (selectedId && window.matchMedia("(max-width: 639px)").matches)
+      cardRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [selectedId]);
 
   const selected = selectedId ? productOf(selectedId) : undefined;
-  const direct = selectedId ? lines.find((l) => l.product.id === selectedId) : undefined;
+  const shade = selected?.colors && (picked[selected.id] ?? selected.colors[0]);
+  const direct = selected ? lines.find((l) => l.key === lineKey(selected.id, shade)) : undefined;
   const onVanity = selectedId ? counts.get(selectedId) ?? 0 : 0;
 
-  const zone = scene ? ZONES.find((z) => z.id === scene)! : null;
-  const origin = (z: (typeof ZONES)[number]) =>
-    `${((z.rect.x + z.rect.w / 2) / VB_W) * 100}% ${((z.rect.y + z.rect.h / 2) / VB_H) * 100}%`;
-  const zoomOf = (z: (typeof ZONES)[number]) => Math.min(5, 880 / z.rect.w);
+  const zone = scene ? SCENES[scene] : null;
+  const countIn = (id: SceneId) => SCENES[id].slots.filter((s) => (counts.get(s.id) ?? 0) > 0).length;
 
-  const countIn = (id: SceneId) => SLOTS[id].filter((s) => (counts.get(s.id) ?? 0) > 0).length;
+  // the card keeps to the side away from the chosen piece
+  const selectedSlot = selectedId
+    ? (scene ? SCENES[scene].slots : OVERVIEW.slots).find((s) => s.id === selectedId)
+    : undefined;
+  const cardLeft = (selectedSlot?.x ?? 0) > 0.5;
 
-  const renderItem = (slot: Slot, active: boolean) => {
+  const vanityImage = IMAGES.vanity;
+  const mobileAspect = zone
+    ? focusAspect(IMAGES[zone.image], zone.focus)
+    : focusAspect(vanityImage, OVERVIEW.focus);
+
+  const renderItem = (slot: Slot, image: { w: number; h: number }, active: boolean) => {
     const product = productOf(slot.id);
-    if (!product) return null;
-    const ar = slot.ar ?? 1;
-    const h = slot.w / ar;
-    const top = slot.bottom ? slot.y - h : slot.y - h / 2;
-    const left = slot.x - slot.w / 2;
+    if (!product || !ITEMS[slot.id]) return null;
+    const box = place(slot, image);
     const qty = counts.get(slot.id) ?? 0;
-    const lit = qty > 0;
+    const have = qty > 0;
     const isSel = selectedId === slot.id;
-    const photoTile = !!(product.photo || product.photos);
+    const lit = have && (isSel || litId === slot.id);
+    // show the chosen color if it is in the bag, else whichever color is
+    const mine = lines.filter((l) => l.product.id === slot.id);
+    const chosen = picked[slot.id] ?? product.colors?.[0];
+    const shown = !mine.length || mine.some((l) => l.color === chosen) ? chosen : mine[0].color;
+    const src = cutoutSrc(product, shown);
+    const ring = `/vanity/${slot.id}-outline.png`;
+    const angle = beamAngle(slot.id);
+    // beam and glow are positioned against the canvas, not the (rotated) item
+    const footY = box.top + box.h * (slot.stand ? 0.96 : 0.62);
+
     return (
-      <button
-        key={slot.id}
-        type="button"
-        tabIndex={active ? 0 : -1}
-        aria-label={`${product.name}, ${money(product.price)}${lit ? `, ${qty} on your vanity` : ""}`}
-        aria-pressed={isSel}
-        onClick={(e) => {
-          e.stopPropagation();
-          setSelectedId(isSel ? null : slot.id);
-        }}
-        className={cn(
-          "group absolute outline-none transition-[transform,filter,opacity] duration-500 ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy",
-          isSel ? "z-20" : "z-10",
-          !lit && !isSel && "opacity-[0.9] saturate-[0.8] hover:opacity-100 hover:saturate-100"
-        )}
-        style={{
-          left: pctX(left),
-          top: pctY(top),
-          width: pctX(slot.w),
-          height: pctY(h),
-          transform: `rotate(${slot.rot ?? 0}deg) scale(${isSel ? 1.12 : 1})`,
-        }}
-      >
-        <span className="block h-full w-full transition-transform duration-500 ease-[var(--ease-out)] group-hover:-translate-y-[3%] group-hover:scale-[1.05]">
-          {photoTile ? (
+      <div key={slot.id} className="contents">
+        {have && (
+          <span aria-hidden="true" className={cn("spot", lit && "spot-on")}>
             <span
-              className={cn(
-                "block h-full w-full overflow-hidden rounded-[10%] bg-ivory-deep ring-2 ring-white/80 shadow-[0_18px_28px_-12px_rgba(48,43,44,0.6)]",
-                lit && "ring-burgundy/60"
-              )}
-            >
-              {product.photos ? (
-                <span className="grid h-full w-full grid-cols-2">
-                  {product.photos.map((src) => (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img key={src} src={src} alt="" draggable={false} className="h-full w-full object-cover" />
-                  ))}
-                </span>
-              ) : (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={product.photo} alt="" draggable={false} className="h-full w-full object-cover" />
-              )}
-            </span>
-          ) : (
-            <ItemArt name={product.art ?? slot.id} className="h-full w-full drop-shadow-[0_14px_14px_rgba(48,43,44,0.28)]" />
-          )}
-        </span>
-        {lit && (
-          <span className="pop-in absolute -right-[6%] -top-[6%] flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-ivory bg-burgundy px-1 text-[11px] font-semibold text-ivory shadow-md sm:h-7 sm:min-w-7 sm:text-[12px]">
-            {qty > 1 ? `×${qty}` : "✓"}
+              className="spot-beam"
+              style={{
+                left: pct(slot.x - Math.max(box.w, 0.09) * 1.3),
+                width: pct(Math.max(box.w, 0.09) * 2.6),
+                top: pct(footY - Math.max(footY + 0.25, 0.6)),
+                height: pct(Math.max(footY + 0.25, 0.6)),
+                transform: `rotate(${angle}deg)`,
+              }}
+            />
+            <span
+              className="spot-pool"
+              style={{
+                left: pct(slot.x - Math.max(box.w, 0.07)),
+                width: pct(Math.max(box.w, 0.07) * 2),
+                top: pct(footY - 0.05),
+                height: "10%",
+              }}
+            />
           </span>
         )}
-        {(isSel || lit) && (
+        <button
+          ref={(el) => {
+            if (el) itemBtn.current.set(slot.id, el);
+          }}
+          type="button"
+          tabIndex={active ? 0 : -1}
+          aria-label={`${product.name}, ${money(product.price)}${have ? `, ${qty} on your vanity` : ", not on your vanity yet"}`}
+          aria-pressed={isSel}
+          onClick={(e) => {
+            e.stopPropagation();
+            setSelectedId(isSel ? null : slot.id);
+          }}
+          onPointerEnter={(e) => e.pointerType === "mouse" && setLitId(slot.id)}
+          onPointerLeave={(e) => e.pointerType === "mouse" && setLitId(null)}
+          onFocus={(e) => e.currentTarget.matches(":focus-visible") && setLitId(slot.id)}
+          onBlur={() => setLitId(null)}
+          className={cn("vanity-item group/item", isSel && "z-30")}
+          style={{ left: pct(box.left), top: pct(box.top), width: pct(box.w), height: pct(box.h) }}
+        >
           <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-[10%] -z-10 rounded-full bg-[radial-gradient(closest-side,rgba(255,236,190,0.75),rgba(255,236,190,0))]"
-          />
-        )}
-      </button>
+            className="relative block h-full w-full transition-transform duration-500 ease-[var(--ease-out)] group-hover/item:-translate-y-[4%] group-focus-visible/item:-translate-y-[4%]"
+            style={{ rotate: `${slot.rot ?? 0}deg` }}
+          >
+            {have ? (
+              <>
+                <span aria-hidden="true" className="halo" />
+                <img
+                  src={src}
+                  alt=""
+                  draggable={false}
+                  className={cn("item-arrive relative h-full w-full", lit && "item-lit")}
+                />
+                {/* a sheen that passes over the product's own shape, once */}
+                <span aria-hidden="true" className="sheen" style={{ maskImage: `url(${src})`, WebkitMaskImage: `url(${src})` }} />
+              </>
+            ) : (
+              <span className={cn("ghost", isSel && "ghost-on")} style={{ "--beat": `${-Math.abs(angle) / 6}s` } as CSSProperties}>
+                <span className="ghost-fill" style={{ maskImage: `url(${src})`, WebkitMaskImage: `url(${src})` }} />
+                <span className="ghost-line" style={{ maskImage: `url(${ring})`, WebkitMaskImage: `url(${ring})` }} />
+              </span>
+            )}
+          </span>
+          {qty > 1 && (
+            <span className="pop-in absolute -right-1 -top-1 flex h-6 min-w-6 items-center justify-center rounded-full border border-ivory bg-burgundy px-1 text-[11px] font-semibold text-ivory shadow-md">
+              ×{qty}
+            </span>
+          )}
+        </button>
+      </div>
     );
   };
 
   return (
-    <div className="relative mx-auto w-full" style={{ maxWidth: "min(1040px, calc((100svh - 12.5rem) * 1.163))" }}>
+    <div ref={rootRef} className="vanity-root relative mx-auto w-full scroll-mt-24">
+      {/* close-up heading: above the picture on phones, over it on desktop */}
+      {zone && (
+        <div className="pointer-events-none flex items-center justify-between gap-3 px-4 pb-3 sm:absolute sm:inset-x-0 sm:top-0 sm:z-40 sm:items-start sm:p-5">
+          <button
+            ref={backBtn}
+            type="button"
+            onClick={close}
+            className="glass pointer-events-auto inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-[13px] text-burgundy transition-transform duration-300 hover:-translate-x-0.5 sm:px-5 sm:text-[14px]"
+          >
+            <span aria-hidden="true">←</span>
+            <span>
+              back<span className="max-sm:hidden"> to the vanity</span>
+            </span>
+          </button>
+          <div key={scene} className="glass anim-fade-up rounded-3xl px-4 py-2.5 text-right sm:max-w-[250px] sm:px-5 sm:py-3">
+            <p className="font-display text-[18px] leading-none text-charcoal lowercase sm:text-[23px]">{zone.title}</p>
+            <p className="mt-1.5 text-[12px] leading-snug text-charcoal-soft max-sm:hidden">{zone.blurb}</p>
+            <p className="mt-1.5 text-[10px] tracking-[0.16em] text-burgundy uppercase sm:text-[11px]">
+              {countIn(scene!)} of {zone.slots.length} in your bag
+            </p>
+          </div>
+        </div>
+      )}
+
       <div
-        ref={stageRef}
-        className="relative isolate w-full overflow-hidden bg-blush sm:rounded-[36px] sm:shadow-[0_60px_100px_-50px_rgba(123,30,58,0.55)] sm:ring-1 sm:ring-black/[0.05]"
-        style={{ aspectRatio: `${VB_W} / ${VB_H}` }}
+        className="vanity-stage"
+        style={{ "--mar": mobileAspect } as CSSProperties}
         onClick={() => setSelectedId(null)}
       >
         {/* ---------- the vanity ---------- */}
         <div
-          className="absolute inset-0 motion-reduce:transition-none"
+          className="v-canvas motion-reduce:transition-none"
           aria-hidden={scene ? true : undefined}
           inert={scene ? true : undefined}
           style={{
-            transformOrigin: zone ? origin(zone) : "50% 60%",
-            transform: zone ? `scale(${zoomOf(zone)})` : "scale(1)",
+            ...canvasVars(vanityImage, OVERVIEW.focus),
+            transformOrigin: zone
+              ? `${pct(zone.zone.x + zone.zone.w / 2)} ${pct(zone.zone.y + zone.zone.h / 2)}`
+              : "50% 60%",
+            transform: zone ? `scale(${Math.min(4.5, 0.85 / zone.zone.w)})` : "scale(1)",
             opacity: scene ? 0 : 1,
             transition: scene
               ? "transform 900ms cubic-bezier(.5,0,.2,1), opacity 380ms ease 380ms"
               : "transform 800ms cubic-bezier(.22,1,.36,1), opacity 420ms ease 80ms",
           }}
         >
-          <VanityBackdrop hover={hoverZone} />
+          <img
+            src="/vanity/scene-vanity.jpg"
+            alt="an ivory vanity with a gold trifold mirror, two drawers and a cabinet"
+            draggable={false}
+            className="absolute inset-0 h-full w-full"
+          />
+          <span aria-hidden="true" className="candlelight" />
+          <span aria-hidden="true" className="mirror-glass" style={{ left: pct(MIRROR.x), top: pct(MIRROR.y), width: pct(MIRROR.w), height: pct(MIRROR.h) }} />
+          {OVERVIEW.slots.map((s) => renderItem(s, vanityImage, !scene))}
 
-          {OVERVIEW.map((s) => renderItem(s, !scene))}
-
-          {ZONES.map((z) => {
-            const left = pctX(z.rect.x);
-            const top = pctY(z.rect.y);
-            const done = countIn(z.id);
+          {SCENE_IDS.map((id) => {
+            const s = SCENES[id];
+            const done = countIn(id);
             return (
               <button
-                key={z.id}
+                key={id}
                 ref={(el) => {
-                  if (el) zoneBtn.current.set(z.id, el);
+                  if (el) zoneBtn.current.set(id, el);
                 }}
                 type="button"
-                aria-label={`open ${z.title}`}
+                aria-label={`open ${s.title}${done ? `, ${done} of ${s.slots.length} in your bag` : ""}`}
                 onClick={(e) => {
                   e.stopPropagation();
-                  open(z.id);
+                  open(id);
                 }}
-                onPointerEnter={(e) => e.pointerType === "mouse" && setHoverZone(z.id)}
-                onPointerLeave={() => setHoverZone(null)}
-                onFocus={() => setHoverZone(z.id)}
-                onBlur={() => setHoverZone(null)}
-                className="group absolute z-10 cursor-pointer rounded-[1.2%] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy"
-                style={{ left, top, width: pctX(z.rect.w), height: pctY(z.rect.h) }}
+                className="zone group/zone"
+                style={{ left: pct(s.zone.x), top: pct(s.zone.y), width: pct(s.zone.w), height: pct(s.zone.h) }}
               >
-                <span aria-hidden="true" className="hotspot-ring pointer-events-none absolute -inset-[3%] rounded-[8%] border-2 border-ivory/90 shadow-[0_0_24px_rgba(255,244,214,0.9)]" />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-white/70 bg-ivory/90 px-2.5 py-1 text-[9px] font-medium tracking-[0.14em] text-burgundy uppercase shadow-lg backdrop-blur-md transition-all duration-300 group-hover:scale-110 group-hover:bg-white sm:px-3.5 sm:py-1.5 sm:text-[11px]"
-                >
-                  {z.label}
-                  {done > 0 && <span className="ml-1.5 text-rose-deep">· {done}</span>}
+                <span aria-hidden="true" className="zone-light" />
+                <span aria-hidden="true" className="zone-label">
+                  <span className="zone-dot" />
+                  {s.label}
+                  {done > 0 && <span className="text-rose-deep">· {done}</span>}
                 </span>
               </button>
             );
@@ -286,122 +322,105 @@ export default function Vanity() {
         </div>
 
         {/* ---------- close-ups ---------- */}
-        {ZONES.map((z) => {
-          const active = scene === z.id;
-          const Back =
-            z.id === "top" ? TopDrawerBackdrop : z.id === "deep" ? DeepDrawerBackdrop : z.id === "shelf" ? ShelfBackdrop : BoxBackdrop;
+        {SCENE_IDS.map((id) => {
+          const s = SCENES[id];
+          const image = IMAGES[s.image];
+          const active = scene === id;
+          const src = `/vanity/scene-${s.image}.jpg`;
           return (
             <div
-              key={z.id}
-              className="absolute inset-0 motion-reduce:transition-none"
+              key={id}
+              className="absolute inset-0 overflow-hidden motion-reduce:transition-none"
               aria-hidden={active ? undefined : true}
               inert={active ? undefined : true}
               style={{
-                transformOrigin: origin(z),
-                transform: active ? "scale(1)" : "scale(0.28)",
+                transform: active ? "scale(1)" : "scale(1.08)",
+                clipPath: active
+                  ? "inset(0% 0% 0% 0% round 0px 0px 0px 0px)"
+                  : "inset(34% 36% 14% 36% round 420px 420px 24px 24px)",
                 opacity: active ? 1 : 0,
-                pointerEvents: active ? "auto" : "none",
+                visibility: active ? "visible" : "hidden",
                 transition: active
-                  ? "transform 820ms cubic-bezier(.22,1,.36,1) 260ms, opacity 420ms ease 300ms"
-                  : "transform 600ms cubic-bezier(.5,0,.2,1), opacity 260ms ease",
+                  ? "transform 1300ms cubic-bezier(.22,1,.36,1) 260ms, clip-path 1200ms cubic-bezier(.65,0,.25,1) 260ms, opacity 500ms ease 260ms, visibility 0s 260ms"
+                  : "transform 500ms ease, clip-path 500ms ease, opacity 350ms ease 100ms, visibility 0s 450ms",
               }}
             >
-              <Back />
-              {SLOTS[z.id].map((s) => renderItem(s, active))}
+              {/* fills the sides when the close-up is narrower than the stage */}
+              <img src={src} alt="" aria-hidden="true" draggable={false} className="absolute inset-0 h-full w-full scale-125 object-cover opacity-80 blur-2xl" />
+              <div className="v-canvas" style={canvasVars(image, s.focus)}>
+                <img src={src} alt="" draggable={false} className={cn("scene-shot absolute inset-0 h-full w-full", image.w / image.h < STAGE_AR - 0.1 && "scene-feather")} />
+                {s.slots.map((slot) => renderItem(slot, image, active))}
+              </div>
             </div>
           );
         })}
+      </div>
 
-        {/* scene chrome */}
-        {zone && (
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-3 p-3 sm:p-6">
+      {/* item card: under the picture on phones, over its quiet side on desktop */}
+      {selected && (
+        <div
+          ref={cardRef}
+          key={selected.id}
+          role="dialog"
+          aria-label={selected.name}
+          className={cn(
+            "glass anim-fade-up mx-3 mt-3 scroll-mb-3 rounded-[26px] p-4 sm:absolute sm:bottom-4 sm:z-50 sm:mx-0 sm:mt-0 sm:w-[300px] sm:bg-white/80 sm:p-5",
+            cardLeft ? "sm:left-4" : "sm:right-4"
+          )}
+          style={{ animationDuration: "0.45s" }}
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="eyebrow">{selected.no}{FEATURED.includes(selected.id) && " · one of the five"}</p>
+              <p className="mt-0.5 font-subhead text-[22px] leading-tight text-charcoal lowercase sm:text-[24px]">{selected.name}</p>
+              <p className="mt-0.5 text-[13px] leading-snug text-charcoal-soft">{selected.blurb}</p>
+            </div>
             <button
-              ref={backBtn}
               type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                close();
-              }}
-              className="pointer-events-auto glass inline-flex h-10 items-center gap-2 rounded-full px-4 text-[13px] text-burgundy outline-none transition-transform duration-300 hover:-translate-x-0.5 focus-visible:outline-2 focus-visible:outline-burgundy sm:h-11 sm:px-5 sm:text-[14px]"
-              style={{ animation: "scene-in 600ms var(--ease-out) 500ms both" }}
+              aria-label="close"
+              onClick={dismiss}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line text-[15px] leading-none text-charcoal-soft transition-colors hover:border-burgundy hover:text-burgundy"
             >
-              <span aria-hidden="true">←</span> back to the vanity
+              ×
             </button>
-            <div
-              className="glass rounded-3xl px-4 py-2.5 text-right sm:px-5 sm:py-3"
-              style={{ animation: "scene-in 600ms var(--ease-out) 560ms both", transformOrigin: "100% 0" }}
-            >
-              <p className="font-display text-[18px] leading-none text-charcoal lowercase sm:text-[24px]">{zone.title}</p>
-              <p className="mt-1 hidden max-w-[240px] text-[12px] leading-snug text-charcoal-soft sm:block">{zone.blurb}</p>
-              <p className="mt-1 text-[10px] tracking-[0.16em] text-burgundy uppercase sm:text-[11px]">
-                {countIn(zone.id)} of {SLOTS[zone.id].length} in your bag
-              </p>
-            </div>
           </div>
-        )}
-
-        {/* item card */}
-        {selected && (
-          <div
-            role="dialog"
-            aria-label={selected.name}
-            onClick={(e) => e.stopPropagation()}
-            className="glass absolute bottom-3 left-1/2 z-40 w-[min(92%,400px)] rounded-[26px] p-4 sm:bottom-6 sm:p-5"
-            style={{ animation: "card-up 420ms var(--ease-out) both" }}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="eyebrow">{selected.no}</p>
-                <p className="mt-0.5 font-subhead text-[22px] leading-tight text-charcoal lowercase sm:text-[24px]">{selected.name}</p>
-                <p className="mt-0.5 text-[13px] leading-snug text-charcoal-soft">{selected.blurb}</p>
+          <p className="mt-3 text-[13px] leading-relaxed text-charcoal-soft max-sm:hidden">{selected.detail}</p>
+          <ColorSwatches product={selected} className="mt-3 -ml-1.5" />
+          <div className="mt-3 flex items-center justify-between gap-3">
+            <p className="font-display text-[22px] text-burgundy">{money(selected.price)}</p>
+            {direct ? (
+              <div className="flex items-center rounded-full border border-line bg-white/60">
+                <button
+                  type="button"
+                  aria-label={`remove one ${selected.name}`}
+                  onClick={() => (direct.qty <= 1 ? removeFromBag(direct.key) : setQty(direct.key, direct.qty - 1))}
+                  className="flex h-10 w-10 items-center justify-center text-[17px] text-charcoal transition-colors hover:text-burgundy"
+                >
+                  −
+                </button>
+                <span className="w-6 text-center text-sm" aria-live="polite">
+                  {direct.qty}
+                </span>
+                <button
+                  type="button"
+                  aria-label={`add one more ${selected.name}`}
+                  onClick={() => setQty(direct.key, direct.qty + 1)}
+                  className="flex h-10 w-10 items-center justify-center text-[17px] text-charcoal transition-colors hover:text-burgundy"
+                >
+                  +
+                </button>
               </div>
-              <button
-                type="button"
-                aria-label="close"
-                onClick={() => setSelectedId(null)}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line text-[15px] leading-none text-charcoal-soft transition-colors hover:border-burgundy hover:text-burgundy"
-              >
-                ×
-              </button>
-            </div>
-            <div className="mt-3 flex items-center justify-between gap-3">
-              <p className="font-display text-[22px] text-burgundy">{money(selected.price)}</p>
-              {direct ? (
-                <div className="flex items-center gap-2">
-                  <div className="flex items-center rounded-full border border-line bg-white/60">
-                    <button
-                      type="button"
-                      aria-label={`remove one ${selected.name}`}
-                      onClick={() => (direct.qty <= 1 ? removeFromBag(selected.id) : setQty(selected.id, direct.qty - 1))}
-                      className="flex h-9 w-9 items-center justify-center text-[17px] text-charcoal transition-colors hover:text-burgundy"
-                    >
-                      −
-                    </button>
-                    <span className="w-6 text-center text-sm" aria-live="polite">
-                      {direct.qty}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label={`add one more ${selected.name}`}
-                      onClick={() => setQty(selected.id, direct.qty + 1)}
-                      className="flex h-9 w-9 items-center justify-center text-[17px] text-charcoal transition-colors hover:text-burgundy"
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <Button size="lg" onClick={() => addToBag(selected)}>
-                  {onVanity > 0 ? "add another" : "add to bag"}
-                </Button>
-              )}
-            </div>
-            {!direct && onVanity > 0 && (
-              <p className="mt-2 text-[12px] text-charcoal-soft">already included in something in your bag.</p>
+            ) : (
+              <Button size="lg" onClick={() => addToBag(selected)}>
+                {onVanity > 0 ? "add another" : "add to bag"}
+              </Button>
             )}
           </div>
-        )}
-      </div>
+          {!direct && onVanity > 0 && (
+            <p className="mt-2 text-[12px] text-charcoal-soft">already included in something in your bag.</p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

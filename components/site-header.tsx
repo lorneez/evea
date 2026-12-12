@@ -129,7 +129,7 @@ export default function SiteHeader() {
           </div>
           <SheetDescription className="sr-only">site navigation</SheetDescription>
           <nav className="stagger mt-8 flex flex-col" aria-label="menu">
-            {[{ href: "/", label: "home" }, ...NAV, { href: "/cart", label: "your nightstand" }].map((item, i) => (
+            {[{ href: "/", label: "home" }, ...NAV, { href: "/cart", label: "your vanity" }].map((item, i) => (
               <SheetClose asChild key={item.href}>
                 <Link
                   href={item.href}

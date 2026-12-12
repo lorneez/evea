@@ -1,3 +1,18 @@
+export const COLORS = {
+  burgundy: { name: "burgundy", hex: "#7B1E3A" },
+  ivory: { name: "warm ivory", hex: "#F6F1EC" },
+  blush: { name: "muted blush", hex: "#F4DDE4" },
+  rose: { name: "dusty rose", hex: "#D59AAE" },
+  charcoal: { name: "soft charcoal", hex: "#302B2C" },
+} as const;
+export type ColorId = keyof typeof COLORS;
+
+const DARK_FIRST: ColorId[] = ["burgundy", "ivory", "blush", "rose", "charcoal"];
+const LIGHT_FIRST: ColorId[] = ["ivory", "blush", "rose", "burgundy", "charcoal"];
+
+/** The five that lead; everything else branches out from them. */
+export const FEATURED = ["no-001", "sleep-mask", "eye-patches", "serum", "face-mist"];
+
 export type Product = {
   id: string;
   no: string;
@@ -11,8 +26,10 @@ export type Product = {
   /** Bundle flat-lay: rendered as a grid of the member photos. */
   photos?: string[];
   tag?: string;
-  /** Drawn illustration key (vanity extras have no photograph). */
+  /** Cut-out key in public/vanity (vanity extras have no studio photograph). */
   art?: string;
+  /** Color choices; the first is the one photographed. */
+  colors?: ColorId[];
 };
 
 export const PRODUCTS: Product[] = [
@@ -46,6 +63,7 @@ export const PRODUCTS: Product[] = [
     detail:
       "mulberry silk, cut wide, with a strap that stays put. darkness is the cheapest luxury there is — this is the good version of it.",
     photo: "/products/sleep-mask.jpg",
+    colors: DARK_FIRST,
   },
   {
     id: "travel-case",
@@ -56,6 +74,7 @@ export const PRODUCTS: Product[] = [
     detail:
       "a structured case that holds the whole ritual and keeps it orderly in a suitcase. the routine travels; the standards travel with it.",
     photo: "/products/travel-case.jpg",
+    colors: DARK_FIRST,
   },
 ];
 
@@ -82,13 +101,17 @@ export const EXTRAS: ExtraProduct[] = [
   x(9, "eye-patches", "cooling eye patches", 26, "ten minutes, lying down.", "cooling patches for tired eyes. a reason to lie still for ten minutes.", "deep"),
   x(10, "sheet-masks", "hydrating sheet masks", 28, "five, for sunday nights.", "five single-use masks, soaked in a light hydrating essence. unscented. twenty minutes, then pat in what's left.", "deep"),
   x(11, "cleanser", "gentle cleanser", 24, "the first step.", "a soft, low-foam cleanser that rinses clean without tightness. unscented.", "shelf"),
-  x(12, "serum", "night serum", 44, "one pump, quietly.", "a lightweight hydrating serum for under the moisturizer. fragrance-free.", "shelf"),
+  x(12, "serum", "night serum", 44, "very rich. one pump.", "a very rich hydrating serum for under the moisturizer. fragrance-free.", "shelf"),
   x(13, "face-roller", "rose quartz roller", 32, "cool, slow, an easy minute.", "a smooth stone roller. kept cool, rolled up and out while the serum settles.", "box"),
   x(14, "gua-sha", "gua sha stone", 28, "for the last two minutes.", "a smooth, palm-sized stone for a gentle evening massage. includes a short how-to card.", "box"),
   x(15, "face-mist", "rose water mist", 22, "a cool veil, before bed.", "a light mist for the end of the day. one pass, eyes closed.", "table"),
   x(16, "hand-cream", "overnight hand cream", 24, "soft hands by morning.", "a rich, unscented cream for hands and cuticles, worked in as the lights go down.", "table"),
   x(17, "eye-cream", "overnight eye cream", 36, "a little, patted in.", "a cushiony eye cream, patted in with a ring finger. the last thing before the mask.", "table"),
   x(18, "hand-mirror", "hand mirror", 36, "for the back of your head.", "a small, weighty mirror with a burgundy-wrapped handle.", "table"),
+  // price 0 = not priced yet (shown as "price to come")
+  { ...x(19, "beauty-box", "beauty box", 0, "where the little tools live.", "a lidded box for the tools of the last two minutes.", "table"), colors: DARK_FIRST },
+  { ...x(20, "drawer-organizer", "drawer organizer", 0, "a place for everything.", "a lined tray with compartments, sized for the vanity drawer.", "deep"), colors: ["blush", "ivory", "rose", "burgundy", "charcoal"] },
+  { ...x(21, "cotton-towel", "turkish cotton towel", 0, "soft, for the end of the day.", "a soft turkish cotton towel, folded by the cabinet.", "shelf"), colors: LIGHT_FIRST },
 ];
 
 export const NIGHT_EDIT: Product = {
@@ -190,5 +213,6 @@ export const DEFAULT_SITE = {
 };
 
 export function money(n: number): string {
+  if (n === 0) return "price to come";
   return `$${n % 1 === 0 ? n : n.toFixed(2)}`;
 }

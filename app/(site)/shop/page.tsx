@@ -4,10 +4,13 @@ import { PageHero } from "@/components/page-hero";
 import { ProductCard, ProductRow } from "@/components/product-card";
 import { Reveal } from "@/components/reveal";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { FEATURED } from "@/lib/data";
 import { useCatalog } from "@/lib/settings";
 
 export default function ShopPage() {
-  const { products, extras, nightEdit } = useCatalog();
+  const { products, extras, nightEdit, byId } = useCatalog();
+  const five = FEATURED.map((id) => byId(id)!);
+  const rest = [...products, ...extras].filter((p) => !FEATURED.includes(p.id));
   const grid = (items: typeof products) => (
     <div className="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
       {items.map((p, i) => (
@@ -20,7 +23,12 @@ export default function ShopPage() {
 
   return (
     <>
-      <PageHero eyebrow="shop" title="the night ritual," accent="and what goes with it.">
+      <PageHero
+        eyebrow="shop"
+        title="the night ritual,"
+        accent="and what goes with it."
+        image={{ src: "/products/sleep-mask.jpg", alt: "the signature silk sleep mask" }}
+      >
         nothing extra. each piece earns its place in the evening — and only in the evening.
       </PageHero>
 
@@ -33,7 +41,10 @@ export default function ShopPage() {
             <TabsTrigger value="vanity">the vanity</TabsTrigger>
           </TabsList>
           <TabsContent value="all" className="mt-10">
-            {grid([...products, ...extras])}
+            <p className="eyebrow mb-6">the five</p>
+            {grid(five)}
+            <p className="eyebrow mb-6 mt-20">branching out</p>
+            {grid(rest)}
           </TabsContent>
           <TabsContent value="care" className="mt-10">
             {grid(products.slice(0, 2))}

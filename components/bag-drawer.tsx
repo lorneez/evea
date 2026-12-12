@@ -6,7 +6,7 @@ import ProductPhoto from "@/components/product-photo";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
-import { money } from "@/lib/data";
+import { COLORS, money } from "@/lib/data";
 import { useCatalog } from "@/lib/settings";
 import { useShop } from "@/lib/store";
 
@@ -79,9 +79,9 @@ export default function BagDrawer() {
           <>
             <div className="flex-1 overflow-y-auto px-6 py-6">
               <ul className="flex flex-col gap-6">
-                {lines.map(({ product, qty }) => (
-                  <li key={product.id} className="stagger flex gap-4">
-                    <ProductPhoto product={product} className="h-28 w-24 shrink-0 rounded-2xl" />
+                {lines.map(({ key, product, color, qty }) => (
+                  <li key={key} className="stagger flex gap-4">
+                    <ProductPhoto product={product} color={color} className="h-28 w-24 shrink-0 rounded-2xl" />
                     <div className="flex flex-1 flex-col">
                       <div className="flex items-start justify-between gap-3">
                         <div>
@@ -89,9 +89,10 @@ export default function BagDrawer() {
                           <p className="mt-1 font-subhead text-[21px] leading-tight text-charcoal lowercase">
                             {product.name}
                           </p>
+                          {color && <p className="text-[12px] text-charcoal-soft">{COLORS[color].name}</p>}
                         </div>
                         <p className="text-[15px] font-medium text-charcoal tabular-nums">
-                          {money(product.price * qty)}
+                          {product.price ? money(product.price * qty) : "price to come"}
                         </p>
                       </div>
                       <div className="mt-auto flex items-center justify-between pt-3">
@@ -99,7 +100,7 @@ export default function BagDrawer() {
                           <button
                             type="button"
                             aria-label={`decrease quantity of ${product.name}`}
-                            onClick={() => setQty(product.id, qty - 1)}
+                            onClick={() => setQty(key, qty - 1)}
                             className="flex size-9 items-center justify-center rounded-full text-[16px] text-charcoal transition-colors hover:bg-burgundy/[0.06] hover:text-burgundy"
                           >
                             −
@@ -108,7 +109,7 @@ export default function BagDrawer() {
                           <button
                             type="button"
                             aria-label={`increase quantity of ${product.name}`}
-                            onClick={() => setQty(product.id, qty + 1)}
+                            onClick={() => setQty(key, qty + 1)}
                             className="flex size-9 items-center justify-center rounded-full text-[16px] text-charcoal transition-colors hover:bg-burgundy/[0.06] hover:text-burgundy"
                           >
                             +
@@ -116,7 +117,7 @@ export default function BagDrawer() {
                         </div>
                         <button
                           type="button"
-                          onClick={() => removeFromBag(product.id)}
+                          onClick={() => removeFromBag(key)}
                           className="link-u py-2 text-[13px] text-charcoal-soft transition-colors hover:text-burgundy"
                         >
                           remove
@@ -131,8 +132,8 @@ export default function BagDrawer() {
             <div className="border-t border-line bg-white/50 px-6 pb-6 pt-5">
               <dl className="flex flex-col gap-2 text-[15px]">
                 <div className="flex justify-between text-charcoal-soft">
-                  <dt>subtotal</dt>
-                  <dd className="tabular-nums text-charcoal">{money(subtotal)}</dd>
+                  <dt>subtotal{lines.some((l) => !l.product.price) && " (priced pieces)"}</dt>
+                  <dd className="tabular-nums text-charcoal">{subtotal ? money(subtotal) : "$0"}</dd>
                 </div>
                 {signedUp && discount > 0 && (
                   <div className="flex justify-between gap-4 text-burgundy">
@@ -145,7 +146,7 @@ export default function BagDrawer() {
                 )}
                 <div className="mt-1 flex items-baseline justify-between border-t border-line pt-3 text-charcoal">
                   <dt className="text-[15px]">total</dt>
-                  <dd className="font-display text-[28px] leading-none tabular-nums">{money(total)}</dd>
+                  <dd className="font-display text-[28px] leading-none tabular-nums">{total ? money(total) : "$0"}</dd>
                 </div>
               </dl>
               <Button className="mt-5 w-full" size="lg" onClick={() => setCheckoutNote(true)}>
@@ -156,7 +157,7 @@ export default function BagDrawer() {
                   href="/cart"
                   className="link-u mt-3 block py-2 text-center text-sm text-burgundy"
                 >
-                  see your nightstand →
+                  see your vanity →
                 </Link>
               </SheetClose>
               {checkoutNote && (

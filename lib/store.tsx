@@ -8,10 +8,12 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { Product } from "@/lib/data";
+import type { ColorId, Product } from "@/lib/data";
 import { useCatalog } from "@/lib/settings";
 
-export type BagLine = { product: Product; qty: number };
+export type BagLine = { key: string; product: Product; color?: ColorId; qty: number };
+
+export const lineKey = (id: string, color?: ColorId) => (color ? `${id}:${color}` : id);
 
 export type MeshMood = "calm" | "warm" | "dusk" | "deep";
 
@@ -20,8 +22,11 @@ type ShopState = {
   bagOpen: boolean;
   setBagOpen: (open: boolean) => void;
   addToBag: (product: Product, qty?: number) => void;
-  removeFromBag: (id: string) => void;
-  setQty: (id: string, qty: number) => void;
+  removeFromBag: (key: string) => void;
+  setQty: (key: string, qty: number) => void;
+  /** color chosen per product id (unset = the photographed one) */
+  picked: Record<string, ColorId>;
+  pick: (id: string, color: ColorId) => void;
   bagCount: number;
   subtotal: number;
   discount: number;
@@ -45,30 +50,30 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const [email, setEmail] = useState<string | null>(null);
   const [justAdded, setJustAdded] = useState<string | null>(null);
   const [mood, setMood] = useState<MeshMood>("calm");
+  const [picked, setPicked] = useState<Record<string, ColorId>>({});
+  const pick = useCallback((id: string, color: ColorId) => setPicked((p) => ({ ...p, [id]: color })), []);
 
   const addToBag = useCallback((product: Product, qty = 1) => {
-    setLines((prev) => {
-      const found = prev.find((l) => l.product.id === product.id);
-      if (found) {
-        return prev.map((l) =>
-          l.product.id === product.id ? { ...l, qty: l.qty + qty } : l
-        );
-      }
-      return [...prev, { product, qty }];
-    });
+    const color = product.colors && (picked[product.id] ?? product.colors[0]);
+    const key = lineKey(product.id, color);
+    setLines((prev) =>
+      prev.some((l) => l.key === key)
+        ? prev.map((l) => (l.key === key ? { ...l, qty: l.qty + qty } : l))
+        : [...prev, { key, product, color, qty }]
+    );
     setJustAdded(product.id);
     window.setTimeout(() => setJustAdded((cur) => (cur === product.id ? null : cur)), 1600);
+  }, [picked]);
+
+  const removeFromBag = useCallback((key: string) => {
+    setLines((prev) => prev.filter((l) => l.key !== key));
   }, []);
 
-  const removeFromBag = useCallback((id: string) => {
-    setLines((prev) => prev.filter((l) => l.product.id !== id));
-  }, []);
-
-  const setQty = useCallback((id: string, qty: number) => {
+  const setQty = useCallback((key: string, qty: number) => {
     setLines((prev) =>
       qty <= 0
-        ? prev.filter((l) => l.product.id !== id)
-        : prev.map((l) => (l.product.id === id ? { ...l, qty } : l))
+        ? prev.filter((l) => l.key !== key)
+        : prev.map((l) => (l.key === key ? { ...l, qty } : l))
     );
   }, []);
 
@@ -103,6 +108,8 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     addToBag,
     removeFromBag,
     setQty,
+    picked,
+    pick,
     bagCount,
     subtotal,
     discount,

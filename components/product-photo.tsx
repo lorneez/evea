@@ -1,5 +1,8 @@
-import type { Product } from "@/lib/data";
-import ItemArt from "@/components/vanity/item-art";
+"use client";
+
+import { cutoutSrc } from "@/components/color-swatches";
+import type { ColorId, Product } from "@/lib/data";
+import { useShop } from "@/lib/store";
 
 /**
  * Realistic product photography. Single products show their studio photo;
@@ -10,11 +13,17 @@ export default function ProductPhoto({
   product,
   className = "",
   eager = false,
+  color,
 }: {
   product: Product;
   className?: string;
   eager?: boolean;
+  /** a bag line's color; otherwise the one currently picked */
+  color?: ColorId;
 }) {
+  const { picked } = useShop();
+  const shade = color ?? picked[product.id] ?? product.colors?.[0];
+  const recolored = shade && shade !== product.colors?.[0];
   if (product.photos && product.photos.length > 0) {
     return (
       <div
@@ -40,14 +49,17 @@ export default function ProductPhoto({
       </div>
     );
   }
-  if (!product.photo && product.art) {
+  if (recolored || (!product.photo && product.art)) {
     return (
       <div
-        role="img"
-        aria-label={product.name}
-        className={`flex items-center justify-center overflow-hidden bg-[radial-gradient(120%_100%_at_50%_0%,#fbeff2_0%,#f4dde4_70%,#ecc9d4_100%)] ${className}`}
+        className={`flex items-center justify-center overflow-hidden bg-[linear-gradient(180deg,#f1e9e0_0%,#eadfd2_68%,#f1e8de_69%,#ece2d6_100%)] ${className}`}
       >
-        <ItemArt name={product.art} className="h-[72%] w-[72%] drop-shadow-[0_10px_14px_rgba(48,43,44,0.18)]" />
+        <img
+          src={cutoutSrc(product, shade)}
+          alt={product.name}
+          loading={eager ? "eager" : "lazy"}
+          className="h-[78%] w-[78%] object-contain drop-shadow-[0_10px_14px_rgba(48,43,44,0.22)]"
+        />
       </div>
     );
   }

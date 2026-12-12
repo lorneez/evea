@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ChapterScroll, type Chapter } from "@/components/scroll-story";
-import { money } from "@/lib/data";
+import { FEATURED, money } from "@/lib/data";
 import { useCatalog } from "@/lib/settings";
 
 const MARQUEE = [
@@ -37,7 +37,7 @@ const PROMISES = [
 ];
 
 export default function Home() {
-  const { products, nightEdit, nightEditSavings, headlineTop, headlineAccent, heroSub } = useCatalog();
+  const { products, byId, nightEdit, nightEditSavings, headlineTop, headlineAccent, heroSub } = useCatalog();
   const hero = products[0];
   const [lip, cream, mask] = products;
 
@@ -129,6 +129,18 @@ export default function Home() {
               <div className="zoom-frame overflow-hidden rounded-t-[999px] rounded-b-[32px] shadow-[0_60px_100px_-50px_rgba(123,30,58,0.65)] ring-1 ring-black/[0.04]">
                 <ProductPhoto product={hero} eager className="aspect-[3/4] w-full" />
               </div>
+              <img
+                src="/vanity/sleep-mask.png"
+                alt=""
+                className="anim-float-soft absolute -left-8 top-[16%] w-[42%] -rotate-12 drop-shadow-[0_18px_14px_rgba(48,20,28,0.3)] sm:-left-20"
+                style={{ animationDelay: "-2.5s" }}
+              />
+              <img
+                src="/vanity/moisturizer.png"
+                alt=""
+                className="anim-float-soft absolute -right-4 top-[54%] w-[34%] drop-shadow-[0_18px_14px_rgba(48,20,28,0.3)] sm:-right-14"
+                style={{ animationDelay: "-4.5s" }}
+              />
               <div className="glass absolute -bottom-6 left-1/2 w-[90%] -translate-x-1/2 rounded-3xl px-5 py-4">
                 <div className="flex items-baseline justify-between gap-3">
                   <p className="font-subhead text-[22px] leading-tight text-charcoal lowercase">{hero.name}</p>
@@ -174,15 +186,15 @@ export default function Home() {
           <div>
             <p className="eyebrow">the pieces</p>
             <h2 className="h-section mt-4">
-              four, <em className="font-medium italic text-burgundy">on purpose.</em>
+              five, <em className="font-medium italic text-burgundy">on purpose.</em>
             </h2>
           </div>
           <Link href="/shop" className="link-u py-2 text-[15px] text-burgundy">
             see the shop →
           </Link>
         </Reveal>
-        <div className="mt-14 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
-          {products.map((p, i) => (
+        <div className="mt-14 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-5">
+          {FEATURED.map((id) => byId(id)!).map((p, i) => (
             <Reveal key={p.id} delay={i * 0.07}>
               <ProductCard product={p} />
             </Reveal>
@@ -231,6 +243,34 @@ export default function Home() {
               <ProductPhoto product={nightEdit} className="aspect-[4/3] w-full" />
             </div>
           </div>
+        </Reveal>
+      </section>
+
+      {/* ---------- the vanity ---------- */}
+      <section className="mx-auto max-w-6xl px-5 pb-24 sm:px-8">
+        <Reveal>
+          <Link
+            href="/cart"
+            className="zoom-frame group relative block overflow-hidden rounded-[36px] shadow-[0_60px_100px_-50px_rgba(123,30,58,0.6)]"
+          >
+            <img
+              src="/vanity/scene-vanity.jpg"
+              alt="an ivory vanity with a gold trifold mirror in evening light"
+              loading="lazy"
+              className="aspect-[4/5] w-full object-cover sm:aspect-[16/9]"
+            />
+            <span className="glass absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-between gap-4 rounded-[28px] !bg-ivory/85 p-5 sm:inset-x-auto sm:bottom-6 sm:left-6 sm:max-w-sm sm:p-7">
+              <span className="block">
+                <span className="h-card block text-charcoal">your vanity.</span>
+                <span className="mt-2 block font-subhead text-[19px] leading-snug text-charcoal-soft">
+                  open the drawers, the cabinet, the little box. what you choose lights up.
+                </span>
+              </span>
+              <span className="inline-flex h-11 items-center gap-2 rounded-full bg-burgundy px-5 text-[13px] font-medium text-ivory">
+                open your vanity <span aria-hidden="true" className="transition-transform duration-500 group-hover:translate-x-1">→</span>
+              </span>
+            </span>
+          </Link>
         </Reveal>
       </section>
 

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useJoin } from "@/components/signup-backend";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useCatalog } from "@/lib/settings";
 import { useShop } from "@/lib/store";
@@ -41,11 +40,11 @@ export function SignupForm() {
 
   if (signedUp && (done || email)) {
     return (
-      <div className="pop-in rounded-3xl bg-burgundy p-6 text-ivory" role="status">
+      <div className="pop-in rounded-3xl bg-white/70 p-6 text-charcoal ring-1 ring-white" role="status">
         <p className="font-subhead text-[26px] leading-snug">welcome — you&rsquo;re in.</p>
-        <p className="mt-2 text-sm leading-relaxed text-ivory/80">
-          your account is <span className="text-ivory">{email}</span>. code{" "}
-          <span className="font-semibold tracking-[0.12em] text-blush">{discountCode}</span> takes{" "}
+        <p className="mt-2 text-sm leading-relaxed text-charcoal-soft">
+          your account is <span className="text-charcoal">{email}</span>. code{" "}
+          <span className="font-semibold tracking-[0.12em] text-burgundy">{discountCode}</span> takes{" "}
           {discountPct}% off your bag, and it&rsquo;s already applied at checkout.
         </p>
       </div>
@@ -96,7 +95,7 @@ const LINKS = [
   { href: "/ritual", label: "ritual" },
   { href: "/about", label: "about" },
   { href: "/quiz", label: "what’s best for me" },
-  { href: "/cart", label: "your nightstand" },
+  { href: "/cart", label: "your vanity" },
 ];
 
 export default function SiteFooter() {
@@ -104,9 +103,9 @@ export default function SiteFooter() {
   return (
     <footer className="relative z-10 overflow-hidden px-3 pb-3 pt-10 sm:px-5">
       <div className="mx-auto max-w-6xl">
-        <Card id="join" className="grid gap-10 p-7 sm:p-12 md:grid-cols-[1.15fr_1fr] md:gap-16">
+        <div id="join" className="grain relative grid gap-10 overflow-hidden rounded-[32px] bg-[radial-gradient(120%_100%_at_0%_0%,#fbf1f3_0%,#f4dde4_55%,#eccbd6_100%)] p-7 text-charcoal shadow-[0_50px_90px_-50px_rgba(123,30,58,0.45)] sm:p-12 md:grid-cols-[1.15fr_1fr] md:gap-16">
           <div>
-            <p className="eyebrow">the ritual edit</p>
+            <p className="eyebrow !text-rose-deep">the ritual edit</p>
             <h2 className="h-card mt-4 max-w-md text-charcoal">
               take {discountPct}% off your first ritual.
             </h2>
@@ -118,7 +117,7 @@ export default function SiteFooter() {
             </div>
           </div>
           <nav className="grid content-start grid-cols-2 gap-x-6 gap-y-1 md:pl-6" aria-label="footer">
-            <p className="eyebrow col-span-2 mb-3">explore</p>
+            <p className="eyebrow col-span-2 mb-3 !text-rose-deep">explore</p>
             {LINKS.map((l) => (
               <Link
                 key={l.href}
@@ -129,10 +128,10 @@ export default function SiteFooter() {
               </Link>
             ))}
           </nav>
-        </Card>
+        </div>
 
         <div className="relative mt-8 select-none text-center" aria-hidden="true">
-          <p className="font-display text-[clamp(5rem,26vw,20rem)] leading-[0.8] tracking-[-0.03em] text-transparent [-webkit-text-stroke:1px_rgba(123,30,58,0.22)] lowercase">
+          <p className="font-display text-[clamp(5rem,26vw,20rem)] leading-[0.8] tracking-[-0.03em] text-transparent bg-[linear-gradient(180deg,rgba(123,30,58,0.45),rgba(213,154,174,0.08))] bg-clip-text lowercase">
             {siteName}
           </p>
         </div>

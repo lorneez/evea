@@ -27,7 +27,12 @@ export default function AboutPage() {
   const { siteName } = useCatalog();
   return (
     <>
-      <PageHero eyebrow="about" title="quiet" accent="radiance.">
+      <PageHero
+        eyebrow="about"
+        title="quiet"
+        accent="radiance."
+        image={{ src: "/vanity/scene-vanity.jpg", alt: "a gold trifold mirror on an ivory vanity in evening light", position: "50% 30%" }}
+      >
         <span className="[font-family:'Apple_SD_Gothic_Neo','Noto_Sans_KR',sans-serif] text-burgundy">
           고요하게 빛나다
         </span>{" "}

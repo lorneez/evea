@@ -5,7 +5,10 @@ import { siteSettingsFields } from "./schema";
 const PRODUCT_IDS = ["no-001", "moisturizer", "sleep-mask", "travel-case",
   "cuticle-oil", "lip-liner", "cheek-balm", "scrunchies", "eye-patches", "sheet-masks", "cleanser", "serum",
   "face-roller", "gua-sha", "face-mist", "hand-cream", "eye-cream", "hand-mirror",
+  "beauty-box", "drawer-organizer", "cotton-towel",
 ];
+/** not priced yet: 0 is accepted and shown as "price to come" */
+const UNPRICED_IDS = ["beauty-box", "drawer-organizer", "cotton-towel"];
 const COLLECTION_IDS = ["discovery", "signature", "elevated", "night-edit-collection"];
 
 const settingsReturn = v.union(v.null(), v.object(siteSettingsFields));
@@ -85,7 +88,7 @@ export const save = mutation({
           id: p.id,
           name: text("product name", p.name, 60)!,
           blurb: text("product blurb", p.blurb, 120)!,
-          price: money("price", p.price),
+          price: p.price === 0 && UNPRICED_IDS.includes(p.id) ? 0 : money("price", p.price),
         };
       }),
       collections: settings.collections?.map((c) => {

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ColorSwatches } from "@/components/color-swatches";
 import ProductPhoto from "@/components/product-photo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -61,6 +62,7 @@ export function ProductCard({ product }: { product: Product }) {
           {product.name}
         </h3>
         <p className="mt-1 text-[15px] leading-relaxed text-charcoal-soft">{product.blurb}</p>
+        <ColorSwatches product={product} className="mt-2 -ml-1.5" />
       </div>
     </article>
   );
@@ -77,6 +79,7 @@ export function ProductRow({ product }: { product: Product }) {
         <p className="eyebrow">{product.no}</p>
         <h3 className="h-card mt-3 text-charcoal">{product.name}</h3>
         <p className="mt-4 max-w-md text-[15px] leading-relaxed text-charcoal-soft">{product.detail}</p>
+        <ColorSwatches product={product} className="mt-4 -ml-1.5" />
         <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-4">
           <p className="text-[20px] font-medium tabular-nums text-charcoal">
             {money(product.price)}

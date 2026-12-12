@@ -1,5 +1,6 @@
 "use client";
 
+import { EXTRAS } from "@/lib/data";
 import { ConvexError } from "convex/values";
 import { useMutation, useQuery } from "convex/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -35,10 +36,12 @@ function toForm(c: ReturnType<typeof useCatalog>): Form {
     heroSub: c.heroSub,
     discountPct: String(c.discountPct),
     discountCode: c.discountCode,
-    products: [...c.products, ...c.extras].map((p) => ({ id: p.id, no: p.no, name: p.name, price: String(p.price), blurb: p.blurb })),
+    products: [...c.products, ...c.extras].map((p) => ({ id: p.id, no: p.no, name: p.name, price: p.price ? String(p.price) : "", blurb: p.blurb })),
     collections: c.collections.map((x) => ({ id: x.id, label: x.name, price: String(x.price) })),
   };
 }
+
+const UNPRICED = new Set(EXTRAS.filter((p) => p.price === 0).map((p) => p.id));
 
 const num = (s: string) => {
   const n = Number(s);
@@ -53,8 +56,9 @@ function toOverrides(f: Form): SiteOverrides | null {
   if (pct === null || pct < 0 || pct > 90) return null;
   const products = [];
   for (const p of f.products) {
-    const price = num(p.price);
-    if (!p.name.trim() || !p.blurb.trim() || price === null || price < 1) return null;
+    const unpriced = p.price.trim() === "" && UNPRICED.has(p.id);
+    const price = unpriced ? 0 : num(p.price);
+    if (!p.name.trim() || !p.blurb.trim() || price === null || (!unpriced && price < 1)) return null;
     products.push({ id: p.id, name: p.name.trim(), blurb: p.blurb.trim(), price });
   }
   const collections = [];
@@ -190,7 +194,7 @@ function Inner() {
 
   return (
     <>
-      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-4 sm:justify-end sm:px-6">
+      <div className={`pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-4 sm:justify-end sm:px-6 ${dirty ? "" : "max-sm:hidden"}`}>
         <Tooltip>
           <TooltipTrigger asChild>
             <button
@@ -302,7 +306,7 @@ function Inner() {
                                 inputMode="decimal"
                                 value={p.price}
                                 onChange={(e) => setProduct(i, { price: e.target.value })}
-                                aria-invalid={num(p.price) === null || undefined}
+                                aria-invalid={(num(p.price) === null && !UNPRICED.has(p.id)) || undefined}
                               />
                             </Field>
                             <Field label="short line">

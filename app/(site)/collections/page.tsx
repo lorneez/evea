@@ -44,7 +44,21 @@ function CollectionCard({
           </span>
         </p>
       </div>
-      <p className={cn("mt-3 font-subhead text-[21px] leading-snug", featured ? "text-ivory/85" : "text-charcoal-soft")}>
+      <div className={cn("mt-6 flex h-32 items-end justify-center gap-3 rounded-[24px] px-4 pb-4 pt-3", featured ? "bg-ivory/95" : "bg-[linear-gradient(180deg,#fbf6f2,#efe2d8)]")}>
+        {PRODUCTS.filter((piece) => c.pieces.includes(piece.id)).map((piece, i) => (
+          <img
+            key={piece.id}
+            src={`/vanity/${piece.id}.png`}
+            alt={piece.name}
+            className={cn(
+              "anim-float-soft min-w-0 object-contain drop-shadow-[0_10px_8px_rgba(48,43,44,0.25)]",
+              piece.id === "no-001" ? "h-8 w-24 -rotate-45 self-center" : "h-full max-w-[24%]"
+            )}
+            style={{ animationDelay: `${i * -1.7}s` }}
+          />
+        ))}
+      </div>
+      <p className={cn("mt-5 font-subhead text-[21px] leading-snug", featured ? "text-ivory/85" : "text-charcoal-soft")}>
         {c.blurb}
       </p>
 

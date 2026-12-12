@@ -1,0 +1,46 @@
+name: deploy
+
+# Every push to main: deploy Convex (production), then build + deploy the site
+# to AWS with SST. `convex deploy --cmd` injects the production Convex URL into
+# the build, so a production site can never point at the dev deployment.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write # AWS OIDC
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run lint && npx tsc --noEmit
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: deploy convex + site
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+        run: >
+          npx convex deploy
+          --cmd 'npx sst deploy --stage production'
+          --cmd-url-env-var-name NEXT_PUBLIC_CONVEX_URL

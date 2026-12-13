@@ -219,7 +219,6 @@ export default function Vanity({ shared }: { shared?: BagLine[] }) {
           >
             {have ? (
               <>
-                <span aria-hidden="true" className="halo" />
                 <img
                   src={src}
                   alt=""
@@ -300,7 +299,6 @@ export default function Vanity({ shared }: { shared?: BagLine[] }) {
             draggable={false}
             className="absolute inset-0 h-full w-full"
           />
-          <span aria-hidden="true" className="sunbeam" />
           {OVERVIEW.slots.map((s) => renderItem(s, vanityImage, !scene))}
 
           {SCENE_IDS.map((id) => {
@@ -359,7 +357,6 @@ export default function Vanity({ shared }: { shared?: BagLine[] }) {
               <img src={src} alt="" aria-hidden="true" draggable={false} className="absolute inset-0 h-full w-full scale-125 object-cover opacity-80 blur-2xl" />
               <div className="v-canvas" style={canvasVars(image, s.focus)}>
                 <img src={src} alt="" draggable={false} className={cn("scene-shot absolute inset-0 h-full w-full", image.w / image.h < STAGE_AR - 0.1 && "scene-feather")} />
-                <span aria-hidden="true" className="sunbeam" />
                 {s.slots.map((slot) => renderItem(slot, image, active))}
               </div>
             </div>

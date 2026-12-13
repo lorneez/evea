@@ -10,7 +10,7 @@ import SharedVanity from "@/components/vanity/shared-vanity";
 import Vanity from "@/components/vanity/vanity";
 import { Button } from "@/components/ui/button";
 import { decodeShare, SHARE_PARAM } from "@/lib/bag";
-import { COLORS, money } from "@/lib/data";
+import { COLORS, FREE_SHIPPING_OVER, money } from "@/lib/data";
 import { useCatalog } from "@/lib/settings";
 import { useShop } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -203,6 +203,9 @@ function OwnVanity() {
                         <dd>{total ? t(money(total)) : "$0"}</dd>
                       </div>
                     </dl>
+                    {total > FREE_SHIPPING_OVER && (
+                      <p className="mt-2 text-[13px] text-burgundy">{t("your order ships free within the U.S.")}</p>
+                    )}
 
                     <Button
                       className="mt-6 w-full"

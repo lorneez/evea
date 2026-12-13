@@ -26,12 +26,12 @@ export function Chapters({ chapters }: { chapters: Chapter[] }) {
               <p className="lead mt-7 max-w-md">{chapter.body}</p>
               <p className="mt-8 text-small text-charcoal-soft">{chapter.footnote}</p>
             </div>
-            <div className={cn("sunlit mx-auto w-full max-w-[400px] rounded-[22px]", i % 2 === 1 && "md:order-1")}>
+            <div className={cn("overflow-hidden mx-auto w-full max-w-[400px] rounded-[22px]", i % 2 === 1 && "md:order-1")}>
             <img
               src={chapter.photo}
               alt=""
               loading="lazy"
-              className="breathe aspect-[4/5] w-full object-cover"
+              className="aspect-[4/5] w-full object-cover"
             />
             </div>
           </article>

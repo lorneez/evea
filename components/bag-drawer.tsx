@@ -7,7 +7,7 @@ import ProductPhoto from "@/components/product-photo";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
-import { COLORS, money } from "@/lib/data";
+import { COLORS, FREE_SHIPPING_OVER, money } from "@/lib/data";
 import { useCatalog } from "@/lib/settings";
 import { useShop } from "@/lib/store";
 
@@ -151,6 +151,9 @@ export default function BagDrawer() {
                   <dd className="font-display text-[28px] leading-none tabular-nums">{total ? money(total) : "$0"}</dd>
                 </div>
               </dl>
+              {total > FREE_SHIPPING_OVER && (
+                <p className="mt-2 text-[13px] text-burgundy">{t("your order ships free within the U.S.")}</p>
+              )}
               <Button className="mt-5 w-full" size="lg" onClick={() => setCheckoutNote(true)}>
                 {t("checkout")}
               </Button>

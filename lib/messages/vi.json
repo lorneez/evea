@@ -265,7 +265,7 @@
 "ten minutes, lying down.": "mười phút, nằm nghỉ.",
 "that email doesn't look quite right — try again": "email có vẻ chưa đúng — hãy thử lại",
 "that isn’t it — try again.": "chưa đúng — hãy thử lại.",
-"that pairing is the whole philosophy. eva’s series on beauty and biology — what things do, why they work, and what’s marketing — follows the same rule: informed first, selling second. the brand’s publication, the ritual edit, keeps it.": "cặp chữ ấy là toàn bộ triết lý. loạt bài của eva về làm đẹp và sinh học — thứ gì làm gì, vì sao hiệu quả, đâu là tiếp thị — theo cùng một quy tắc: hiểu trước, bán sau. ấn phẩm của thương hiệu, the ritual edit, giữ đúng điều đó.",
+"that pairing is the whole philosophy. evelina’s series on beauty and biology — what things do, why they work, and what’s marketing — follows the same rule: informed first, selling second. the brand’s publication, the ritual edit, keeps it.": "cặp chữ ấy là toàn bộ triết lý. loạt bài của evelina về làm đẹp và sinh học — thứ gì làm gì, vì sao hiệu quả, đâu là tiếp thị — theo cùng một quy tắc: hiểu trước, bán sau. ấn phẩm của thương hiệu, the ritual edit, giữ đúng điều đó.",
 "the anatomy of beauty": "giải phẫu của vẻ đẹp",
 "the art of": "nghệ thuật",
 "the art of taking care.": "nghệ thuật chăm sóc bản thân.",
@@ -278,7 +278,7 @@
 "the evening is for winding down, and light is what's waking you — darkness first, everything else second.": "buổi tối là để thư giãn, mà ánh sáng đang đánh thức bạn — bóng tối trước, mọi thứ khác sau.",
 "the first step.": "bước đầu tiên.",
 "the five": "năm món chính",
-"the founder — eva shin, a berkeley biology student who grew up between korean beauty rituals and american drugstore aisles — wanted the opposite of the noise: an evening routine worth keeping.": "người sáng lập — eva shin, sinh viên sinh học tại berkeley, lớn lên giữa nghi thức làm đẹp hàn quốc và các hiệu thuốc mỹ — muốn điều ngược với ồn ào: một thói quen buổi tối đáng giữ.",
+"the founder — evelina shin, a berkeley biology student who grew up between korean beauty rituals and american drugstore aisles — wanted the opposite of the noise: an evening routine worth keeping.": "người sáng lập — evelina shin, sinh viên sinh học tại berkeley, lớn lên giữa nghi thức làm đẹp hàn quốc và các hiệu thuốc mỹ — muốn điều ngược với ồn ào: một thói quen buổi tối đáng giữ.",
 "the four night ritual pieces": "bốn món của nghi thức buổi tối",
 "the full evening": "trọn vẹn buổi tối",
 "the hero": "món chủ đạo",
@@ -376,5 +376,7 @@
 "{price} each · qty {qty}": "{price} mỗi món · SL {qty}",
 "{price} for one piece": "{price} cho một món",
 "{price} per piece": "{price} mỗi món",
-"정, quietness; 현, light.": "정, tĩnh lặng; 현, ánh sáng."
+"정, quietness; 현, light.": "정, tĩnh lặng; 현, ánh sáng.",
+"free U.S. shipping on orders over ${n}": "miễn phí vận chuyển tại Mỹ cho đơn hàng trên ${n}",
+"your order ships free within the U.S.": "đơn hàng của bạn được miễn phí vận chuyển trong nước Mỹ."
 }

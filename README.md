@@ -48,6 +48,12 @@ files in `art-source/standins/` are low-resolution stand-ins; see
 `docs/shot-list.md` for the replacements. Slot positions on each scene are in
 `lib/vanity-scenes.ts`.
 
+## Logos and icons
+
+Originals are in `art-source/brand/`. `node scripts/prepare-brand.mjs` rebuilds
+the favicon, app icons, link previews and `public/brand/` (logos and social
+sizes).
+
 ## Verify visually
 
 Run `npm run dev` and click through every route in a real browser at ~1440px

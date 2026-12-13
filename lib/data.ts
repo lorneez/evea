@@ -214,6 +214,9 @@ export const CIRCLE = {
 export const WELCOME_DISCOUNT = 0.1;
 export const WELCOME_CODE = "EVEA10";
 
+/** Free U.S. shipping applies to orders over this many dollars. */
+export const FREE_SHIPPING_OVER = 50;
+
 export const DEFAULT_SITE = {
   siteName: "evéa",
   headlineTop: "the art of",

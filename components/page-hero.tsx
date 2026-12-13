@@ -45,8 +45,8 @@ export function PageHero({
       {image && (
         <div className="anim-fade-in mx-auto w-full max-w-[240px] max-lg:mt-10 sm:max-w-[320px]">
           <div className="arch-frame glass lift p-3">
-            <div className="sunlit aspect-[4/5]">
-              <img src={image.src} alt={t(image.alt)} className="breathe h-full w-full object-cover" style={{ objectPosition: image.position }} />
+            <div className="overflow-hidden aspect-[4/5]">
+              <img src={image.src} alt={t(image.alt)} className="h-full w-full object-cover" style={{ objectPosition: image.position }} />
             </div>
           </div>
         </div>

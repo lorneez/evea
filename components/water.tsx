@@ -28,7 +28,7 @@ float noise(vec2 p) {
 void main() {
   vec2 uv = gl_FragCoord.xy / res;
   vec2 p = uv * vec2(res.x / res.y, 1.0) * 1.5;
-  float t = time * 0.061;
+  float t = time * 0.035;
 
   vec2 q = vec2(noise(p + vec2(t, t * 0.6)), noise(p + vec2(5.2 - t * 0.7, 1.3 + t)));
   vec2 r = vec2(noise(p + 1.8 * q + vec2(1.7 + t * 0.8, 9.2)), noise(p + 1.8 * q + vec2(8.3, 2.8 - t * 0.9)));
@@ -41,11 +41,11 @@ void main() {
   vec3 c = ivory;
   c = mix(c, blush, smoothstep(0.30, 0.70, r.x));
   c = mix(c, peach, smoothstep(0.40, 0.80, q.y) * 0.82);
-  c = mix(c, rose, smoothstep(0.45, 0.85, r.y) * 0.7);
+  c = mix(c, rose, smoothstep(0.45, 0.85, r.y) * 0.45);
 
   // long, faint ribbons of light riding the current
   float ribbon = sin((p.y + p.x * 0.45 + r.x * 2.2 + q.y) * 3.6 - t * 3.0);
-  c = mix(c, vec3(1.0, 0.982, 0.968), smoothstep(0.55, 1.0, ribbon) * 0.45);
+  c = mix(c, vec3(1.0, 0.982, 0.968), smoothstep(0.55, 1.0, ribbon) * 0.18);
 
   gl_FragColor = vec4(c, 1.0);
 }

@@ -14,7 +14,7 @@ Sources: §01 p2, p8, p10 · §02 p12, p15 · §03 p27 · §11 p69 · §13 p75, 
 
 | Item | Detail |
 |---|---|
-| Name | Evelina Junghyun Shin ("Eva") |
+| Name | **Evelina Shin**; in full, Evelina Junghyun Shin. Use this, not "Eva" (§11) |
 | School | UC Berkeley, Integrative Biology. Said she was junior spring semester (p12) |
 | Age | 20 in the PDF's planning (p8, p11) |
 | Places | SF / OC (p27) |
@@ -249,7 +249,6 @@ She answered the §06 brand package with "yes! exactly!" (p50), not item by item
 | Decision | Note |
 |---|---|
 | Brand name | §8 |
-| "Eva" or "Evelina" publicly | ChatGPT default: Eva (p48) |
 | How much private life to share | Default: selective (p48) |
 | English only, or with Korean | Default: mostly English (p48) |
 | Hours per week | Default: 8–12 in semester (p48) |
@@ -278,3 +277,28 @@ The generated vision board (p36) shows a "Glow Serum" label. It is mood referenc
 5. Light theme locked. No blue links.
 
 Note on rule 4: `README.md` records an existing Convex email signup. Do not extend or remove it without Lorne's go.
+
+## 11. Evelina's direct feedback on the site (Dec 12, 2026)
+Source: her notes on the built site. These are **hers**, and they override the PDF and earlier defaults.
+
+| Topic | Decision |
+|---|---|
+| Founder name | "Evelina Shin"; full name Evelina Junghyun Shin |
+| Motion | The earlier animation was feminine but too much. Clear, easy to follow, unique enough to hook |
+| Shine | Elegant and straightforward, "not too much. But still something" |
+| Shipping | Free U.S. shipping on orders over $50 |
+| Brand name on page one | Super visible; middle of the top |
+| Vanity picture (landing) | Blended into the page background |
+| Art direction | "Curated" clean messiness: envelopes, wax seals, lace, clips, mounted prints, in the brand colors |
+| Lines she likes | "Pretty packaging is not peer-reviewed evidence." · "High maintenance, but make it intentional." |
+| Motion reference | rhode's shimmer set product page |
+
+Her reference images write the name "evéa". That does not clear it: §8 still applies.
+
+### Logo set (supplied Dec 12, 2026)
+GPT-generated artwork: a script "evéa" wordmark, an interlaced "ev" monogram, and lockups with the tagline. Originals in `art-source/brand/`; `node scripts/prepare-brand.mjs` builds every size into `public/brand/` and `app/`.
+
+- These supplied files are the logo. The §9 ban on handwritten cursive logos does not apply to them.
+- The artwork's burgundy is `#5A0214`, deeper than the palette's `#7B1E3A`. It is kept as supplied.
+- A logo does not clear the name: §8 still applies. No vector (SVG) originals exist yet.
+

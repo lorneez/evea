@@ -1,0 +1,53 @@
+/* ---------- keepsakes: paper prints, a clip, a seal, a satin band ---------- */
+.keepsake {
+  position: relative;
+  rotate: var(--tilt);
+  filter: drop-shadow(0 1px 1px rgb(48 43 44 / 0.12)) drop-shadow(0 18px 18px rgb(123 30 58 / 0.18));
+  transition: rotate var(--duration-base) var(--ease-out), translate var(--duration-base) var(--ease-out);
+}
+.keepsake:hover, .keepsake:focus-within { rotate: 0deg; }
+@media (min-width: 1024px) {
+  .keepsake { translate: 0 var(--drop); }
+}
+/* the scalloped edge: a row of dots around a solid middle */
+.keepsake-paper {
+  height: 100%;
+  padding: 16px 14px 14px;
+  background: var(--color-paper);
+  -webkit-mask: linear-gradient(#000 0 0) padding-box padding-box, radial-gradient(closest-side, #000 96%, transparent) 0 0 / 12px 12px round;
+  mask: linear-gradient(#000 0 0) padding-box padding-box, radial-gradient(closest-side, #000 96%, transparent) 0 0 / 12px 12px round;
+  border: 6px solid transparent;
+  background-clip: border-box;
+  outline: 1px dashed rgb(213 154 174 / 0.75);
+  outline-offset: -13px;
+}
+@media (max-width: 639px) {
+  .keepsake-paper { padding: 12px 6px 8px; }
+  .keepsake h3 { font-size: 1.2rem; }
+}
+.keepsake-clip { position: absolute; top: -26px; left: 50%; translate: -50% 0; }
+.keepsake-seal {
+  position: absolute;
+  top: -16px;
+  right: -10px;
+  display: flex;
+  width: 46px;
+  height: 46px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 48% 52% 50% 50% / 52% 47% 53% 48%;
+  background: radial-gradient(circle at 36% 30%, #a8405c, var(--color-burgundy) 55%, var(--color-burgundy-deep));
+  box-shadow: inset 0 0 0 4px rgb(92 18 41 / 0.55), inset 0 0 0 5px rgb(255 255 255 / 0.18);
+}
+.keepsake-seal img { width: 68%; height: 68%; object-fit: contain; opacity: 0.92; }
+.keepsake-ribbon {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 74px;
+  height: 22px;
+  translate: -50% 0;
+  rotate: -3deg;
+  background: linear-gradient(100deg, #e9c3cf, #f6e3e8 40%, #d59aae 75%, #ecc9d4);
+  clip-path: polygon(0 0, 100% 0, 93% 50%, 100% 100%, 0 100%, 7% 50%);
+}

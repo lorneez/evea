@@ -3,6 +3,8 @@
 import { useT } from "@/components/i18n";
 import Link from "next/link";
 import { FadeIn, Reveal } from "@/components/reveal";
+import Wordmark from "@/components/wordmark";
+import Keepsake from "@/components/keepsake";
 import { ProductCard } from "@/components/product-card";
 import ProductPhoto from "@/components/product-photo";
 import { Button } from "@/components/ui/button";
@@ -26,7 +28,7 @@ const PROMISES = [
 ];
 
 export default function Home() {
-  const { products, byId, nightEdit, nightEditSavings, headlineTop, headlineAccent, heroSub } = useCatalog();
+  const { siteName, products, byId, nightEdit, nightEditSavings, headlineTop, headlineAccent, heroSub } = useCatalog();
   const t = useT();
   const [lip, cream, mask] = products;
 
@@ -74,39 +76,39 @@ export default function Home() {
 
   return (
     <div>
-      {/* ---------- hero: one statement, then the vanity ---------- */}
-      <section className="page stagger pb-8 pt-10 text-center sm:pt-[min(5svh,4rem)]">
-        <h1 className="home-title text-charcoal lowercase" style={{ "--i": 0 } as React.CSSProperties}>
-          {t(headlineTop)} <em className="silk font-medium italic">{t(headlineAccent)}</em>
+      {/* ---------- hero: the name, then the vanity ---------- */}
+      <section className="page stagger relative z-10 pt-2 text-center sm:pt-[min(2svh,1.25rem)]">
+        <h1 className="lowercase" style={{ "--i": 0 } as React.CSSProperties}>
+          <Wordmark name={siteName} shine className="home-name" />
+          <span className="mt-1 block normal-case font-subhead text-[clamp(1.5rem,1.1rem+1.4vw,2.25rem)] leading-tight text-charcoal">
+            {t(headlineTop)} <em className="text-burgundy">{t(headlineAccent)}</em>
+          </span>
         </h1>
-        <p className="lead mx-auto mt-5 max-w-xl text-balance" style={{ "--i": 1 } as React.CSSProperties}>
-          {t(heroSub)}
-        </p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-3" style={{ "--i": 2 } as React.CSSProperties}>
-          <Button asChild size="lg">
-            <Link href="/shop">{t("shop the ritual")}</Link>
-          </Button>
-          <Link href="/quiz" className="link-u py-2 text-[14px] text-burgundy">
-            {t("what’s best for me")}
-          </Link>
-        </div>
       </section>
 
       <section className="page" aria-label={t("your vanity")}>
         <FadeIn>
-          <Link href="/cart" className="home-vanity glass lift block rounded-[30px] p-2">
-            <span className="sunlit block rounded-[22px]">
-            <img
-              src="/vanity/scene-vanity.jpg"
-              alt={t("an ivory vanity with a gold trifold mirror in evening light")}
-              fetchPriority="high"
-              className="breathe aspect-[11/10] w-full object-cover sm:aspect-[3/2]"
-            />
+          <Link href="/cart" className="home-vanity relative block">
+            <span className="vanity-blend">
+              <img
+                src="/vanity/scene-vanity.jpg"
+                alt={t("an ivory vanity with a gold trifold mirror in evening light")}
+                fetchPriority="high"
+              />
             </span>
           </Link>
         </FadeIn>
-        <Reveal className="pt-10 text-center">
-          <h2 className="h-card text-charcoal">{t("your vanity.")}</h2>
+        <Reveal className="pt-2 text-center">
+          <p className="mx-auto mb-6 max-w-xl text-balance text-[15px] text-charcoal-soft">{t(heroSub)}</p>
+          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
+            <Button asChild size="lg">
+              <Link href="/shop">{t("shop the ritual")}</Link>
+            </Button>
+            <Link href="/quiz" className="link-u py-2 text-[14px] text-burgundy">
+              {t("what’s best for me")}
+            </Link>
+          </div>
+          <h2 className="h-card mt-14 text-charcoal">{t("your vanity.")}</h2>
           <p className="lead mx-auto mt-3 max-w-md text-balance">
             {t("open the drawers, the cabinet, the little box. what you choose lights up.")}
           </p>
@@ -128,10 +130,12 @@ export default function Home() {
             {t("see the shop →")}
           </Link>
         </Reveal>
-        <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-5">
+        <div className="mt-14 grid grid-cols-2 gap-x-4 gap-y-14 sm:gap-x-7 md:grid-cols-3 lg:grid-cols-5">
           {FEATURED.map((id) => byId(id)!).map((p, i) => (
             <Reveal key={p.id} delay={i * 0.07} className="max-md:last:col-span-2 max-md:last:mx-auto max-md:last:w-1/2">
-              <ProductCard product={p} />
+              <Keepsake index={i}>
+                <ProductCard product={p} bare />
+              </Keepsake>
             </Reveal>
           ))}
         </div>
@@ -143,7 +147,7 @@ export default function Home() {
           <p className="mx-auto max-w-3xl font-subhead text-[clamp(2rem,1.2rem+3vw,3.75rem)] italic leading-[1.1] text-burgundy text-balance">
             &ldquo;{t("pretty packaging is not peer-reviewed evidence.")}&rdquo;
           </p>
-          <p className="mt-8 text-[14px] text-charcoal-soft">{t("high maintenance, but make it intentional.")}</p>
+          <p className="mt-8 font-subhead text-[clamp(1.4rem,1.1rem+1vw,2rem)] text-charcoal text-balance">{t("high maintenance, but make it intentional.")}</p>
         </Reveal>
       </section>
 
@@ -168,7 +172,7 @@ export default function Home() {
               </p>
             </div>
           </div>
-          <div className="sunlit rounded-[22px]"><ProductPhoto product={nightEdit} className="aspect-[4/3] w-full" /></div>
+          <div className="overflow-hidden rounded-[22px]"><ProductPhoto product={nightEdit} className="aspect-[4/3] w-full" /></div>
         </Reveal>
       </section>
 

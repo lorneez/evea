@@ -263,7 +263,7 @@
 "ten minutes, lying down.": "zehn minuten im liegen.",
 "that email doesn't look quite right — try again": "diese e-mail sieht nicht richtig aus — versuch es noch einmal",
 "that isn’t it — try again.": "das war es nicht — versuch es noch einmal.",
-"that pairing is the whole philosophy. eva’s series on beauty and biology — what things do, why they work, and what’s marketing — follows the same rule: informed first, selling second. the brand’s publication, the ritual edit, keeps it.": "dieses paar ist die ganze philosophie. evas reihe über schönheit und biologie — was dinge tun, warum sie wirken und was marketing ist — folgt derselben regel: erst informieren, dann verkaufen. die publikation der marke, the ritual edit, hält sich daran.",
+"that pairing is the whole philosophy. evelina’s series on beauty and biology — what things do, why they work, and what’s marketing — follows the same rule: informed first, selling second. the brand’s publication, the ritual edit, keeps it.": "dieses paar ist die ganze philosophie. evelinas reihe über schönheit und biologie — was dinge tun, warum sie wirken und was marketing ist — folgt derselben regel: erst informieren, dann verkaufen. die publikation der marke, the ritual edit, hält sich daran.",
 "the anatomy of beauty": "die anatomie der schönheit",
 "the art of": "die kunst,",
 "the art of taking care.": "die kunst, für sich zu sorgen.",
@@ -276,7 +276,7 @@
 "the evening is for winding down, and light is what's waking you — darkness first, everything else second.": "der abend ist zum abschalten da, und licht weckt dich — erst die dunkelheit, dann alles andere.",
 "the first step.": "der erste schritt.",
 "the five": "die fünf",
-"the founder — eva shin, a berkeley biology student who grew up between korean beauty rituals and american drugstore aisles — wanted the opposite of the noise: an evening routine worth keeping.": "die gründerin — eva shin, biologiestudentin in berkeley, aufgewachsen zwischen koreanischen schönheitsritualen und amerikanischen drogerieregalen — wollte das gegenteil von lärm: eine abendroutine, die bleiben darf.",
+"the founder — evelina shin, a berkeley biology student who grew up between korean beauty rituals and american drugstore aisles — wanted the opposite of the noise: an evening routine worth keeping.": "die gründerin — evelina shin, biologiestudentin in berkeley, aufgewachsen zwischen koreanischen schönheitsritualen und amerikanischen drogerieregalen — wollte das gegenteil von lärm: eine abendroutine, die bleiben darf.",
 "the four night ritual pieces": "die vier teile des abendrituals",
 "the full evening": "der ganze abend",
 "the hero": "der star",
@@ -373,5 +373,7 @@
 "{price} each · qty {qty}": "{price} je stück · menge {qty}",
 "{price} for one piece": "{price} für ein teil",
 "{price} per piece": "{price} pro teil",
-"정, quietness; 현, light.": "정, stille; 현, licht."
+"정, quietness; 현, light.": "정, stille; 현, licht.",
+"free U.S. shipping on orders over ${n}": "kostenloser Versand in den USA ab über ${n} Bestellwert",
+"your order ships free within the U.S.": "deine Bestellung wird innerhalb der USA kostenlos versendet."
 }

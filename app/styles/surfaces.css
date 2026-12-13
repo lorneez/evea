@@ -31,8 +31,45 @@
   transform: scale(1.045);
 }
 
-/* the whole vanity photograph on screen: width follows the height left under
-   the headline, and the picture is never cropped from tablets up */
+/* the whole vanity on screen: width follows the height left under the name */
 @media (min-width: 640px) {
-  .home-vanity { max-width: max(480px, calc((100svh - 26.5rem) * 1.5)); margin-inline: auto; }
+  .home-vanity { max-width: max(560px, calc((100svh - 23rem) * 1.58)); margin-inline: auto; }
+}
+/* the room's own colour, spread into the page around the photograph */
+.home-vanity::before {
+  content: "";
+  position: absolute;
+  inset: -4% -22%;
+  background: radial-gradient(closest-side, rgb(218 165 152 / 0.5), rgb(226 178 168 / 0.28) 60%, transparent);
+  pointer-events: none;
+}
+
+/* the photograph has no frame: its wall, floor and rug dissolve into the page.
+   The strip above it repeats the top row of wall, so the fade never touches the
+   mirror */
+.vanity-blend {
+  position: relative;
+  display: block;
+  margin-top: -5%;
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent, rgb(0 0 0 / 0.12) 6%, rgb(0 0 0 / 0.5) 13%, rgb(0 0 0 / 0.88) 19%, #000 25%, #000 75%, rgb(0 0 0 / 0.88) 81%, rgb(0 0 0 / 0.5) 87%, rgb(0 0 0 / 0.12) 94%, transparent),
+    linear-gradient(180deg, transparent, rgb(0 0 0 / 0.25) 4%, rgb(0 0 0 / 0.75) 8%, #000 12%, #000 89%, rgb(0 0 0 / 0.6) 94%, transparent);
+  mask-image:
+    linear-gradient(90deg, transparent, rgb(0 0 0 / 0.12) 6%, rgb(0 0 0 / 0.5) 13%, rgb(0 0 0 / 0.88) 19%, #000 25%, #000 75%, rgb(0 0 0 / 0.88) 81%, rgb(0 0 0 / 0.5) 87%, rgb(0 0 0 / 0.12) 94%, transparent),
+    linear-gradient(180deg, transparent, rgb(0 0 0 / 0.25) 4%, rgb(0 0 0 / 0.75) 8%, #000 12%, #000 89%, rgb(0 0 0 / 0.6) 94%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.vanity-blend::before {
+  content: "";
+  display: block;
+  aspect-ratio: 12 / 1;
+  background: url("/vanity/scene-vanity.jpg") top / 100% 20000%;
+}
+.vanity-blend img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+@media (max-width: 639px) {
+  /* phones keep the furniture large and lose only empty wall at the sides */
+  .vanity-blend { margin-inline: -1.25rem; }
+  .vanity-blend img { aspect-ratio: 11 / 10; }
+  .vanity-blend::before { background-size: 136.4% 20000%; }
 }

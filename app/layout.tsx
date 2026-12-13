@@ -1,6 +1,6 @@
 import { LOCALES } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n-server";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "@fontsource/bodoni-moda/400.css";
 import "@fontsource/bodoni-moda/400-italic.css";
 import "@fontsource/bodoni-moda/500.css";
@@ -22,6 +22,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
   other: { "color-scheme": "light" },
 };
+
+export const viewport: Viewport = { themeColor: "#f6f1ec" };
 
 export default async function RootLayout({
   children,

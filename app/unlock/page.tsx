@@ -1,4 +1,6 @@
 import LanguageMenu from "@/components/language-menu";
+import Wordmark from "@/components/wordmark";
+import { DEFAULT_SITE } from "@/lib/data";
 import { translate } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n-server";
 export const dynamic = "force-dynamic";
@@ -24,7 +26,7 @@ export default async function UnlockPage({
         action="/api/unlock"
         className="anim-fade-up relative w-full max-w-sm paper rounded-md p-8"
       >
-        <p className="font-display text-[34px] leading-none text-burgundy lowercase">evéa</p>
+        <Wordmark name={DEFAULT_SITE.siteName} className="-ml-4 w-[210px]" />
         <p className="mt-5 text-[11px] tracking-[0.26em] uppercase text-rose-deep">{t("private preview")}</p>
         <h1 className="mt-2 font-display text-[30px] leading-tight text-charcoal lowercase">
           {t("come on in.")}

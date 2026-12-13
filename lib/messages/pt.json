@@ -263,7 +263,7 @@
 "ten minutes, lying down.": "dez minutos, deitada.",
 "that email doesn't look quite right — try again": "esse e-mail não parece certo — tente de novo",
 "that isn’t it — try again.": "não é essa — tente de novo.",
-"that pairing is the whole philosophy. eva’s series on beauty and biology — what things do, why they work, and what’s marketing — follows the same rule: informed first, selling second. the brand’s publication, the ritual edit, keeps it.": "essa dupla é toda a filosofia. a série da eva sobre beleza e biologia — o que as coisas fazem, por que funcionam e o que é marketing — segue a mesma regra: informar primeiro, vender depois. a publicação da marca, the ritual edit, mantém isso.",
+"that pairing is the whole philosophy. evelina’s series on beauty and biology — what things do, why they work, and what’s marketing — follows the same rule: informed first, selling second. the brand’s publication, the ritual edit, keeps it.": "essa dupla é toda a filosofia. a série da evelina sobre beleza e biologia — o que as coisas fazem, por que funcionam e o que é marketing — segue a mesma regra: informar primeiro, vender depois. a publicação da marca, the ritual edit, mantém isso.",
 "the anatomy of beauty": "a anatomia da beleza",
 "the art of": "a arte de",
 "the art of taking care.": "a arte de se cuidar.",
@@ -276,7 +276,7 @@
 "the evening is for winding down, and light is what's waking you — darkness first, everything else second.": "a noite é para desacelerar, e é a luz que te acorda — primeiro a escuridão, o resto depois.",
 "the first step.": "o primeiro passo.",
 "the five": "as cinco",
-"the founder — eva shin, a berkeley biology student who grew up between korean beauty rituals and american drugstore aisles — wanted the opposite of the noise: an evening routine worth keeping.": "a fundadora — eva shin, estudante de biologia em berkeley, criada entre rituais de beleza coreanos e corredores de farmácias americanas — queria o contrário do ruído: uma rotina noturna que vale manter.",
+"the founder — evelina shin, a berkeley biology student who grew up between korean beauty rituals and american drugstore aisles — wanted the opposite of the noise: an evening routine worth keeping.": "a fundadora — evelina shin, estudante de biologia em berkeley, criada entre rituais de beleza coreanos e corredores de farmácias americanas — queria o contrário do ruído: uma rotina noturna que vale manter.",
 "the four night ritual pieces": "as quatro peças do ritual noturno",
 "the full evening": "a noite completa",
 "the hero": "a estrela",
@@ -372,5 +372,7 @@
 "{price} each · qty {qty}": "{price} cada · qtd. {qty}",
 "{price} for one piece": "{price} por uma peça",
 "{price} per piece": "{price} por peça",
-"정, quietness; 현, light.": "정, quietude; 현, luz."
+"정, quietness; 현, light.": "정, quietude; 현, luz.",
+"free U.S. shipping on orders over ${n}": "frete grátis nos EUA em pedidos acima de ${n}",
+"your order ships free within the U.S.": "seu pedido tem frete grátis dentro dos EUA."
 }

@@ -266,7 +266,7 @@
 "ten minutes, lying down.": "누워서 10분.",
 "that email doesn't look quite right — try again": "이메일 주소를 다시 확인해 주세요",
 "that isn’t it — try again.": "비밀번호가 달라요 — 다시 시도해 주세요.",
-"that pairing is the whole philosophy. eva’s series on beauty and biology — what things do, why they work, and what’s marketing — follows the same rule: informed first, selling second. the brand’s publication, the ritual edit, keeps it.": "이 두 글자가 철학의 전부예요. 뷰티와 생물학을 다루는 eva의 시리즈 — 무엇이 어떤 일을 하는지, 왜 효과가 있는지, 무엇이 마케팅인지 — 도 같은 원칙을 따라요. 먼저 알리고, 판매는 그다음. 브랜드의 레터 the ritual edit이 이를 이어갑니다.",
+"that pairing is the whole philosophy. evelina’s series on beauty and biology — what things do, why they work, and what’s marketing — follows the same rule: informed first, selling second. the brand’s publication, the ritual edit, keeps it.": "이 두 글자가 철학의 전부예요. 뷰티와 생물학을 다루는 에블리나의 시리즈 — 무엇이 어떤 일을 하는지, 왜 효과가 있는지, 무엇이 마케팅인지 — 도 같은 원칙을 따라요. 먼저 알리고, 판매는 그다음. 브랜드의 레터 the ritual edit이 이를 이어갑니다.",
 "the anatomy of beauty": "아름다움의 해부학",
 "the art of": "나를 돌보는",
 "the art of taking care.": "나를 돌보는 예술.",
@@ -279,7 +279,7 @@
 "the evening is for winding down, and light is what's waking you — darkness first, everything else second.": "저녁은 쉬기 위한 시간인데 빛이 잠을 깨우네요 — 어둠이 먼저, 나머지는 그다음이에요.",
 "the first step.": "첫 단계.",
 "the five": "다섯 가지",
-"the founder — eva shin, a berkeley biology student who grew up between korean beauty rituals and american drugstore aisles — wanted the opposite of the noise: an evening routine worth keeping.": "창립자 eva shin은 한국의 뷰티 리추얼과 미국 드럭스토어 사이에서 자란 버클리 생물학 전공생이에요. 소란의 반대편에 있는 것, 지킬 만한 저녁 루틴을 원했어요.",
+"the founder — evelina shin, a berkeley biology student who grew up between korean beauty rituals and american drugstore aisles — wanted the opposite of the noise: an evening routine worth keeping.": "창립자 evelina shin은 한국의 뷰티 리추얼과 미국 드럭스토어 사이에서 자란 버클리 생물학 전공생이에요. 소란의 반대편에 있는 것, 지킬 만한 저녁 루틴을 원했어요.",
 "the four night ritual pieces": "나이트 리추얼 네 가지",
 "the full evening": "온전한 저녁",
 "the hero": "대표 제품",
@@ -377,5 +377,7 @@
 "{price} each · qty {qty}": "개당 {price} · 수량 {qty}",
 "{price} for one piece": "1개 {price}",
 "{price} per piece": "개당 {price}",
-"정, quietness; 현, light.": "정, 고요함; 현, 빛."
+"정, quietness; 현, light.": "정, 고요함; 현, 빛.",
+"free U.S. shipping on orders over ${n}": "${n} 초과 주문 시 미국 내 무료 배송",
+"your order ships free within the U.S.": "이 주문은 미국 내 무료 배송입니다."
 }

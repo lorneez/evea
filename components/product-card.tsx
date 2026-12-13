@@ -7,6 +7,7 @@ import ProductDetail from "@/components/product-detail";
 import ProductPhoto from "@/components/product-photo";
 import { Button } from "@/components/ui/button";
 import { money, type Product } from "@/lib/data";
+import { cn } from "@/lib/utils";
 import { useShop } from "@/lib/store";
 
 function useAdd(product: Product) {
@@ -20,18 +21,19 @@ function useAdd(product: Product) {
   };
 }
 
-export function ProductCard({ product }: { product: Product }) {
+/** `bare` drops the glass pane, for a card that sits on its own paper. */
+export function ProductCard({ product, bare = false }: { product: Product; bare?: boolean }) {
   const { added, add } = useAdd(product);
   const t = useT();
 
   return (
-    <article className="glass lift group flex h-full flex-col rounded-[26px] p-2.5">
+    <article className={cn("group flex h-full flex-col", !bare && "glass lift rounded-[26px] p-2.5")}>
       <div className="relative">
         {/* the picture opens the closer look; the name below does the same for keyboards */}
         <ProductDetail
           product={product}
           trigger={
-            <button type="button" tabIndex={-1} aria-hidden="true" className="zoom-frame block w-full rounded-[18px]">
+            <button type="button" tabIndex={-1} aria-hidden="true" className={cn("zoom-frame block w-full", bare ? "rounded-[3px]" : "rounded-[18px]")}>
               <ProductPhoto product={product} className="aspect-[4/5] w-full" />
             </button>
           }
@@ -50,7 +52,7 @@ export function ProductCard({ product }: { product: Product }) {
         </h3>
         <p className="mt-1 text-[14px] leading-relaxed text-charcoal-soft">{t(product.blurb)}</p>
         <ColorSwatches product={product} className="mt-2 -ml-1.5" />
-        <div className="mt-auto flex items-center justify-between gap-3 pt-3">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 pt-3">
           <p className="text-[14px] tabular-nums text-charcoal">{t(money(product.price))}</p>
           <button
             type="button"

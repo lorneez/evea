@@ -4,41 +4,23 @@
 /* shown until the water shader draws, and where WebGL is missing */
 .water { background: radial-gradient(90% 70% at 0% 0%, var(--color-blush), transparent), radial-gradient(80% 70% at 100% 100%, #f2d8cb, transparent), var(--color-ivory); }
 
-/* the sun moving across a photograph; sits under anything placed on it */
-.sunlit { position: relative; isolation: isolate; overflow: hidden; }
-.sunlit::after,
-.sunbeam {
-  content: "";
+/* one shine, on the brand name: a narrow glint of light crosses the letters
+   soon after arrival, then rests for a long while. It is cut to the lettering */
+.wordmark-shine {
   position: absolute;
   inset: 0;
-  pointer-events: none;
-  mix-blend-mode: soft-light;
-  background: linear-gradient(112deg, transparent 30%, rgb(255 236 205 / 0.95) 46%, transparent 62%) 0 0 / 260% 100% no-repeat;
-  animation: sun-cross 16s ease-in-out infinite alternate;
+  -webkit-mask: url("/brand/wordmark-burgundy.png") center / 100% 100% no-repeat;
+  mask: url("/brand/wordmark-burgundy.png") center / 100% 100% no-repeat;
+  background: linear-gradient(105deg, transparent 45%, rgb(214 120 144 / 0.8) 48%, #fbe3d0 50%, rgb(214 120 144 / 0.8) 52%, transparent 55%) 100% 0 / 300% 100% no-repeat;
+  animation: shine 10s cubic-bezier(0.45, 0, 0.25, 1) 0.8s infinite;
 }
-.sunbeam { z-index: 5; }
-@keyframes sun-cross { from { background-position: 100% 0; } to { background-position: 0% 0; } }
-
-/* a picture that breathes, almost imperceptibly */
-.breathe { animation: breathe 16s ease-in-out infinite; }
-@keyframes breathe { 50% { transform: scale(1.035); } }
-
-/* a slow silk shine through the italic headline */
-.silk {
-  background: linear-gradient(105deg, var(--color-burgundy) 40%, #d0708c 50%, var(--color-burgundy) 60%) 0 0 / 300% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  padding-inline: 0.06em;
-  animation: silk 9s ease-in-out infinite;
-}
-@keyframes silk { 0%, 15% { background-position: 100% 0; } 70%, 100% { background-position: 0% 0; } }
+@keyframes shine { 0% { background-position: 100% 0; } 24%, 100% { background-position: 0% 0; } }
 
 /* the empty places on the vanity quietly invite a touch */
 .ghost { animation: ghost-breathe 4.8s ease-in-out infinite; }
 @keyframes ghost-breathe { 0%, 100% { opacity: 0.72; } 50% { opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .sunlit::after, .sunbeam, .breathe, .silk, .ghost { animation: none !important; }
-  .silk { background-position: 0 0; }
+  .ghost { animation: none !important; }
+  .wordmark-shine { display: none; }
 }

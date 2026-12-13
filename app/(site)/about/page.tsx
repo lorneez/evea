@@ -56,7 +56,7 @@ export default function AboutPage() {
             {t("louder packaging, louder promises, louder feeds. {brand} began with the opposite instinct: fewer pieces, better reasoning, and an evening routine worth keeping.", { brand: siteName })}
           </p>
           <p className="mt-4 text-[16px] leading-relaxed text-charcoal-soft">
-            {t("the founder — eva shin, a berkeley biology student who grew up between korean beauty rituals and american drugstore aisles — wanted the opposite of the noise: an evening routine worth keeping.")}
+            {t("the founder — evelina shin, a berkeley biology student who grew up between korean beauty rituals and american drugstore aisles — wanted the opposite of the noise: an evening routine worth keeping.")}
           </p>
         </Reveal>
 
@@ -65,11 +65,12 @@ export default function AboutPage() {
             <p aria-hidden="true" className="font-display text-[72px] leading-none text-blush">
               정 · 현
             </p>
+            <p className="eyebrow mt-3">Evelina Junghyun Shin</p>
             <h2 className="h-card mt-3 text-charcoal">{t("the anatomy of beauty")}</h2>
             <p className="mt-4 text-[15px] leading-relaxed text-charcoal-soft">
               {t("her korean name, junghyun, joins stillness and radiance —")}{" "}
               <span className="text-charcoal">{t("정, quietness; 현, light.")}</span>{" "}
-              {t("that pairing is the whole philosophy. eva’s series on beauty and biology — what things do, why they work, and what’s marketing — follows the same rule: informed first, selling second. the brand’s publication, the ritual edit, keeps it.")}
+              {t("that pairing is the whole philosophy. evelina’s series on beauty and biology — what things do, why they work, and what’s marketing — follows the same rule: informed first, selling second. the brand’s publication, the ritual edit, keeps it.")}
             </p>
             <ul className="mt-7 flex flex-col gap-3">
               {[

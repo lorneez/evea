@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { useJoin } from "@/components/signup-backend";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import Wordmark from "@/components/wordmark";
 import { useCatalog } from "@/lib/settings";
 import { useShop } from "@/lib/store";
 
@@ -136,12 +137,9 @@ export default function SiteFooter() {
         </div>
 
         {/* the name, set into the background */}
-        <p
-          aria-hidden="true"
-          className="mt-10 select-none bg-[linear-gradient(180deg,rgb(123_30_58/0.5),rgb(213_154_174/0.1))] bg-clip-text pt-[0.12em] text-center font-display text-[clamp(6rem,27vw,22rem)] lowercase leading-[0.8] tracking-[-0.03em] text-transparent"
-        >
-          {siteName}
-        </p>
+        <div aria-hidden="true" className="pointer-events-none mt-10 flex select-none justify-center opacity-30">
+          <Wordmark name={siteName} className="w-full max-w-4xl text-center text-[clamp(6rem,24vw,18rem)] leading-none text-burgundy" />
+        </div>
 
         <div className="relative flex flex-col items-center justify-between gap-3 py-6 text-center text-xs text-charcoal-soft sm:flex-row sm:text-left">
           <p>{t("the art of taking care.")}</p>

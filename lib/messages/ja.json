@@ -266,7 +266,7 @@
 "ten minutes, lying down.": "横になって10分。",
 "that email doesn't look quite right — try again": "メールアドレスをご確認ください",
 "that isn’t it — try again.": "違うようです — もう一度お試しください。",
-"that pairing is the whole philosophy. eva’s series on beauty and biology — what things do, why they work, and what’s marketing — follows the same rule: informed first, selling second. the brand’s publication, the ritual edit, keeps it.": "この組み合わせが哲学のすべてです。美と生物学についての eva のシリーズ — 何がどう働くのか、なぜ効くのか、何が宣伝なのか — も同じ原則に従います。まず知ること、売るのはそのあと。ブランドの発行物 the ritual edit がそれを受け継ぎます。",
+"that pairing is the whole philosophy. evelina’s series on beauty and biology — what things do, why they work, and what’s marketing — follows the same rule: informed first, selling second. the brand’s publication, the ritual edit, keeps it.": "この組み合わせが哲学のすべてです。美と生物学についての evelina のシリーズ — 何がどう働くのか、なぜ効くのか、何が宣伝なのか — も同じ原則に従います。まず知ること、売るのはそのあと。ブランドの発行物 the ritual edit がそれを受け継ぎます。",
 "the anatomy of beauty": "美の解剖学",
 "the art of": "自分をいたわる",
 "the art of taking care.": "自分をいたわる芸術。",
@@ -279,7 +279,7 @@
 "the evening is for winding down, and light is what's waking you — darkness first, everything else second.": "夜はくつろぐ時間、そして光が眠りを妨げています — まず暗闇、ほかはそのあと。",
 "the first step.": "最初の一歩。",
 "the five": "5つの主役",
-"the founder — eva shin, a berkeley biology student who grew up between korean beauty rituals and american drugstore aisles — wanted the opposite of the noise: an evening routine worth keeping.": "創業者の eva shin は、韓国の美容儀式とアメリカのドラッグストアの間で育ったバークレーの生物学専攻の学生です。求めたのは喧騒の反対側、続けたくなる夜の習慣でした。",
+"the founder — evelina shin, a berkeley biology student who grew up between korean beauty rituals and american drugstore aisles — wanted the opposite of the noise: an evening routine worth keeping.": "創業者の evelina shin は、韓国の美容儀式とアメリカのドラッグストアの間で育ったバークレーの生物学専攻の学生です。求めたのは喧騒の反対側、続けたくなる夜の習慣でした。",
 "the four night ritual pieces": "ナイトリチュアルの4品",
 "the full evening": "完全な夜",
 "the hero": "主役",
@@ -377,5 +377,7 @@
 "{price} each · qty {qty}": "単価 {price} · 数量 {qty}",
 "{price} for one piece": "1点 {price}",
 "{price} per piece": "1点あたり {price}",
-"정, quietness; 현, light.": "정は静けさ、현は光。"
+"정, quietness; 현, light.": "정は静けさ、현は光。",
+"free U.S. shipping on orders over ${n}": "${n}を超えるご注文は米国内送料無料",
+"your order ships free within the U.S.": "このご注文は米国内送料無料です。"
 }

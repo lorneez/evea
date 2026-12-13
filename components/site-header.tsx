@@ -2,11 +2,13 @@
 
 import { useT } from "@/components/i18n";
 import LanguageMenu from "@/components/language-menu";
+import Wordmark from "@/components/wordmark";
 import type { Locale } from "@/lib/i18n";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type PointerEvent, type FocusEvent } from "react";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { FREE_SHIPPING_OVER } from "@/lib/data";
 import { useCatalog } from "@/lib/settings";
 import { useShop } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -18,6 +20,8 @@ const NAV = [
   { href: "/about", label: "about" },
   { href: "/quiz", label: "what’s best for me" },
 ];
+/** the desktop bar splits around the centred name */
+const SIDES = [NAV.slice(0, 3), NAV.slice(3)];
 
 const navLink =
   "relative whitespace-nowrap rounded-full px-4 py-2 text-[13px] text-charcoal-soft transition-colors duration-300 hover:text-burgundy aria-[current=page]:bg-white/70 aria-[current=page]:text-burgundy aria-[current=page]:shadow-[inset_0_1px_0_#fff,0_4px_12px_-6px_rgb(123_30_58/0.35)]";
@@ -37,10 +41,10 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // the glass lens under the pointer or keyboard focus
-  const [lens, setLens] = useState({ x: 0, w: 0, on: false });
-  const aim = (e: PointerEvent<HTMLElement> | FocusEvent<HTMLElement>) =>
-    setLens({ x: e.currentTarget.offsetLeft, w: e.currentTarget.offsetWidth, on: true });
+  // the glass lens under the pointer or keyboard focus, one per side
+  const [lens, setLens] = useState({ side: 0, x: 0, w: 0, on: false });
+  const aim = (side: number, e: PointerEvent<HTMLElement> | FocusEvent<HTMLElement>) =>
+    setLens({ side, x: e.currentTarget.offsetLeft, w: e.currentTarget.offsetWidth, on: true });
   const rest = () => setLens((l) => ({ ...l, on: false }));
 
   const current = (href: string) => (pathname === href ? "page" : undefined);
@@ -68,38 +72,37 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
     </button>
   );
 
+  // the home page opens with the name set large, so the bar holds it back until then
+  const nameHidden = pathname === "/" && !scrolled;
+
+  const side = (i: number) => (
+    <nav className="relative hidden items-center gap-1 lg:flex" aria-label={t("primary")} onPointerLeave={rest} onBlur={rest}>
+      <span
+        aria-hidden="true"
+        className="absolute inset-y-0 left-0 rounded-full bg-burgundy/[0.07] shadow-[inset_0_1px_0_rgb(255_255_255/0.9)] transition-[translate,width,opacity] duration-500 ease-[var(--ease-out)]"
+        style={{ width: lens.w, translate: `${lens.x}px 0`, opacity: lens.on && lens.side === i ? 1 : 0 }}
+      />
+      {SIDES[i].map((item) => (
+        <Link key={item.href} href={item.href} aria-current={current(item.href)} className={navLink} onPointerEnter={(e) => aim(i, e)} onFocus={(e) => aim(i, e)}>
+          {t(item.label)}
+        </Link>
+      ))}
+    </nav>
+  );
+
   return (
+    <>
+    <p className="relative z-10 bg-burgundy px-4 py-2 text-center text-[11px] tracking-[0.16em] text-ivory uppercase">
+      {t("free U.S. shipping on orders over ${n}", { n: FREE_SHIPPING_OVER })}
+    </p>
     <header className="sticky top-0 z-[var(--z-header)] px-3 pt-3 sm:px-5">
       <div
         className={cn(
-          "nav-glass mx-auto grid grid-cols-[1fr_auto] items-center gap-4 rounded-full pl-6 pr-3 transition-[max-width,height] duration-700 ease-[var(--ease-out)] lg:grid-cols-[1fr_auto_1fr]",
-          scrolled ? "h-[52px] max-w-4xl xl:max-w-5xl" : "h-[60px] max-w-6xl"
+          "nav-glass mx-auto grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-full px-3 transition-[max-width,height] duration-700 ease-[var(--ease-out)]",
+          scrolled ? "h-[56px] max-w-5xl" : "h-[64px] max-w-6xl"
         )}
       >
-        <Link
-          href="/"
-          className="w-fit font-display text-[25px] leading-none text-burgundy lowercase transition-opacity hover:opacity-70"
-          aria-label={`${siteName} — ${t("home")}`}
-        >
-          {siteName}
-        </Link>
-
-        <nav className="relative hidden items-center gap-1 lg:flex" aria-label={t("primary")} onPointerLeave={rest} onBlur={rest}>
-          <span
-            aria-hidden="true"
-            className="absolute inset-y-0 left-0 rounded-full bg-burgundy/[0.07] shadow-[inset_0_1px_0_rgb(255_255_255/0.9)] transition-[translate,width,opacity] duration-500 ease-[var(--ease-out)]"
-            style={{ width: lens.w, translate: `${lens.x}px 0`, opacity: lens.on ? 1 : 0 }}
-          />
-          {NAV.map((item) => (
-            <Link key={item.href} href={item.href} aria-current={current(item.href)} className={navLink} onPointerEnter={aim} onFocus={aim}>
-              {t(item.label)}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="flex items-center justify-end gap-1">
-          <LanguageMenu locale={locale} label={t("language")} />
-          {bag}
+        <div className="flex items-center">
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
@@ -111,6 +114,25 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
               <span className="absolute bottom-0 left-0 h-px w-full bg-charcoal" />
             </span>
           </button>
+          {side(0)}
+        </div>
+
+        <Link
+          href="/"
+          className={cn(
+            "px-2 leading-none text-burgundy transition-opacity duration-500 hover:opacity-70",
+            nameHidden && "pointer-events-none opacity-0"
+          )}
+          tabIndex={nameHidden ? -1 : undefined}
+          aria-label={`${siteName} — ${t("home")}`}
+        >
+          <Wordmark name={siteName} className="w-[124px] text-[32px] sm:w-[156px]" />
+        </Link>
+
+        <div className="flex items-center justify-end gap-1">
+          {side(1)}
+          <LanguageMenu locale={locale} label={t("language")} />
+          {bag}
         </div>
       </div>
 
@@ -118,8 +140,8 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
         <SheetContent side="top" className="px-6 pb-10 pt-5">
           <div className="flex items-center justify-between">
-            <SheetTitle className="font-display text-[30px] leading-none text-burgundy lowercase">
-              {siteName}
+            <SheetTitle className="leading-none text-burgundy">
+              <Wordmark name={siteName} className="w-[150px] text-[30px]" />
             </SheetTitle>
             <SheetClose
               aria-label={t("close menu")}
@@ -152,5 +174,6 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
         </SheetContent>
       </Sheet>
     </header>
+    </>
   );
 }

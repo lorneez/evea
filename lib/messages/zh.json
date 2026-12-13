@@ -266,7 +266,7 @@
 "ten minutes, lying down.": "躺下十分钟。",
 "that email doesn't look quite right — try again": "邮箱格式似乎不对 — 请再试一次",
 "that isn’t it — try again.": "密码不对 — 请再试一次。",
-"that pairing is the whole philosophy. eva’s series on beauty and biology — what things do, why they work, and what’s marketing — follows the same rule: informed first, selling second. the brand’s publication, the ritual edit, keeps it.": "这一组合就是全部理念。eva 关于美与生物学的系列 — 成分做什么、为何有效、哪些只是营销 — 遵循同一原则：先让人了解，再谈销售。品牌的刊物 the ritual edit 延续这一点。",
+"that pairing is the whole philosophy. evelina’s series on beauty and biology — what things do, why they work, and what’s marketing — follows the same rule: informed first, selling second. the brand’s publication, the ritual edit, keeps it.": "这一组合就是全部理念。evelina 关于美与生物学的系列 — 成分做什么、为何有效、哪些只是营销 — 遵循同一原则：先让人了解，再谈销售。品牌的刊物 the ritual edit 延续这一点。",
 "the anatomy of beauty": "美的解剖学",
 "the art of": "照顾自己的",
 "the art of taking care.": "照顾自己的艺术。",
@@ -279,7 +279,7 @@
 "the evening is for winding down, and light is what's waking you — darkness first, everything else second.": "夜晚用来放松，而光线让你睡不好 — 先要黑暗，其他其次。",
 "the first step.": "第一步。",
 "the five": "五件主打",
-"the founder — eva shin, a berkeley biology student who grew up between korean beauty rituals and american drugstore aisles — wanted the opposite of the noise: an evening routine worth keeping.": "创始人 eva shin 是伯克利的生物学学生，在韩国美容仪式与美国药妆货架之间长大。她想要喧嚣的反面：一套值得坚持的晚间护理。",
+"the founder — evelina shin, a berkeley biology student who grew up between korean beauty rituals and american drugstore aisles — wanted the opposite of the noise: an evening routine worth keeping.": "创始人 evelina shin 是伯克利的生物学学生，在韩国美容仪式与美国药妆货架之间长大。她想要喧嚣的反面：一套值得坚持的晚间护理。",
 "the four night ritual pieces": "晚间仪式的四件单品",
 "the full evening": "完整的夜晚",
 "the hero": "主打单品",
@@ -377,5 +377,7 @@
 "{price} each · qty {qty}": "单价 {price} · 数量 {qty}",
 "{price} for one piece": "单件 {price}",
 "{price} per piece": "每件 {price}",
-"정, quietness; 현, light.": "정，静；현，光。"
+"정, quietness; 현, light.": "정，静；현，光。",
+"free U.S. shipping on orders over ${n}": "订单超过 ${n}，美国境内免运费",
+"your order ships free within the U.S.": "您的订单在美国境内免运费。"
 }

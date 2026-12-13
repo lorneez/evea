@@ -101,13 +101,13 @@ export type ExtraProduct = Product & { art: string; place: "top" | "deep" | "she
 
 /** Views in the product panel for pieces with full photographs: on marble, the
  *  styled scene where there is one, then on a plain backdrop. */
-const PHOTOGRAPHS = ["serum", "eye-cream", "hand-cream", "hand-mirror", "face-roller", "lip-liner", "scrunchies", "sheet-masks", "cheek-balm", "cleanser"];
-export const SCENES = ["hand-cream", "hand-mirror", "face-roller", "lip-liner"];
-/** upright styled scenes: shown in portrait frames */
-export const TALL_SCENES = ["cleanser", "cheek-balm", "sheet-masks", "scrunchies"];
+const PHOTOGRAPHS = ["serum", "eye-cream", "hand-cream", "hand-mirror", "face-roller", "lip-liner", "scrunchies", "sheet-masks", "cheek-balm", "cleanser", "eye-patches"];
+export const SCENES = ["cleanser", "serum", "sheet-masks", "eye-patches", "hand-cream", "face-roller", "scrunchies", "hand-mirror", "lip-liner"];
+/** pieces whose only styled photograph is a small upright one: shown in the closer look */
+const UPRIGHT = ["cheek-balm"];
 const gallery = (id: string) =>
   PHOTOGRAPHS.includes(id)
-    ? [`/products/${id}.jpg`, ...([...SCENES, ...TALL_SCENES].includes(id) ? [`/products/${id}/scene.jpg`] : []), `/products/${id}/plain.jpg`]
+    ? [`/products/${id}.jpg`, ...([...SCENES, ...UPRIGHT].includes(id) ? [`/products/${id}/scene.jpg`] : []), `/products/${id}/plain.jpg`]
     : undefined;
 
 const x = (

@@ -10,7 +10,7 @@ import ProductPhoto from "@/components/product-photo";
 import SceneCard from "@/components/scene-card";
 import { Button } from "@/components/ui/button";
 import { Chapters, type Chapter } from "@/components/chapters";
-import { FEATURED, money, SCENES, TALL_SCENES } from "@/lib/data";
+import { FEATURED, money, SCENES } from "@/lib/data";
 import { useCatalog } from "@/lib/settings";
 
 const PROMISES = [
@@ -149,17 +149,10 @@ export default function Home() {
         <Reveal className="text-center">
           <p className="eyebrow">{t("branching out")}</p>
         </Reveal>
-        <div className="mt-8 grid gap-6 md:grid-cols-2">
+        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {SCENES.map((id) => byId(id)!).map((p, i) => (
             <Reveal key={p.id} delay={i * 0.07}>
               <SceneCard product={p} />
-            </Reveal>
-          ))}
-        </div>
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
-          {TALL_SCENES.map((id) => byId(id)!).map((p, i) => (
-            <Reveal key={p.id} delay={i * 0.07}>
-              <SceneCard product={p} tall />
             </Reveal>
           ))}
         </div>

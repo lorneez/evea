@@ -162,9 +162,8 @@ for (const [id, side, clean, box] of SINGLES) {
   if (!existsSync(`art-source/${id}-scene.webp`)) continue;
   await sharp(`art-source/${id}-scene.webp`).resize({ width: 1400 }).jpeg({ quality: 86 }).toFile(`public/products/${id}/scene.jpg`);
 }
-// Some photographs can't be made square: too wide with flowers to their edges, or
-// a narrow upright tile. Their cards stand the lifted piece on a bare stretch of
-// her marble; the styled photograph is the second view.
+// Some pieces have no marble photograph that can be made square. Their cards stand
+// the lifted piece on a bare stretch of her marble.
 async function placed(id, box, plainBox) {
   const stone = await carry("art-source/hand-mirror.webp", 1200, { left: 0, top: 0, width: 520, height: 1003 });
   const piece = await sharp(`public/vanity/${id}.png`).trim().resize({ ...box, fit: "inside" }).png().toBuffer();
@@ -179,16 +178,19 @@ async function placed(id, box, plainBox) {
     .toFile(`public/products/${id}.jpg`);
   mkdirSync(`public/products/${id}/`, { recursive: true });
   await (await plain(`public/vanity/${id}.png`, plainBox)).toFile(`public/products/${id}/plain.jpg`);
-  const scene = sharp(`art-source/${id}-scene.webp`);
-  // the liner's is a full-size wide one; the others are small upright tiles
-  await (id === "lip-liner" ? scene.resize({ width: 1400 }).jpeg({ quality: 86 }) : scene.resize({ width: 900 }).sharpen({ sigma: 0.6 }).jpeg({ quality: 88 })).toFile(
-    `public/products/${id}/scene.jpg`
-  );
 }
-await placed("lip-liner", { width: 900, height: 700 }, { width: 500, height: 430 });
 await placed("cleanser", { width: 700, height: 840 }, { width: 300, height: 470 });
 await placed("cheek-balm", { width: 700, height: 800 }, { width: 380, height: 450 });
-await placed("sheet-masks", { width: 700, height: 800 }, { width: 380, height: 450 });
-// the scrunchies keep their full-size card; the boxed photograph is one more view
-await sharp("art-source/scrunchies-scene.webp").resize({ width: 900 }).sharpen({ sigma: 0.6 }).jpeg({ quality: 88 }).toFile("public/products/scrunchies/scene.jpg");
+await placed("eye-patches", { width: 760, height: 800 }, { width: 400, height: 450 });
+
+await placed("lip-liner", { width: 900, height: 700 }, { width: 500, height: 430 });
+await placed("sheet-masks", { width: 860, height: 800 }, { width: 500, height: 450 });
+
+// styled scenes not already written with the singles; the cheek balm's is a small tile
+for (const id of ["lip-liner", "cleanser", "sheet-masks", "eye-patches", "scrunchies", "cheek-balm"]) {
+  const scene = sharp(`art-source/${id}-scene.webp`);
+  await (id === "cheek-balm" ? scene.resize({ width: 900 }).sharpen({ sigma: 0.6 }) : scene.resize({ width: 1400 }))
+    .jpeg({ quality: 86 })
+    .toFile(`public/products/${id}/scene.jpg`);
+}
 console.log("product pictures written");

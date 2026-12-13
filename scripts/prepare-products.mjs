@@ -148,6 +148,7 @@ for (const [id, side, clean, key, box] of PIECES) {
 
 // full-size photographs with no color choice; a styled scene is the second view
 const SINGLES = [
+  ["scrunchies", 1150, "mirror", { width: 440, height: 430 }],
   ["serum", 1260, left(0.33), { width: 300, height: 470 }],
   ["eye-cream", 1024, left(0.25), { width: 440, height: 430 }],
   ["hand-cream", 1300, left(0.3), { width: 300, height: 470 }],

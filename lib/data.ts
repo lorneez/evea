@@ -101,7 +101,7 @@ export type ExtraProduct = Product & { art: string; place: "top" | "deep" | "she
 
 /** Views in the product panel for pieces with full photographs: on marble, the
  *  styled scene where there is one, then on a plain backdrop. */
-const PHOTOGRAPHS = ["serum", "eye-cream", "hand-cream", "hand-mirror", "face-roller", "lip-liner"];
+const PHOTOGRAPHS = ["serum", "eye-cream", "hand-cream", "hand-mirror", "face-roller", "lip-liner", "scrunchies"];
 export const SCENES = ["hand-cream", "hand-mirror", "face-roller", "lip-liner"];
 const gallery = (id: string) =>
   PHOTOGRAPHS.includes(id)

@@ -8,7 +8,6 @@ export const COLORS = {
 export type ColorId = keyof typeof COLORS;
 
 const DARK_FIRST: ColorId[] = ["burgundy", "ivory", "blush", "rose", "charcoal"];
-const LIGHT_FIRST: ColorId[] = ["ivory", "blush", "rose", "burgundy", "charcoal"];
 
 /** The five that lead; everything else branches out from them. */
 export const FEATURED = ["no-001", "sleep-mask", "eye-patches", "serum", "face-mist"];
@@ -83,6 +82,9 @@ export const PRODUCTS: Product[] = [
  *  Evelina to confirm). Every field is editable from the control panel. */
 export type ExtraProduct = Product & { art: string; place: "top" | "deep" | "shelf" | "box" | "table" };
 
+/** still waiting on a studio photograph; these show their vanity cut-out */
+const NO_PHOTO = ["serum", "gua-sha", "face-mist"];
+
 const x = (
   n: number,
   id: string,
@@ -91,7 +93,17 @@ const x = (
   blurb: string,
   detail: string,
   place: ExtraProduct["place"]
-): ExtraProduct => ({ id, no: `no. ${String(n).padStart(3, "0")}`, name, price, blurb, detail, art: id, place });
+): ExtraProduct => ({
+  id,
+  no: `no. ${String(n).padStart(3, "0")}`,
+  name,
+  price,
+  blurb,
+  detail,
+  art: id,
+  place,
+  photo: NO_PHOTO.includes(id) ? undefined : `/products/${id}.jpg`,
+});
 
 export const EXTRAS: ExtraProduct[] = [
   x(5, "cuticle-oil", "cuticle oil", 18, "small, quiet, nightly.", "a small bottle for the last step. one drop per nail, pressed in with a thumb.", "top"),
@@ -99,7 +111,7 @@ export const EXTRAS: ExtraProduct[] = [
   x(7, "cheek-balm", "cream cheek balm", 26, "a little color, blended in.", "a sheer cream for cheeks and lips, pressed on with a fingertip. looks like you, only rested.", "top"),
   x(8, "scrunchies", "silk scrunchie set", 18, "three, in the evening colors.", "mulberry silk scrunchies that hold a loose knot without a crease. for the ritual and for sleep.", "top"),
   x(9, "eye-patches", "cooling eye patches", 26, "ten minutes, lying down.", "cooling patches for tired eyes. a reason to lie still for ten minutes.", "deep"),
-  x(10, "sheet-masks", "hydrating sheet masks", 28, "five, for sunday nights.", "five single-use masks, soaked in a light hydrating essence. unscented. twenty minutes, then pat in what's left.", "deep"),
+  x(10, "sheet-masks", "hydrating sheet masks", 28, "six, for sunday nights.", "six single-use masks, soaked in a light hydrating essence. unscented. twenty minutes, then pat in what's left.", "deep"),
   x(11, "cleanser", "gentle cleanser", 24, "the first step.", "a soft, low-foam cleanser that rinses clean without tightness. unscented.", "shelf"),
   x(12, "serum", "night serum", 44, "very rich. one pump.", "a very rich hydrating serum for under the moisturizer. fragrance-free.", "shelf"),
   x(13, "face-roller", "rose quartz roller", 32, "cool, slow, an easy minute.", "a smooth stone roller. kept cool, rolled up and out while the serum settles.", "box"),
@@ -109,9 +121,9 @@ export const EXTRAS: ExtraProduct[] = [
   x(17, "eye-cream", "overnight eye cream", 36, "a little, patted in.", "a cushiony eye cream, patted in with a ring finger. the last thing before the mask.", "table"),
   x(18, "hand-mirror", "hand mirror", 36, "for the back of your head.", "a small, weighty mirror with a burgundy-wrapped handle.", "table"),
   // price 0 = not priced yet (shown as "price to come")
-  { ...x(19, "beauty-box", "beauty box", 0, "where the little tools live.", "a lidded box for the tools of the last two minutes.", "table"), colors: DARK_FIRST },
-  { ...x(20, "drawer-organizer", "drawer organizer", 0, "a place for everything.", "a lined tray with compartments, sized for the vanity drawer.", "deep"), colors: ["blush", "ivory", "rose", "burgundy", "charcoal"] },
-  { ...x(21, "cotton-towel", "turkish cotton towel", 0, "soft, for the end of the day.", "a soft turkish cotton towel, folded by the cabinet.", "shelf"), colors: LIGHT_FIRST },
+  x(19, "beauty-box", "beauty box", 0, "where the little tools live.", "a lidded box for the tools of the last two minutes.", "table"),
+  x(20, "drawer-organizer", "drawer organizer", 0, "a place for everything.", "a lined tray with compartments, sized for the vanity drawer.", "deep"),
+  x(21, "cotton-towel", "turkish cotton towel", 0, "soft, for the end of the day.", "a soft turkish cotton towel, folded by the cabinet.", "shelf"),
 ];
 
 export const NIGHT_EDIT: Product = {
@@ -149,7 +161,7 @@ export type CollectionDef = {
 export type Collection = CollectionDef & {
   compareAt: number;
   perPiece: string;
-  includes: { qty: number; label: string }[];
+  includes: { qty: number; no?: string; label: string }[];
 };
 
 export const COLLECTIONS: CollectionDef[] = [
@@ -216,3 +228,12 @@ export function money(n: number): string {
   if (n === 0) return "price to come";
   return `$${n % 1 === 0 ? n : n.toFixed(2)}`;
 }
+
+// Shop tabs. Every product sits in exactly one; "the vanity" is only the objects that hold or reflect.
+export const CATEGORIES = [
+  { id: "skin", label: "skin", ids: ["cleanser", "serum", "moisturizer", "eye-cream", "eye-patches", "sheet-masks", "face-mist", "face-roller", "gua-sha"] },
+  { id: "color", label: "lips + cheeks", ids: ["no-001", "lip-liner", "cheek-balm"] },
+  { id: "hands", label: "hands", ids: ["hand-cream", "cuticle-oil"] },
+  { id: "sleep", label: "sleep + linens", ids: ["sleep-mask", "scrunchies", "cotton-towel"] },
+  { id: "vanity", label: "the vanity", ids: ["beauty-box", "drawer-organizer", "hand-mirror", "travel-case"] },
+];

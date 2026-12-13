@@ -1,14 +1,16 @@
 "use client";
 
+import { useT } from "@/components/i18n";
 import { PageHero } from "@/components/page-hero";
 import { ProductCard, ProductRow } from "@/components/product-card";
 import { Reveal } from "@/components/reveal";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { FEATURED } from "@/lib/data";
+import { CATEGORIES, FEATURED } from "@/lib/data";
 import { useCatalog } from "@/lib/settings";
 
 export default function ShopPage() {
   const { products, extras, nightEdit, byId } = useCatalog();
+  const t = useT();
   const five = FEATURED.map((id) => byId(id)!);
   const rest = [...products, ...extras].filter((p) => !FEATURED.includes(p.id));
   const grid = (items: typeof products) => (
@@ -34,33 +36,31 @@ export default function ShopPage() {
 
       <div className="mx-auto max-w-6xl px-5 pb-8 pt-12 sm:px-8">
         <Tabs defaultValue="all">
-          <TabsList aria-label="filter">
-            <TabsTrigger value="all">all</TabsTrigger>
-            <TabsTrigger value="care">lips + barrier</TabsTrigger>
-            <TabsTrigger value="sleep">sleep + travel</TabsTrigger>
-            <TabsTrigger value="vanity">the vanity</TabsTrigger>
+          <TabsList aria-label={t("filter")}>
+            <TabsTrigger value="all">{t("all")}</TabsTrigger>
+            {CATEGORIES.map((c) => (
+              <TabsTrigger key={c.id} value={c.id}>
+                {t(c.label)}
+              </TabsTrigger>
+            ))}
           </TabsList>
           <TabsContent value="all" className="mt-10">
-            <p className="eyebrow mb-6">the five</p>
+            <p className="eyebrow mb-6">{t("the five")}</p>
             {grid(five)}
-            <p className="eyebrow mb-6 mt-20">branching out</p>
+            <p className="eyebrow mb-6 mt-20">{t("branching out")}</p>
             {grid(rest)}
           </TabsContent>
-          <TabsContent value="care" className="mt-10">
-            {grid(products.slice(0, 2))}
-          </TabsContent>
-          <TabsContent value="sleep" className="mt-10">
-            {grid(products.slice(2))}
-          </TabsContent>
-          <TabsContent value="vanity" className="mt-10">
-            {grid(extras)}
-          </TabsContent>
+          {CATEGORIES.map((c) => (
+            <TabsContent key={c.id} value={c.id}>
+              {grid(c.ids.map((id) => byId(id)!))}
+            </TabsContent>
+          ))}
         </Tabs>
       </div>
 
       <section className="mx-auto max-w-6xl px-5 pb-24 pt-16 sm:px-8">
         <Reveal>
-          <p className="eyebrow mb-8">or all of it, at once</p>
+          <p className="eyebrow mb-8">{t("or all of it, at once")}</p>
           <ProductRow product={nightEdit} />
         </Reveal>
       </section>

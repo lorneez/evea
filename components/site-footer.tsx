@@ -1,5 +1,6 @@
 "use client";
 
+import { rich, useT } from "@/components/i18n";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useJoin } from "@/components/signup-backend";
@@ -17,6 +18,7 @@ export function SignupForm() {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
+  const t = useT();
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -40,12 +42,14 @@ export function SignupForm() {
 
   if (signedUp && (done || email)) {
     return (
-      <div className="pop-in rounded-3xl bg-white/70 p-6 text-charcoal ring-1 ring-white" role="status">
-        <p className="font-subhead text-[26px] leading-snug">welcome — you&rsquo;re in.</p>
+      <div className="anim-fade-up paper rounded-md p-6 text-charcoal" role="status">
+        <p className="font-subhead text-[26px] leading-snug">{t("welcome — you’re in.")}</p>
         <p className="mt-2 text-sm leading-relaxed text-charcoal-soft">
-          your account is <span className="text-charcoal">{email}</span>. code{" "}
-          <span className="font-semibold tracking-[0.12em] text-burgundy">{discountCode}</span> takes{" "}
-          {discountPct}% off your bag, and it&rsquo;s already applied at checkout.
+          {rich(t("your account is {email}. code {code} takes {pct}% off your bag, and it’s already applied at checkout."), {
+            email: <span className="text-charcoal">{email}</span>,
+            code: <span className="font-semibold tracking-[0.12em] text-burgundy">{discountCode}</span>,
+            pct: discountPct,
+          })}
         </p>
       </div>
     );
@@ -55,7 +59,7 @@ export function SignupForm() {
     <form onSubmit={onSubmit} noValidate className="w-full">
       <div className="flex flex-col gap-3 sm:flex-row">
         <label htmlFor="join-email" className="sr-only">
-          email address
+          {t("email address")}
         </label>
         <Input
           id="join-email"
@@ -63,7 +67,7 @@ export function SignupForm() {
           type="email"
           autoComplete="email"
           inputMode="email"
-          placeholder="your email"
+          placeholder={t("your email")}
           value={value}
           onChange={(e) => {
             setValue(e.target.value);
@@ -71,19 +75,19 @@ export function SignupForm() {
           }}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "join-error" : undefined}
-          className="rounded-full px-5 sm:flex-1"
+          className="sm:flex-1"
         />
         <Button type="submit" size="lg" disabled={busy} className="shrink-0">
-          {busy ? "joining…" : `claim ${discountPct}% off`}
+          {busy ? t("joining…") : t("claim {pct}% off", { pct: discountPct })}
         </Button>
       </div>
       {error && (
         <p id="join-error" role="alert" className="mt-3 text-sm text-raspberry">
-          {error}
+          {t(error)}
         </p>
       )}
       <p className="mt-3 text-xs leading-relaxed text-charcoal-soft">
-        email only. no password, no spam — just the discount and the occasional note worth opening.
+        {t("email only. no password, no spam — just the discount and the occasional note worth opening.")}
       </p>
     </form>
   );
@@ -99,51 +103,46 @@ const LINKS = [
 ];
 
 export default function SiteFooter() {
-  const { siteName, discountPct } = useCatalog();
+  const { discountPct } = useCatalog();
+  const t = useT();
   return (
-    <footer className="relative z-10 overflow-hidden px-3 pb-3 pt-10 sm:px-5">
-      <div className="mx-auto max-w-6xl">
-        <div id="join" className="grain relative grid gap-10 overflow-hidden rounded-[32px] bg-[radial-gradient(120%_100%_at_0%_0%,#fbf1f3_0%,#f4dde4_55%,#eccbd6_100%)] p-7 text-charcoal shadow-[0_50px_90px_-50px_rgba(123,30,58,0.45)] sm:p-12 md:grid-cols-[1.15fr_1fr] md:gap-16">
+    <footer className="relative z-10 pt-10">
+      <div className="page">
+        <div id="join" className="glass grid scroll-mt-24 gap-12 rounded-[36px] p-8 sm:p-14 md:grid-cols-[1.15fr_1fr] md:gap-16">
           <div>
-            <p className="eyebrow !text-rose-deep">the ritual edit</p>
+            <p className="eyebrow !text-rose-deep">{t("the ritual edit")}</p>
             <h2 className="h-card mt-4 max-w-md text-charcoal">
-              take {discountPct}% off your first ritual.
+              {t("take {pct}% off your first ritual.", { pct: discountPct })}
             </h2>
             <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-charcoal-soft">
-              join with your email. your account is your email — more detail only when you check out.
+              {t("join with your email. your account is your email — more detail only when you check out.")}
             </p>
             <div className="mt-7 max-w-md">
               <SignupForm />
             </div>
           </div>
-          <nav className="grid content-start grid-cols-2 gap-x-6 gap-y-1 md:pl-6" aria-label="footer">
-            <p className="eyebrow col-span-2 mb-3 !text-rose-deep">explore</p>
+          <nav className="grid content-start grid-cols-2 gap-x-6 gap-y-1 md:pl-12" aria-label={t("footer")}>
+            <p className="eyebrow col-span-2 mb-3 !text-rose-deep">{t("explore")}</p>
             {LINKS.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
                 className="link-u w-fit py-1.5 font-subhead text-[22px] leading-tight text-charcoal transition-colors hover:text-burgundy"
               >
-                {l.label}
+                {t(l.label)}
               </Link>
             ))}
           </nav>
         </div>
 
-        <div className="relative mt-8 select-none text-center" aria-hidden="true">
-          <p className="font-display text-[clamp(5rem,26vw,20rem)] leading-[0.8] tracking-[-0.03em] text-transparent bg-[linear-gradient(180deg,rgba(123,30,58,0.45),rgba(213,154,174,0.08))] bg-clip-text lowercase">
-            {siteName}
-          </p>
-        </div>
-
-        <div className="relative z-10 -mt-2 flex flex-col items-center justify-between gap-3 pb-6 pt-4 text-xs text-charcoal-soft sm:flex-row">
-          <p>the art of taking care.</p>
+        <div className="flex flex-col items-center justify-between gap-3 py-6 text-center text-xs text-charcoal-soft sm:flex-row sm:text-left">
+          <p>{t("the art of taking care.")}</p>
           <div className="flex items-center gap-5">
-            <p>prices and products are placeholders while the brand takes shape.</p>
+            <p>{t("prices and products are placeholders while the brand takes shape.")}</p>
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event("open-control-panel"))}
-              className="link-u rounded-full border border-line px-3 py-1.5 text-[12px] text-burgundy transition-colors hover:border-burgundy/50"
+              className="link-u px-1 py-1.5 text-[12px] text-burgundy transition-colors hover:border-burgundy/50"
             >
               customize
             </button>

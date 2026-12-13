@@ -49,7 +49,7 @@ export type Catalog = {
   collections: Collection[];
   /** Savings of the full night edit vs buying the four pieces separately. */
   nightEditSavings: number;
-  /** product by id, including the night edit */
+  /** product by id, including the night edit and the collections */
   byId: (id: string) => Product | undefined;
 };
 
@@ -73,11 +73,11 @@ export function resolve(raw: SiteOverrides | null | undefined): Catalog {
       ...c,
       price,
       compareAt,
-      perPiece: n === 1 ? `${money2(price)} for one piece` : `${money2(price / n)} per piece`,
+      perPiece: money2(price / n),
       includes: [
         ...c.pieces.map((id) => {
           const p = products.find((x) => x.id === id)!;
-          return { qty: 1, label: `${p.no} ${p.name}` };
+          return { qty: 1, no: p.no, label: p.name };
         }),
         ...(c.extras ?? []).map((label) => ({ qty: 1, label })),
       ],
@@ -92,7 +92,21 @@ export function resolve(raw: SiteOverrides | null | undefined): Catalog {
     detail: `${products.map((p) => p.no).join(", ")} — the whole evening, in one box, with a printed ritual guide.`,
   };
 
-  const all: Product[] = [...products, ...extras, nightEdit];
+  // collections as bag items (the night edit is its own product above)
+  const bundles: Product[] = collections
+    .filter((c) => c.id !== edit.id)
+    .map((c) => ({
+      id: `collection-${c.id}`,
+      no: c.name,
+      name: `${c.name} collection`,
+      price: c.price,
+      compareAt: c.compareAt,
+      blurb: c.blurb,
+      detail: c.note,
+      photos: products.filter((p) => c.pieces.includes(p.id)).map((p) => p.photo as string),
+    }));
+
+  const all: Product[] = [...products, ...extras, nightEdit, ...bundles];
   return {
     siteName: o.siteName ?? DEFAULT_SITE.siteName,
     headlineTop: o.headlineTop ?? DEFAULT_SITE.headlineTop,

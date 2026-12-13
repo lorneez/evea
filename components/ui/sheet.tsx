@@ -12,15 +12,18 @@ export const SheetTitle = DialogPrimitive.Title;
 export const SheetDescription = DialogPrimitive.Description;
 
 const sheetVariants = cva(
-  "sheet fixed z-50 flex flex-col bg-ivory/95 shadow-[0_0_80px_-20px_rgba(48,43,44,0.45)] outline-none backdrop-blur-2xl",
+  "sheet fixed z-50 flex flex-col bg-ivory/80 shadow-lift outline-none backdrop-blur-2xl backdrop-saturate-150",
   {
     variants: {
       side: {
-        right: "sheet-right inset-y-0 right-0 h-full w-full max-w-md border-l border-line/70",
+        right: "sheet-right inset-y-0 right-0 h-full w-full max-w-md border-l border-line",
         left: "sheet-left inset-y-0 left-0 h-full w-full max-w-md border-r border-line/70",
-        top: "sheet-top inset-x-0 top-0 max-h-[92svh] rounded-b-[32px] border-b border-line/70",
+        top: "sheet-top inset-x-0 top-0 max-h-[92svh] overflow-y-auto border-b border-line",
         bottom:
-          "sheet-bottom inset-x-0 bottom-0 mx-auto max-h-[88svh] w-full max-w-3xl rounded-t-[32px] border border-b-0 border-line/70",
+          "sheet-bottom inset-x-0 bottom-0 mx-auto max-h-[88svh] w-full max-w-3xl rounded-t-lg border border-b-0 border-line",
+        /* product detail: a tray from below on phones, a side panel above */
+        detail:
+          "sheet-detail inset-x-0 bottom-0 max-h-[92svh] overflow-y-auto rounded-t-lg border-t border-line sm:inset-y-0 sm:left-auto sm:right-0 sm:max-h-none sm:w-full sm:max-w-lg sm:rounded-none sm:border-l sm:border-t-0",
       },
     },
     defaultVariants: { side: "right" },
@@ -39,7 +42,7 @@ export const SheetContent = React.forwardRef<
 >(({ side, className, overlayClassName, children, ...props }, ref) => (
   <DialogPrimitive.Portal>
     <DialogPrimitive.Overlay
-      className={cn("sheet-overlay fixed inset-0 z-50 bg-charcoal/30 backdrop-blur-[3px]", overlayClassName)}
+      className={cn("sheet-overlay fixed inset-0 z-50 bg-charcoal/40", overlayClassName)}
     />
     <DialogPrimitive.Content ref={ref} className={cn(sheetVariants({ side }), className)} {...props}>
       {children}

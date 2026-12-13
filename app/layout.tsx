@@ -1,3 +1,5 @@
+import { LOCALES } from "@/lib/i18n";
+import { getI18n } from "@/lib/i18n-server";
 import type { Metadata } from "next";
 import "@fontsource/bodoni-moda/400.css";
 import "@fontsource/bodoni-moda/400-italic.css";
@@ -21,11 +23,13 @@ export const metadata: Metadata = {
   other: { "color-scheme": "light" },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const { locale } = await getI18n();
+  const lang = LOCALES.find((l) => l.id === locale)!.tag;
   return (
-    <html lang="en" className="h-full" data-scroll-behavior="smooth" style={{ colorScheme: "light" }}>
+    <html lang={lang} className="h-full" data-scroll-behavior="smooth" style={{ colorScheme: "light" }}>
       <body className="flex min-h-full flex-col bg-ivory font-sans text-charcoal antialiased">
         {children}
       </body>

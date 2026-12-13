@@ -1,0 +1,122 @@
+/* Motion is CSS only, and every animation here answers an action or an
+   arrival. Nothing loops at rest. */
+/* ---- content motion: CSS-driven (compositor), never JS rAF-gated ---- */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes quiz-step-in {
+  from { opacity: 0; transform: translateX(28px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes drawer-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@keyframes overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.anim-fade-up {
+  animation: fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.anim-fade-in {
+  animation: fade-in 0.9s ease-out both;
+}
+.quiz-step {
+  animation: quiz-step-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity var(--duration-slow) var(--ease-out),
+    transform var(--duration-slow) var(--ease-out);
+}
+.reveal-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* staggered children: set --i on each */
+.stagger > * {
+  animation: fade-up 0.9s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+/* ---- sheets (bag, menu, control panel) ---- */
+@keyframes sheet-in-right { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes sheet-out-right { from { transform: none; } to { transform: translateX(100%); } }
+@keyframes sheet-in-left { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes sheet-out-left { from { transform: none; } to { transform: translateX(-100%); } }
+@keyframes sheet-in-bottom { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes sheet-out-bottom { from { transform: none; } to { transform: translateY(100%); } }
+@keyframes sheet-in-top { from { transform: translateY(-100%); } to { transform: none; } }
+@keyframes sheet-out-top { from { transform: none; } to { transform: translateY(-100%); } }
+@keyframes overlay-out { from { opacity: 1; } to { opacity: 0; } }
+
+.sheet[data-state="open"] { animation-duration: 0.55s; animation-timing-function: var(--ease-out); animation-fill-mode: both; }
+.sheet[data-state="closed"] { animation-duration: 0.35s; animation-timing-function: var(--ease-in); animation-fill-mode: both; }
+.sheet-right[data-state="open"] { animation-name: sheet-in-right; }
+.sheet-right[data-state="closed"] { animation-name: sheet-out-right; }
+.sheet-left[data-state="open"] { animation-name: sheet-in-left; }
+.sheet-left[data-state="closed"] { animation-name: sheet-out-left; }
+.sheet-bottom[data-state="open"] { animation-name: sheet-in-bottom; }
+.sheet-bottom[data-state="closed"] { animation-name: sheet-out-bottom; }
+.sheet-top[data-state="open"] { animation-name: sheet-in-top; }
+.sheet-top[data-state="closed"] { animation-name: sheet-out-top; }
+.sheet-overlay[data-state="open"] { animation: overlay-in 0.4s ease-out both; }
+.sheet-overlay[data-state="closed"] { animation: overlay-out 0.3s ease-in both; }
+
+/* ---- accordion / tabs / tooltip ---- */
+@keyframes acc-down { from { height: 0; opacity: 0; } to { height: var(--radix-accordion-content-height); opacity: 1; } }
+@keyframes acc-up { from { height: var(--radix-accordion-content-height); opacity: 1; } to { height: 0; opacity: 0; } }
+.accordion-content[data-state="open"] { animation: acc-down 0.45s var(--ease-out); }
+.accordion-content[data-state="closed"] { animation: acc-up 0.35s var(--ease-out); }
+@keyframes tab-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.tab-in[data-state="active"] { animation: tab-in 0.45s var(--ease-out); }
+@keyframes tip-in { from { opacity: 0; transform: translateY(4px) scale(0.96); } to { opacity: 1; transform: none; } }
+.tooltip-in { animation: tip-in 0.2s var(--ease-out); }
+
+/* product detail: rises from the bottom on phones, slides from the side above */
+.sheet-detail[data-state="open"] { animation-name: sheet-in-bottom; }
+.sheet-detail[data-state="closed"] { animation-name: sheet-out-bottom; }
+@media (min-width: 640px) {
+  .sheet-detail[data-state="open"] { animation-name: sheet-in-right; }
+  .sheet-detail[data-state="closed"] { animation-name: sheet-out-right; }
+}
+
+/* the quiz and ritual builder shift the room's color */
+.mood-tint {
+  opacity: 0;
+  transition: opacity 1.4s ease, background 1.4s ease;
+}
+.mood-tint[data-mood="warm"] { opacity: 1; background: radial-gradient(80% 60% at 72% 18%, rgb(213 154 174 / 0.2), transparent 70%); }
+.mood-tint[data-mood="dusk"] { opacity: 1; background: radial-gradient(85% 65% at 28% 82%, rgb(123 30 58 / 0.12), transparent 70%); }
+.mood-tint[data-mood="deep"] { opacity: 1; background: radial-gradient(90% 70% at 50% 100%, rgb(92 18 41 / 0.16), transparent 72%); }
+
+@keyframes pop-in { 0% { transform: scale(0.4); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.pop-in { animation: pop-in 0.45s var(--ease-spring); }
+
+/* the control panel's "unsaved" dot */
+@keyframes pulse-dot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: 0.5; } }
+.pulse-dot { animation: pulse-dot 1.8s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+}

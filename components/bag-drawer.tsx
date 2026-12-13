@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/i18n";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import ProductPhoto from "@/components/product-photo";
@@ -15,6 +16,7 @@ export default function BagDrawer() {
     useShop();
   const { discountCode, discountPct } = useCatalog();
   const [checkoutNote, setCheckoutNote] = useState(false);
+  const t = useT();
   // The drawer is opened programmatically (no Trigger), so Radix has nowhere to
   // return focus on close: remember the opener ourselves.
   const opener = useRef<HTMLElement | null>(null);
@@ -39,15 +41,15 @@ export default function BagDrawer() {
         <div className="flex items-center justify-between px-6 pb-4 pt-6">
           <div>
             <SheetTitle className="font-display text-[30px] leading-none text-charcoal lowercase">
-              your bag
+              {t("your bag")}
             </SheetTitle>
             <SheetDescription className="mt-1.5 text-[13px] text-charcoal-soft">
-              {bagCount === 0 ? "nothing yet" : `${bagCount} piece${bagCount === 1 ? "" : "s"}`}
+              {bagCount === 0 ? t("nothing yet") : t(bagCount === 1 ? "{n} piece" : "{n} pieces", { n: bagCount })}
             </SheetDescription>
           </div>
           <SheetClose
-            aria-label="close bag"
-            className="flex size-10 items-center justify-center rounded-full transition-colors hover:bg-burgundy/[0.06]"
+            aria-label={t("close bag")}
+            className="flex size-11 items-center justify-center rounded-sm transition-colors hover:bg-burgundy/[0.06]"
           >
             <span className="relative block size-[18px]" aria-hidden="true">
               <span className="absolute left-0 top-1/2 h-px w-full rotate-45 bg-charcoal" />
@@ -65,13 +67,13 @@ export default function BagDrawer() {
                 <path d="M9 8V6a3 3 0 0 1 6 0v2" />
               </svg>
             </div>
-            <p className="font-subhead text-[28px] leading-tight text-charcoal">nothing here yet.</p>
+            <p className="font-subhead text-[28px] leading-tight text-charcoal">{t("nothing here yet.")}</p>
             <p className="max-w-[260px] text-sm leading-relaxed text-charcoal-soft">
-              the ritual starts with one piece. no. 001 is a good first.
+              {t("the ritual starts with one piece. no. 001 is a good first.")}
             </p>
             <SheetClose asChild>
               <Link href="/shop" className={buttonVariants({ variant: "outline" })}>
-                browse the shop
+                {t("browse the shop")}
               </Link>
             </SheetClose>
           </div>
@@ -81,36 +83,36 @@ export default function BagDrawer() {
               <ul className="flex flex-col gap-6">
                 {lines.map(({ key, product, color, qty }) => (
                   <li key={key} className="stagger flex gap-4">
-                    <ProductPhoto product={product} color={color} className="h-28 w-24 shrink-0 rounded-2xl" />
+                    <ProductPhoto product={product} color={color} className="h-28 w-24 shrink-0 rounded-sm" />
                     <div className="flex flex-1 flex-col">
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <p className="eyebrow !text-[10px]">{product.no}</p>
+                          <p className="eyebrow !text-[10px]">{t(product.no)}</p>
                           <p className="mt-1 font-subhead text-[21px] leading-tight text-charcoal lowercase">
-                            {product.name}
+                            {t(product.name)}
                           </p>
-                          {color && <p className="text-[12px] text-charcoal-soft">{COLORS[color].name}</p>}
+                          {color && <p className="text-[12px] text-charcoal-soft">{t(COLORS[color].name)}</p>}
                         </div>
                         <p className="text-[15px] font-medium text-charcoal tabular-nums">
-                          {product.price ? money(product.price * qty) : "price to come"}
+                          {t(money(product.price * qty))}
                         </p>
                       </div>
                       <div className="mt-auto flex items-center justify-between pt-3">
-                        <div className="flex items-center rounded-full border border-line bg-white/60">
+                        <div className="flex items-center rounded-sm border border-line bg-paper">
                           <button
                             type="button"
-                            aria-label={`decrease quantity of ${product.name}`}
+                            aria-label={t("decrease quantity of {name}", { name: t(product.name) })}
                             onClick={() => setQty(key, qty - 1)}
-                            className="flex size-9 items-center justify-center rounded-full text-[16px] text-charcoal transition-colors hover:bg-burgundy/[0.06] hover:text-burgundy"
+                            className="flex size-9 items-center justify-center rounded-sm text-[16px] text-charcoal transition-colors hover:bg-burgundy/[0.06] hover:text-burgundy"
                           >
                             −
                           </button>
                           <span className="w-6 text-center text-sm tabular-nums text-charcoal">{qty}</span>
                           <button
                             type="button"
-                            aria-label={`increase quantity of ${product.name}`}
+                            aria-label={t("increase quantity of {name}", { name: t(product.name) })}
                             onClick={() => setQty(key, qty + 1)}
-                            className="flex size-9 items-center justify-center rounded-full text-[16px] text-charcoal transition-colors hover:bg-burgundy/[0.06] hover:text-burgundy"
+                            className="flex size-9 items-center justify-center rounded-sm text-[16px] text-charcoal transition-colors hover:bg-burgundy/[0.06] hover:text-burgundy"
                           >
                             +
                           </button>
@@ -120,7 +122,7 @@ export default function BagDrawer() {
                           onClick={() => removeFromBag(key)}
                           className="link-u py-2 text-[13px] text-charcoal-soft transition-colors hover:text-burgundy"
                         >
-                          remove
+                          {t("remove")}
                         </button>
                       </div>
                     </div>
@@ -129,48 +131,48 @@ export default function BagDrawer() {
               </ul>
             </div>
 
-            <div className="border-t border-line bg-white/50 px-6 pb-6 pt-5">
+            <div className="border-t border-line bg-paper px-6 pb-6 pt-5">
               <dl className="flex flex-col gap-2 text-[15px]">
                 <div className="flex justify-between text-charcoal-soft">
-                  <dt>subtotal{lines.some((l) => !l.product.price) && " (priced pieces)"}</dt>
+                  <dt>{t("subtotal")}{lines.some((l) => !l.product.price) && ` (${t("priced pieces")})`}</dt>
                   <dd className="tabular-nums text-charcoal">{subtotal ? money(subtotal) : "$0"}</dd>
                 </div>
                 {signedUp && discount > 0 && (
                   <div className="flex justify-between gap-4 text-burgundy">
                     <dt>
-                      welcome · {discountCode} ({discountPct}%)
+                      {t("welcome")} · {discountCode} ({discountPct}%)
                       <span className="block text-[12px] text-charcoal-soft">{email}</span>
                     </dt>
                     <dd className="tabular-nums">−{money(discount)}</dd>
                   </div>
                 )}
                 <div className="mt-1 flex items-baseline justify-between border-t border-line pt-3 text-charcoal">
-                  <dt className="text-[15px]">total</dt>
+                  <dt className="text-[15px]">{t("total")}</dt>
                   <dd className="font-display text-[28px] leading-none tabular-nums">{total ? money(total) : "$0"}</dd>
                 </div>
               </dl>
               <Button className="mt-5 w-full" size="lg" onClick={() => setCheckoutNote(true)}>
-                checkout
+                {t("checkout")}
               </Button>
               <SheetClose asChild>
                 <Link
                   href="/cart"
                   className="link-u mt-3 block py-2 text-center text-sm text-burgundy"
                 >
-                  see your vanity →
+                  {t("see your vanity →")}
                 </Link>
               </SheetClose>
               {checkoutNote && (
                 <p role="status" className="mt-2 text-center text-sm leading-relaxed text-charcoal-soft">
-                  checkout isn&rsquo;t connected yet — this is a design preview, and no payment is taken.
+                  {t("checkout isn’t connected yet — this is a design preview, and no payment is taken.")}
                 </p>
               )}
               {!signedUp && (
                 <p className="mt-2 text-center text-sm text-charcoal-soft">
-                  join with your email to take {discountPct}% off this order.{" "}
+                  {t("join with your email to take {pct}% off this order.", { pct: discountPct })}{" "}
                   <SheetClose asChild>
                     <Link href="/#join" className="link-u whitespace-nowrap text-burgundy">
-                      claim it
+                      {t("claim it")}
                     </Link>
                   </SheetClose>
                 </p>

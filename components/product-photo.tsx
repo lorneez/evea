@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/i18n";
 import { cutoutSrc } from "@/components/color-swatches";
 import type { ColorId, Product } from "@/lib/data";
 import { useShop } from "@/lib/store";
@@ -22,6 +23,7 @@ export default function ProductPhoto({
   color?: ColorId;
 }) {
   const { picked } = useShop();
+  const t = useT();
   const shade = color ?? picked[product.id] ?? product.colors?.[0];
   const recolored = shade && shade !== product.colors?.[0];
   if (product.photos && product.photos.length > 0) {
@@ -31,8 +33,8 @@ export default function ProductPhoto({
         role="img"
         aria-label={
           product.photos.length === 4
-            ? `${product.name} — the four night ritual pieces`
-            : product.name
+            ? `${t(product.name)} — ${t("the four night ritual pieces")}`
+            : t(product.name)
         }
       >
         {product.photos.map((src, i) => (
@@ -56,7 +58,7 @@ export default function ProductPhoto({
       >
         <img
           src={cutoutSrc(product, shade)}
-          alt={product.name}
+          alt={t(product.name)}
           loading={eager ? "eager" : "lazy"}
           className="h-[78%] w-[78%] object-contain drop-shadow-[0_10px_14px_rgba(48,43,44,0.22)]"
         />
@@ -67,7 +69,7 @@ export default function ProductPhoto({
     <div className={`overflow-hidden bg-ivory-deep ${className}`}>
       <img
         src={product.photo}
-        alt={product.name}
+        alt={t(product.name)}
         loading={eager ? "eager" : "lazy"}
         className="h-full w-full object-cover"
       />

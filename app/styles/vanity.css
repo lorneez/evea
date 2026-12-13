@@ -1,0 +1,139 @@
+/* ---------- vanity ---------- */
+/* whole picture visible on load: width follows the height that is left */
+.vanity-root { max-width: max(640px, min(1200px, calc((100svh - 15rem) * 1.5))); }
+.vanity-stage {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  overflow: hidden;
+  background: #e9c4bb;
+  aspect-ratio: 3 / 2;
+}
+.v-canvas { position: absolute; left: var(--l); top: var(--t); width: var(--w); height: var(--h); }
+@media (min-width: 640px) {
+  .scene-shot.scene-feather {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  }
+  .vanity-stage {
+    border-radius: 30px;
+    box-shadow: var(--shadow-lift), 0 0 0 8px rgb(255 255 255 / 0.45), 0 0 0 9px rgb(255 255 255 / 0.7);
+  }
+}
+@media (max-width: 639px) {
+  .vanity-root { max-width: none; }
+  .vanity-stage { aspect-ratio: var(--mar); transition: aspect-ratio 0.7s var(--ease-out); }
+  .v-canvas { left: var(--ml); top: var(--mt); width: var(--mw); height: var(--mh); }
+}
+
+.vanity-item { position: absolute; z-index: 10; min-width: 24px; min-height: 24px; }
+.vanity-item:focus-visible, .zone:focus-visible { outline: 2px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 6px var(--color-burgundy); border-radius: var(--radius-md); }
+
+/* a product that is here */
+.vanity-item img { filter: drop-shadow(0 8px 7px rgba(48, 20, 28, 0.42)); transition: filter 0.5s ease; }
+.vanity-item img.item-lit { filter: drop-shadow(0 0 10px rgba(255, 226, 170, 0.75)) drop-shadow(0 8px 7px rgba(48, 20, 28, 0.42)); }
+/* a piece takes its place: it comes softly into focus, light passes over it
+   like a sheen on silk, and one fine ring opens beneath */
+@keyframes item-arrive {
+  from { opacity: 0; transform: translateY(-9%); filter: blur(6px); }
+  to { opacity: 1; transform: none; }
+}
+.item-arrive { animation: item-arrive 1.8s var(--ease-out) both; }
+.sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  background: linear-gradient(110deg, transparent 38%, rgba(255, 244, 238, 0.85) 50%, transparent 62%) no-repeat;
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  opacity: 0;
+  animation: sheen 2.2s cubic-bezier(0.45, 0, 0.25, 1) 0.7s;
+}
+@keyframes sheen { 0% { opacity: 1; background-position: 100% 0; } 100% { opacity: 1; background-position: 0% 0; } }
+.halo {
+  position: absolute;
+  left: 50%;
+  bottom: -6%;
+  width: max(130%, 56px);
+  aspect-ratio: 3 / 1;
+  translate: -50% 25%;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 232, 222, 0.95);
+  box-shadow: 0 0 14px rgba(246, 200, 196, 0.8), inset 0 0 12px rgba(246, 200, 196, 0.6);
+  opacity: 0;
+  pointer-events: none;
+  animation: halo 2.6s var(--ease-out) 0.5s;
+}
+@keyframes halo { 0% { opacity: 0; scale: 0.45; } 30% { opacity: 0.9; } 100% { opacity: 0; scale: 1.35; } }
+
+/* a product that is missing: its empty shape, in its place */
+.ghost { position: absolute; inset: 0; filter: drop-shadow(0 0 1px #5c1229) drop-shadow(0 0 1px #5c1229) drop-shadow(0 0 7px rgba(92, 18, 41, 0.55)); }
+.ghost-fill, .ghost-line {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  transition: opacity 0.4s ease, background-color 0.4s ease;
+}
+.ghost-fill { background: #fdf3ee; opacity: 0.22; }
+.ghost-line { background: #fff8f2; opacity: 0.88; }
+.vanity-item:hover .ghost-fill, .vanity-item:focus-visible .ghost-fill, .ghost-on .ghost-fill { opacity: 0.38; }
+.vanity-item:hover .ghost-line, .vanity-item:focus-visible .ghost-line, .ghost-on .ghost-line { opacity: 1; background: #fff; }
+
+/* the spotlight: a soft beam from above, a pool where it lands. It sits behind
+   the products (z 10), so the light surrounds a piece and never washes over it */
+.spot { position: absolute; inset: 0; z-index: 9; pointer-events: none; opacity: 0; transition: opacity 0.6s ease; mix-blend-mode: screen; }
+.spot-on { opacity: 1; }
+/* blur sits on the parent: on the clipped layer itself the clip would cut it sharp again */
+.spot-beam { position: absolute; transform-origin: 50% 100%; filter: blur(14px); }
+.spot-beam::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(42% 0, 58% 0, 82% 100%, 18% 100%);
+  background: linear-gradient(180deg, rgba(255, 248, 225, 0.3) 0%, rgba(255, 238, 196, 0.62) 62%, rgba(255, 230, 172, 0.78) 88%, rgba(255, 230, 172, 0) 100%);
+}
+.spot-pool { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 240, 200, 0.95), rgba(255, 224, 168, 0.4) 55%, rgba(255, 224, 168, 0)); }
+
+/* drawers, cabinet and box on the vanity */
+.zone { position: absolute; z-index: 15; border-radius: 6px; }
+.zone-light {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid rgba(255, 236, 214, 0.55);
+  background: radial-gradient(closest-side, rgba(255, 226, 190, 0.22), rgba(255, 226, 190, 0));
+  transition: border-color 0.4s ease, box-shadow 0.4s ease, background 0.4s ease;
+}
+.zone:hover .zone-light, .zone:focus-visible .zone-light {
+  border-color: #fff6ea;
+  box-shadow: 0 0 28px rgba(255, 232, 196, 0.75), inset 0 0 24px rgba(255, 232, 196, 0.35);
+}
+.zone-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  white-space: nowrap;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.75);
+  background: rgb(255 250 248 / 0.62);
+  -webkit-backdrop-filter: blur(14px) saturate(1.8);
+  backdrop-filter: blur(14px) saturate(1.8);
+  padding: 4px 8px;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-burgundy);
+  box-shadow: var(--shadow-soft);
+  transition: translate var(--duration-base) var(--ease-out), background-color var(--duration-base) ease;
+}
+.zone:hover .zone-label, .zone:focus-visible .zone-label { translate: -50% calc(-50% - 3px); background: var(--color-paper); }
+@media (min-width: 640px) { .zone-label { padding: 6px 12px; font-size: 10px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .item-arrive, .sheen, .halo { animation: none !important; }
+}

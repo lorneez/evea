@@ -1,0 +1,69 @@
+/* evéa design tokens. Light theme is locked: no dark-mode rules anywhere.
+   Brand values come from evelina_business_vision.md §4. Components should
+   reach for these, not for raw hex codes, radii, durations or z-indexes. */
+@theme {
+  /* brand. Ivory leads; burgundy is the accent. */
+  --color-ivory: #f6f1ec;
+  --color-burgundy: #7b1e3a;
+  --color-blush: #f4dde4;
+  --color-rose: #d59aae;
+  --color-charcoal: #302b2c;
+  --color-raspberry: #a83258; /* seasonal campaigns and form errors only */
+
+  /* tints derived from the brand colors */
+  --color-paper: #fbf8f5; /* raised surfaces: panels, fields, cards */
+  --color-ivory-deep: #ede4da;
+  --color-burgundy-deep: #5c1229;
+  --color-rose-deep: #98506b; /* AA (5.1:1 on ivory) for small labels */
+  --color-charcoal-soft: #5d5557;
+  --color-line: #e3d5ca;
+
+  /* type */
+  --font-display: "Bodoni Moda", "Didot", Georgia, serif;
+  --font-subhead: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --text-meta: 0.6875rem; /* 11px: eyebrows, numbers */
+  --text-label: 0.75rem; /* 12px: buttons, tabs */
+  --text-small: 0.8125rem;
+  --text-body: 0.9375rem;
+  --text-title: 1.5rem; /* product names */
+  --text-heading: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem);
+  --text-section: clamp(2.5rem, 1.7rem + 3.4vw, 4.5rem);
+  --text-display: clamp(3.4rem, 0.6rem + 7.4vw, 7rem);
+
+  --tracking-label: 0.2em;
+
+  /* layout */
+  --container-page: 72rem;
+  --spacing-gutter: clamp(1.25rem, 4vw, 2rem);
+  /* named "band": a spacing called "section" would generate an h-section
+     utility and override the headline class */
+  --spacing-band: clamp(5rem, 11vw, 10rem);
+
+  /* shape: paper and lacquer, not pills. The arch is the one curve. */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 18px; /* large photography */
+  --radius-arch: 999px;
+
+  --shadow-soft: 0 18px 40px -28px rgb(48 43 44 / 0.28);
+  --shadow-lift: 0 32px 64px -36px rgb(48 43 44 / 0.4);
+
+  /* motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-drawer: cubic-bezier(0.65, 0, 0.25, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+:root {
+  --duration-quick: 200ms;
+  --duration-base: 400ms;
+  --duration-slow: 800ms;
+
+  --z-content: 10;
+  --z-header: 40;
+  --z-overlay: 50;
+  --z-tooltip: 60;
+}

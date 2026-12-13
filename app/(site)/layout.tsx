@@ -1,7 +1,9 @@
+import { I18nProvider } from "@/components/i18n";
+import { getI18n } from "@/lib/i18n-server";
 import { fetchQuery } from "convex/nextjs";
 import BagDrawer from "@/components/bag-drawer";
 import ControlPanel from "@/components/control-panel";
-import MeshBackground from "@/components/mesh-background";
+import Ambience from "@/components/ambience";
 import SignupBackend from "@/components/signup-backend";
 import SiteFooter from "@/components/site-footer";
 import SiteHeader from "@/components/site-header";
@@ -25,13 +27,16 @@ export default async function SiteLayout({
     }
   }
 
+  const { locale, dict } = await getI18n();
+
   return (
+    <I18nProvider dict={dict}>
     <SignupBackend>
       <SettingsProvider initial={initial} hasBackend={Boolean(url)}>
         <ShopProvider>
           <TooltipProvider delayDuration={150}>
-            <MeshBackground />
-            <SiteHeader />
+            <Ambience />
+            <SiteHeader locale={locale} />
             <main className="relative z-10 flex-1">{children}</main>
             <SiteFooter />
             <BagDrawer />
@@ -40,5 +45,6 @@ export default async function SiteLayout({
         </ShopProvider>
       </SettingsProvider>
     </SignupBackend>
+    </I18nProvider>
   );
 }

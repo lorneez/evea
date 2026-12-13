@@ -1,3 +1,6 @@
+"use client";
+
+import { useT } from "@/components/i18n";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -16,32 +19,33 @@ export function PageHero({
   image?: { src: string; alt: string; position?: string };
   children?: ReactNode;
 }) {
+  const t = useT();
+  const tr = (node: ReactNode) => (typeof node === "string" ? t(node) : node);
   return (
     <section
       className={cn(
         "mx-auto max-w-6xl px-5 pb-4 pt-14 sm:px-8 sm:pt-20",
-        image && "grid items-center gap-10 lg:grid-cols-[1.5fr_0.6fr]"
+        image && "items-center gap-10 lg:grid lg:grid-cols-[1.5fr_0.6fr]"
       )}
     >
       <div className="stagger">
-        <p className="eyebrow">{eyebrow}</p>
+        <p className="eyebrow">{t(eyebrow)}</p>
         <h1 className="h-section mt-5" style={{ "--i": 1 } as React.CSSProperties}>
-          {title}
+          {tr(title)}
           {accent && (
-            <em className="block text-balance font-medium italic text-burgundy">{accent}</em>
+            <em className="block font-medium italic text-burgundy">{tr(accent)}</em>
           )}
         </h1>
         {children && (
-          <p className="lead mt-6 max-w-xl" style={{ "--i": 2 } as React.CSSProperties}>
-            {children}
+          <p className="lead mt-8 max-w-xl" style={{ "--i": 2 } as React.CSSProperties}>
+            {tr(children)}
           </p>
         )}
       </div>
       {image && (
-        <div className="anim-fade-in relative mx-auto w-full max-w-[220px] sm:max-w-[320px]">
-          <div aria-hidden="true" className="absolute -inset-3 rounded-t-[999px] rounded-b-[36px] border border-burgundy/20" />
-          <div className="zoom-frame relative aspect-[4/5] overflow-hidden rounded-t-[999px] rounded-b-[28px] shadow-[0_60px_100px_-50px_rgba(123,30,58,0.6)]">
-            <img src={image.src} alt={image.alt} className="h-full w-full object-cover" style={{ objectPosition: image.position }} />
+        <div className="anim-fade-in mx-auto w-full max-w-[220px] max-lg:mt-10 rounded-t-arch sm:max-w-[320px]">
+          <div className="sunlit aspect-[4/5] rounded-t-arch shadow-lift">
+            <img src={image.src} alt={t(image.alt)} className="breathe h-full w-full object-cover" style={{ objectPosition: image.position }} />
           </div>
         </div>
       )}

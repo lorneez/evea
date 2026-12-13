@@ -1,0 +1,38 @@
+/* shared page width */
+.page {
+  width: 100%;
+  max-width: calc(var(--container-page) + 2 * var(--spacing-gutter));
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+}
+
+/* animated underline for text links */
+.link-u {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.5s var(--ease-out), color 0.3s;
+}
+.link-u:hover,
+.link-u[aria-current="page"] {
+  background-size: 100% 1px;
+}
+
+/* image hover: slow zoom inside a clipped frame */
+.zoom-frame {
+  overflow: hidden;
+}
+.zoom-frame > img {
+  transition: transform 1.2s var(--ease-out);
+}
+.group:hover .zoom-frame > img,
+.zoom-frame:hover > img {
+  transform: scale(1.045);
+}
+
+/* the whole vanity photograph on screen: width follows the height left under
+   the headline, and the picture is never cropped from tablets up */
+@media (min-width: 640px) {
+  .home-vanity { max-width: max(480px, calc((100svh - 26.5rem) * 1.5)); margin-inline: auto; }
+}

@@ -200,7 +200,7 @@ function Inner() {
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="glass pointer-events-auto flex h-11 items-center gap-2 rounded-full px-5 text-[13px] font-medium text-burgundy transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/80 active:scale-95"
+              className="paper label pointer-events-auto flex h-11 items-center gap-2 rounded-sm px-5 text-burgundy transition-colors duration-300 hover:border-burgundy"
             >
               <PencilIcon />
               customize
@@ -212,7 +212,7 @@ function Inner() {
       </div>
 
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="bottom" aria-describedby={undefined} overlayClassName="bg-charcoal/10 backdrop-blur-0">
+        <SheetContent side="bottom" aria-describedby={undefined} overlayClassName="bg-charcoal/10">
           <div className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-charcoal/15" aria-hidden="true" />
           <div className="flex items-start justify-between gap-4 px-6 pb-4 pt-5 sm:px-8">
             <div>
@@ -292,7 +292,7 @@ function Inner() {
 
                   <TabsContent value="products" className="grid gap-4 md:grid-cols-2">
                     {form.products.map((p, i) => (
-                      <div key={p.id} className="rounded-3xl border border-line bg-white/60 p-5">
+                      <div key={p.id} className="rounded-md border border-line bg-paper p-5">
                         <div className="mb-4 flex items-center justify-between">
                           <Badge variant="soft">{p.no}</Badge>
                         </div>

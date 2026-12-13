@@ -90,6 +90,33 @@ func outline(_ i: CIImage) -> CIImage {
   return ring.outputImage!.cropped(to: canvas)
 }
 
+/// mirror glass is see-through to the subject mask: put back anything enclosed
+/// by the cutout from the original picture
+func fillHoles(_ cut: CIImage, from original: CIImage) -> CIImage {
+  let w = Int(cut.extent.width), h = Int(cut.extent.height)
+  var px = [UInt8](repeating: 0, count: w * h * 4)
+  ctx.render(cut, toBitmap: &px, rowBytes: w * 4, bounds: cut.extent, format: .RGBA8, colorSpace: srgb)
+  var outside = [Bool](repeating: false, count: w * h)
+  var stack: [Int] = []
+  func visit(_ i: Int) { if !outside[i] && px[i * 4 + 3] < 128 { outside[i] = true; stack.append(i) } }
+  for x in 0..<w { visit(x); visit((h - 1) * w + x) }
+  for y in 0..<h { visit(y * w); visit(y * w + w - 1) }
+  while let i = stack.popLast() {
+    if i % w > 0 { visit(i - 1) }
+    if i % w < w - 1 { visit(i + 1) }
+    if i >= w { visit(i - w) }
+    if i < w * (h - 1) { visit(i + w) }
+  }
+  var mask = [UInt8](repeating: 0, count: w * h * 4)
+  for i in 0..<(w * h) { let v: UInt8 = outside[i] ? 0 : 255; for c in 0..<4 { mask[i * 4 + c] = v } }
+  let m = CIImage(bitmapData: Data(mask), bytesPerRow: w * 4, size: CGSize(width: w, height: h), format: .RGBA8, colorSpace: srgb)
+  let blend = CIFilter.blendWithMask()
+  blend.inputImage = original
+  blend.backgroundImage = CIImage.empty()
+  blend.maskImage = m
+  return trim(blend.outputImage!.cropped(to: original.extent), expecting: original.extent.size)
+}
+
 var manifest: [String: [String: Int]] = [:]
 func emit(_ id: String, _ img: CIImage, pad: Bool = true) throws {
   let i = fit(img, 800)
@@ -149,7 +176,22 @@ let ids = ["cuticle-oil", "lip-liner", "cheek-balm", "scrunchies", "eye-patches"
   "serum", "face-roller", "gua-sha", "face-mist", "hand-cream", "eye-cream", "hand-mirror"]
 for id in ids {
   guard let img = source(id) else { print("MISSING", id); continue }
-  try emit(id, try cutout(img))
+  var cut = try cutout(img)
+  if id == "hand-mirror" {
+    // the box is a plain upright shape: fill inside its own outline
+    let handler = VNImageRequestHandler(ciImage: img)
+    let req = VNGenerateForegroundInstanceMaskRequest()
+    try handler.perform([req])
+    if let r = req.results?.first {
+      let mask = CIImage(cvPixelBuffer: try r.generateScaledMaskForImage(forInstances: r.allInstances, from: handler))
+      let blend = CIFilter.blendWithMask()
+      blend.inputImage = img
+      blend.backgroundImage = CIImage.empty()
+      blend.maskImage = mask
+      cut = fillHoles(blend.outputImage!.cropped(to: img.extent), from: img)
+    }
+  }
+  try emit(id, cut)
 }
 
 // the three newer pieces. Their own file wins; otherwise a stand-in is lifted
@@ -185,7 +227,8 @@ func dye(_ i: CIImage, _ to: (Double, Double, Double), keepMetal: Bool) -> CIIma
   }
   return CIImage(bitmapData: Data(px), bytesPerRow: w * 4, size: CGSize(width: w, height: h), format: .RGBA8, colorSpace: srgb)
 }
-let colored = ["travel-case": "burgundy", "sleep-mask": "burgundy", "beauty-box": "burgundy", "drawer-organizer": "blush", "cotton-towel": "ivory"]
+// only plain single-material pieces can be dyed convincingly
+let colored = ["travel-case": "burgundy", "sleep-mask": "burgundy"]
 for (id, own) in colored {
   guard let base = load("\(out)/\(id).png") else { continue }
   for (name, rgb) in shades where name != own {

@@ -1,0 +1,59 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { ColorSwatches } from "@/components/color-swatches";
+import { useT } from "@/components/i18n";
+import ProductPhoto from "@/components/product-photo";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { money, type Product } from "@/lib/data";
+import { useShop } from "@/lib/store";
+
+/**
+ * A closer look at one piece, without leaving the page. `trigger` must be a
+ * single element that can take a ref and click handler; Radix returns focus to
+ * it on close.
+ */
+export default function ProductDetail({ product, trigger }: { product: Product; trigger: ReactNode }) {
+  const t = useT();
+  const { addToBag, setBagOpen, justAdded } = useShop();
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>{trigger}</SheetTrigger>
+      <SheetContent side="detail">
+        <SheetClose
+          aria-label={t("close")}
+          className="paper absolute right-4 top-4 z-10 flex size-11 items-center justify-center rounded-sm text-[18px] text-charcoal transition-colors hover:text-burgundy"
+        >
+          ×
+        </SheetClose>
+        <ProductPhoto product={product} eager className="aspect-[4/3] w-full shrink-0 sm:aspect-square" />
+        <div className="flex flex-col p-6 sm:p-10">
+          <p className="eyebrow">{t(product.no)}</p>
+          <SheetTitle className="h-card mt-3 text-charcoal">{t(product.name)}</SheetTitle>
+          <p className="lead mt-2">{t(product.blurb)}</p>
+          <SheetDescription className="mt-5 border-t border-line pt-5 text-[15px] leading-relaxed text-charcoal-soft">
+            {t(product.detail)}
+          </SheetDescription>
+          <ColorSwatches product={product} className="mt-5 -ml-1.5" />
+          <div className="mt-8 flex items-center justify-between gap-5">
+            <p className="font-display text-[28px] leading-none text-charcoal tabular-nums">{t(money(product.price))}</p>
+            <Button
+              size="lg"
+              onClick={() => {
+                addToBag(product);
+                setOpen(false);
+                // after the panel has left, so focus returns to the card first
+                window.setTimeout(() => setBagOpen(true), 400);
+              }}
+            >
+              {justAdded === product.id ? t("added to your bag ✓") : t("add to bag")}
+            </Button>
+          </div>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}

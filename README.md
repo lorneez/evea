@@ -14,12 +14,23 @@ taking care."
 - shadcn/ui-style components on Radix primitives
 - Motion is CSS keyframes/transitions only (Framer Motion was removed)
 - Fonts self-hosted via @fontsource (Bodoni Moda, Cormorant Garamond, Inter)
-- Mock catalog and cart (no payments, no auth)
+- Mock catalog and cart (no payments, no auth). The bag is saved in the
+  browser (product id, color, quantity only) and a vanity can be shared as a
+  `/cart?v=…` link
 - Convex: email signup only (`convex/signups.ts`); stores addresses, deduped
 - SST config for AWS hosting (`sst.config.ts`) — not deployed yet
 
 Deferred to the real-build phase: AWS Cognito auth, Stripe payments, SES email, S3 + CloudFront
 media, Route 53 + Cloudflare DNS.
+
+## Languages
+
+The header menu switches between English (default), Spanish, Korean, Chinese,
+Japanese, French, German, Portuguese and Vietnamese; the choice is kept in a
+`lang` cookie. English text in the code is the lookup key for
+`lib/messages/*.json`, so a changed or new string shows in English until its
+translations are added. The control panel stays in English. Translations have
+not been reviewed by native speakers.
 
 ## Develop
 

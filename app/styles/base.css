@@ -1,0 +1,65 @@
+html {
+  color-scheme: light;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-ivory);
+  color: var(--color-charcoal);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-burgundy);
+  color: var(--color-ivory);
+}
+
+/* Links and buttons: explicit brand colors in EVERY state.
+   Never the browser default blue/purple. iOS Safari tints unstyled
+   buttons blue, so buttons get an explicit color + appearance reset.
+   These live in @layer base so Tailwind utilities (bg-*, text-*, border-*)
+   still win over the reset. */
+@layer base {
+  a,
+  a:link,
+  a:visited,
+  a:hover,
+  a:active,
+  a:focus-visible {
+    color: var(--color-burgundy);
+    text-decoration: none;
+  }
+
+  button,
+  input[type="submit"],
+  input[type="button"],
+  [role="button"] {
+    -webkit-appearance: none;
+    appearance: none;
+    color: inherit;
+    font: inherit;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-burgundy);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  input[type="email"],
+  input[type="text"] {
+    color: var(--color-charcoal);
+    background-color: var(--color-paper);
+  }
+}
+
+body {
+  overflow-x: clip;
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/i18n";
 import { useEffect, useMemo, useState } from "react";
 import ProductPhoto from "@/components/product-photo";
 import { Button } from "@/components/ui/button";
@@ -9,13 +10,6 @@ import { useShop, type MeshMood } from "@/lib/store";
 
 type Option = { label: string; note?: string; points: Record<string, number>; mood: MeshMood };
 type Question = { id: string; prompt: string; ambience: string; options: Option[] };
-
-const MOOD_WASH: Record<MeshMood, string> = {
-  calm: "radial-gradient(70% 60% at 20% 0%, rgba(244, 221, 228, 0.55) 0%, rgba(244, 221, 228, 0) 70%)",
-  warm: "radial-gradient(70% 60% at 80% 0%, rgba(213, 154, 174, 0.5) 0%, rgba(213, 154, 174, 0) 70%)",
-  dusk: "radial-gradient(70% 60% at 20% 100%, rgba(123, 30, 58, 0.22) 0%, rgba(123, 30, 58, 0) 70%)",
-  deep: "radial-gradient(70% 60% at 50% 100%, rgba(92, 18, 41, 0.26) 0%, rgba(92, 18, 41, 0) 70%)",
-};
 
 const MOOD_LINES: Record<MeshMood, string> = {
   calm: "the room stays soft.",
@@ -74,6 +68,7 @@ export default function Quiz() {
   const { products, nightEdit } = useCatalog();
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
+  const t = useT();
 
   // Leaving the quiz returns the room to calm.
   useEffect(() => {
@@ -120,17 +115,17 @@ export default function Quiz() {
 
   const reason = useMemo(() => {
     if (!result) return "";
-    const picks = QUESTIONS.map((q, i) => q.options[answers[i]].label);
+    const picks = QUESTIONS.map((q, i) => t(q.options[answers[i]].label).toLowerCase());
     const { product } = result;
     const bits: Record<string, string> = {
-      "no-001": `you asked for ${picks[2].toLowerCase()} and named ${picks[1].toLowerCase()} — no. 001 is the one-step answer.`,
-      moisturizer: `you're resetting skin, and ${picks[1].toLowerCase()} points straight at barrier care overnight.`,
-      "sleep-mask": `the evening is for winding down, and light is what's waking you — darkness first, everything else second.`,
-      "travel-case": `your routine travels or it falls apart — this keeps the whole ritual orderly, anywhere.`,
-      "night-edit": `you want ${picks[2].toLowerCase()} and to start with everything at once — so, everything, in one box.`,
+      "no-001": t("you asked for {amount} and named {bother} — no. 001 is the one-step answer.", { amount: picks[2], bother: picks[1] }),
+      moisturizer: t("you're resetting skin, and {bother} points straight at barrier care overnight.", { bother: picks[1] }),
+      "sleep-mask": t("the evening is for winding down, and light is what's waking you — darkness first, everything else second."),
+      "travel-case": t("your routine travels or it falls apart — this keeps the whole ritual orderly, anywhere."),
+      "night-edit": t("you want {amount} and to start with everything at once — so, everything, in one box.", { amount: picks[2] }),
     };
-    return bits[product.id] ?? "it fits what you described.";
-  }, [result, answers]);
+    return bits[product.id] ?? t("it fits what you described.");
+  }, [result, answers, t]);
 
   if (result) {
     const { product } = result;
@@ -138,33 +133,28 @@ export default function Quiz() {
     return (
       <div className="relative">
         <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-4 rounded-[32px] transition-all duration-1000 sm:-inset-8"
-          style={{ background: MOOD_WASH[mood] }}
-        />
-        <div
           key="result"
-          className="anim-fade-up relative grid gap-8 rounded-[32px] border border-white/70 bg-white/65 p-5 shadow-[var(--shadow-lift)] ring-1 ring-line/60 backdrop-blur-xl sm:grid-cols-[300px_1fr] sm:gap-12 sm:p-8"
+          className="anim-fade-up relative grid gap-8 paper rounded-md p-5 sm:grid-cols-[300px_1fr] sm:gap-12 sm:p-8"
         >
-        <div className="zoom-frame rounded-[22px]"><ProductPhoto product={product} className="aspect-[4/5] w-full" /></div>
+        <div className="zoom-frame rounded-sm"><ProductPhoto product={product} className="aspect-[4/5] w-full" /></div>
         <div className="flex flex-col justify-center">
           <p className="text-[11px] tracking-[0.22em] uppercase text-rose-deep">
-            your recommendation
+            {t("your recommendation")}
           </p>
           <h2 className="h-card mt-2 text-charcoal">
-            {product.name}
+            {t(product.name)}
           </h2>
           <p className="mt-1 text-[15px] text-charcoal-soft">
-            {product.no} · {money(product.price)}
+            {product.no} · {t(money(product.price))}
             {product.compareAt && (
-              <span className="ml-2 line-through">{money(product.compareAt)}</span>
+              <span className="ml-2 line-through">{t(money(product.compareAt))}</span>
             )}
           </p>
           <p className="mt-4 max-w-md text-[16px] leading-relaxed text-charcoal">
             {reason}
           </p>
           <p className="mt-3 max-w-md text-[15px] leading-relaxed text-charcoal-soft">
-            {product.detail}
+            {t(product.detail)}
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-4">
             <Button
@@ -174,14 +164,14 @@ export default function Quiz() {
                 window.setTimeout(() => setBagOpen(true), 350);
               }}
             >
-              {added ? "added to your bag ✓" : `add to bag — ${money(product.price)}`}
+              {added ? t("added to your bag ✓") : t("add to bag — {price}", { price: t(money(product.price)) })}
             </Button>
             <button
               type="button"
               onClick={restart}
               className="text-sm text-burgundy underline decoration-burgundy/40 underline-offset-4 transition-colors hover:text-burgundy-deep"
             >
-              retake the quiz
+              {t("retake the quiz")}
             </button>
           </div>
         </div>
@@ -193,17 +183,12 @@ export default function Quiz() {
   const q = QUESTIONS[step];
   return (
     <div className="relative">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-4 rounded-[32px] transition-all duration-1000 sm:-inset-8"
-        style={{ background: MOOD_WASH[mood] }}
-      />
       <div className="relative">
-      <div className="mb-8 flex items-center gap-3" aria-label={`question ${step + 1} of ${QUESTIONS.length}`}>
+      <div className="mb-8 flex items-center gap-3" aria-label={t("question {a} of {b}", { a: step + 1, b: QUESTIONS.length })}>
         {QUESTIONS.map((_, i) => (
           <span
             key={i}
-            className={`h-[3px] flex-1 rounded-full transition-colors duration-500 ${
+            className={`h-px flex-1 transition-colors duration-500 ${
               i <= step ? "bg-burgundy" : "bg-charcoal/10"
             }`}
           />
@@ -215,10 +200,10 @@ export default function Quiz() {
 
       <div key={step} className="quiz-step">
         <h2 className="h-card text-charcoal sm:!text-[3.25rem]">
-          {q.prompt}
+          {t(q.prompt)}
         </h2>
         <p key={mood} className="anim-fade-in mt-3 font-subhead text-[20px] italic leading-snug text-burgundy">
-          {q.ambience} <span className="not-italic text-charcoal-soft">{MOOD_LINES[mood]}</span>
+          {t(q.ambience)} <span className="not-italic text-charcoal-soft">{t(MOOD_LINES[mood])}</span>
         </p>
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
           {q.options.map((opt, i) => (
@@ -226,13 +211,13 @@ export default function Quiz() {
               key={opt.label}
               type="button"
               onClick={() => choose(i)}
-              className="group relative overflow-hidden rounded-[24px] bg-white/60 px-6 py-6 text-left ring-1 ring-line/80 backdrop-blur-md transition-all duration-500 ease-[var(--ease-out)] hover:-translate-y-1 hover:bg-white/90 hover:shadow-[var(--shadow-lift)] hover:ring-burgundy/40 active:scale-[0.98]"
+              className="group relative overflow-hidden paper rounded-md px-6 py-6 text-left transition-colors duration-300 hover:border-burgundy"
             >
               <span className="font-display text-[15px] text-rose-deep" aria-hidden="true">
                 {String(i + 1).padStart(2, "0")}
               </span>
               <span className="mt-3 block font-subhead text-[24px] leading-snug text-charcoal lowercase transition-colors group-hover:text-burgundy">
-                {opt.label}
+                {t(opt.label)}
               </span>
               <span
                 aria-hidden="true"
@@ -249,7 +234,7 @@ export default function Quiz() {
             onClick={back}
             className="mt-6 py-2 text-sm text-burgundy underline decoration-burgundy/40 underline-offset-4 transition-colors hover:text-burgundy-deep"
           >
-            ← back
+            ← {t("back")}
           </button>
         )}
       </div>

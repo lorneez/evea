@@ -51,13 +51,13 @@ export const SCENES: Record<SceneId, Scene> = {
     title: "the little drawer",
     blurb: "the small things you reach for every night.",
     zone: { x: 0.194, y: 0.537, w: 0.185, h: 0.087 },
-    focus: { x: 0.04, y: 0.2, w: 0.92, h: 0.6 },
+    focus: { x: 0.05, y: 0.08, w: 0.9, h: 0.72 },
     slots: [
-      { id: "lip-liner", x: 0.22, y: 0.37, w: 0.2, h: 0.18, rot: 14 },
-      { id: "cuticle-oil", x: 0.51, y: 0.37, w: 0.2, h: 0.17, rot: -8 },
-      { id: "eye-cream", x: 0.8, y: 0.37, w: 0.2, h: 0.15 },
-      { id: "scrunchies", x: 0.295, y: 0.645, w: 0.33, h: 0.18 },
-      { id: "cheek-balm", x: 0.74, y: 0.645, w: 0.3, h: 0.18, rot: -4 },
+      { id: "lip-liner", x: 0.262, y: 0.29, w: 0.19, h: 0.16 },
+      { id: "cuticle-oil", x: 0.5, y: 0.29, w: 0.17, h: 0.18 },
+      { id: "eye-cream", x: 0.735, y: 0.29, w: 0.17, h: 0.16 },
+      { id: "scrunchies", x: 0.305, y: 0.62, w: 0.28, h: 0.26 },
+      { id: "cheek-balm", x: 0.695, y: 0.62, w: 0.24, h: 0.26 },
     ],
   },
   deep: {
@@ -66,12 +66,12 @@ export const SCENES: Record<SceneId, Scene> = {
     title: "the deep drawer",
     blurb: "everything that goes with you, and everything that keeps you warm.",
     zone: { x: 0.194, y: 0.649, w: 0.185, h: 0.105 },
-    focus: { x: 0.04, y: 0.22, w: 0.92, h: 0.57 },
+    focus: { x: 0.08, y: 0, w: 0.84, h: 1 },
     slots: [
-      { id: "travel-case", x: 0.2, y: 0.515, w: 0.26, h: 0.4 },
-      { id: "night-edit", x: 0.5, y: 0.515, w: 0.27, h: 0.4 },
-      { id: "drawer-organizer", x: 0.795, y: 0.36, w: 0.25, h: 0.15 },
-      { id: "sheet-masks", x: 0.795, y: 0.63, w: 0.25, h: 0.2 },
+      { id: "travel-case", x: 0.268, y: 0.5, w: 0.16, h: 0.38 },
+      { id: "night-edit", x: 0.459, y: 0.5, w: 0.16, h: 0.38 },
+      { id: "drawer-organizer", x: 0.648, y: 0.345, w: 0.17, h: 0.18 },
+      { id: "sheet-masks", x: 0.68, y: 0.61, w: 0.19, h: 0.21 },
     ],
   },
   shelf: {
@@ -80,13 +80,13 @@ export const SCENES: Record<SceneId, Scene> = {
     title: "the cabinet",
     blurb: "linens, and the pieces the ritual is built on.",
     zone: { x: 0.607, y: 0.538, w: 0.188, h: 0.227 },
-    focus: { x: 0.04, y: 0.02, w: 0.92, h: 0.72 },
+    focus: { x: 0.12, y: 0, w: 0.76, h: 0.86 },
     slots: [
-      { id: "hand-mirror", x: 0.45, y: 0.155, w: 0.3, h: 0.14, rot: 90 },
-      { id: "moisturizer", x: 0.28, y: 0.432, w: 0.24, h: 0.17, stand: true },
-      { id: "cotton-towel", x: 0.57, y: 0.432, w: 0.29, h: 0.14, stand: true },
-      { id: "cleanser", x: 0.3, y: 0.7, w: 0.17, h: 0.23, stand: true },
-      { id: "hand-cream", x: 0.57, y: 0.7, w: 0.17, h: 0.21, stand: true },
+      { id: "hand-mirror", x: 0.3, y: 0.188, w: 0.14, h: 0.145, stand: true },
+      { id: "moisturizer", x: 0.39, y: 0.452, w: 0.16, h: 0.15, stand: true },
+      { id: "cotton-towel", x: 0.575, y: 0.452, w: 0.16, h: 0.17, stand: true },
+      { id: "cleanser", x: 0.39, y: 0.705, w: 0.14, h: 0.21, stand: true },
+      { id: "hand-cream", x: 0.575, y: 0.705, w: 0.14, h: 0.21, stand: true },
     ],
   },
   box: {
@@ -95,17 +95,13 @@ export const SCENES: Record<SceneId, Scene> = {
     title: "the beauty box",
     blurb: "the little tools for the last two minutes.",
     zone: { x: 0.21, y: 0.513, w: 0.08, h: 0.022 },
-    focus: { x: 0.02, y: 0.06, w: 0.96, h: 0.74 },
+    focus: { x: 0.08, y: 0.05, w: 0.84, h: 0.9 },
     slots: [
-      { id: "face-roller", x: 0.3, y: 0.6, w: 0.32, h: 0.21, rot: 55 },
-      { id: "gua-sha", x: 0.69, y: 0.575, w: 0.27, h: 0.17, rot: -8 },
+      { id: "face-roller", x: 0.388, y: 0.635, w: 0.18, h: 0.17, rot: 40 },
+      { id: "gua-sha", x: 0.6, y: 0.675, w: 0.17, h: 0.15, rot: -8 },
     ],
   },
 };
-
-/** the glass on the vanity photograph, where the light sweeps across.
- *  Update together with a new scene-vanity image. */
-export const MIRROR: Rect = { x: 0.412, y: 0.06, w: 0.176, h: 0.404 };
 
 export const SCENE_IDS = Object.keys(SCENES) as SceneId[];
 

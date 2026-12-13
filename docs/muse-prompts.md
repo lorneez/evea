@@ -2,31 +2,11 @@
 
 Updated Dec 12, 2026. Everything else is already on the site.
 
-**Still missing: 3 pictures** (serum, rose water mist, gua sha stone).
+**Nothing is missing.** Every product has a picture on the site.
 
 **For every prompt:** attach `art-source/scene-vanity.png`. Also attach your
 eye-cream or cleanser shot so the packaging matches. Save with the filename in
 the heading, drop it in Downloads and ask me to wire it in.
-
-## Needed
-
-### `serum` (one of the five)
-
-```
-Photorealistic studio product photograph of one single object, square 1:1, at least 1600 px. A frosted glass night serum bottle with an aged-gold pump, warm ivory and muted blush label with one thin gold line and a narrow deep burgundy band. Restrained: very little ornament. Seen straight on at eye level, standing. Soft light from the upper left, plain seamless warm ivory-grey background with clear contrast. Whole object in frame with a generous margin. No box, no packaging, no text, logos, props, hands, glow or light beams.
-```
-
-### `face-mist` (one of the five)
-
-```
-Photorealistic studio product photograph of one single object, square 1:1, at least 1600 px. A slim frosted spray bottle of pale rose water, narrow deep burgundy collar, matte gold cap ring, plain warm ivory label with one thin gold line. Restrained: very little ornament. Seen straight on at eye level, standing. Soft light from the upper left, plain seamless warm ivory-grey background with clear contrast. Whole object in frame with a generous margin. No box, no packaging, no text, logos, props, hands, glow or light beams.
-```
-
-### `gua-sha`
-
-```
-Photorealistic studio product photograph of one single object, square 1:1, at least 1600 px. A smooth palm-sized rose quartz gua sha stone, seen from directly above. Soft light from the upper left, plain seamless warm ivory-grey background with clear contrast. Whole object in frame with a generous margin. No box, no tray, no text, logos, props, hands, glow or light beams.
-```
 
 ## Optional: nothing is broken without these
 

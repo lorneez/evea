@@ -82,8 +82,6 @@ export const PRODUCTS: Product[] = [
  *  Evelina to confirm). Every field is editable from the control panel. */
 export type ExtraProduct = Product & { art: string; place: "top" | "deep" | "shelf" | "box" | "table" };
 
-/** still waiting on a studio photograph; these show their vanity cut-out */
-const NO_PHOTO = ["serum", "gua-sha", "face-mist"];
 
 const x = (
   n: number,
@@ -102,7 +100,7 @@ const x = (
   detail,
   art: id,
   place,
-  photo: NO_PHOTO.includes(id) ? undefined : `/products/${id}.jpg`,
+  photo: `/products/${id}.jpg`,
 });
 
 export const EXTRAS: ExtraProduct[] = [

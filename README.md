@@ -54,8 +54,10 @@ Originals are in `art-source/brand/`. `node scripts/prepare-brand.mjs` rebuilds
 the favicon, app icons, link previews and `public/brand/` (logos and social
 sizes).
 
-The sleep mask has its own photographs in `art-source/sleep-mask/`; run
-`node scripts/prepare-sleep-mask.mjs` before the Swift script after changing them.
+The four main pieces have their own pictures in `art-source/<product>/`, in three colors.
+After changing them run the Swift script (cutouts), then `node scripts/prepare-products.mjs`
+(cards and gallery). The lip treatment, moisturizer and travel case are small tiles cut from a
+contact sheet; replace them with full-size pictures when there are some.
 
 ## Verify visually
 

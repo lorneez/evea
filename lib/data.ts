@@ -7,12 +7,16 @@ export const COLORS = {
 } as const;
 export type ColorId = keyof typeof COLORS;
 
-const DARK_FIRST: ColorId[] = ["burgundy", "ivory", "blush", "rose", "charcoal"];
+/** The colors Evelina's mockups show. */
+const PHOTOGRAPHED: ColorId[] = ["burgundy", "ivory", "rose"];
+
+/** Three views of a product in each color; the first is the card picture. */
+const shots = (id: string, second = "-angle") =>
+  Object.fromEntries(
+    PHOTOGRAPHED.map((color) => [color, ["", second, "-detail"].map((view) => `/products/${id}/${color}${view}.jpg`)])
+  );
 
 /** The five that lead; everything else branches out from them. */
-const maskShots = (color: string) =>
-  ["", "-front", "-detail"].map((view) => `/products/sleep-mask/${color}${view}.jpg`);
-
 export const FEATURED = ["no-001", "sleep-mask", "eye-patches", "serum", "face-mist"];
 
 export type Product = {
@@ -46,6 +50,8 @@ export const PRODUCTS: Product[] = [
     detail:
       "a rich overnight treatment that cushions lips while you sleep. unscented, considered, and made to be the first step you never skip.",
     photo: "/products/lip-treatment.jpg",
+    colors: PHOTOGRAPHED,
+    shots: shots("lip-treatment"),
     tag: "the hero",
   },
   {
@@ -57,6 +63,8 @@ export const PRODUCTS: Product[] = [
     detail:
       "a cushiony night cream that supports the skin barrier while you rest. no fragrance, no noise — just the work done quietly.",
     photo: "/products/moisturizer.jpg",
+    colors: PHOTOGRAPHED,
+    shots: shots("moisturizer"),
   },
   {
     id: "sleep-mask",
@@ -68,12 +76,8 @@ export const PRODUCTS: Product[] = [
       "mulberry silk, cut wide, with a strap that stays put. darkness is the cheapest luxury there is — this is the good version of it.",
     photo: "/products/sleep-mask.jpg",
     // only the colors that have been photographed
-    colors: ["burgundy", "ivory", "rose"],
-    shots: {
-      burgundy: maskShots("burgundy"),
-      ivory: maskShots("ivory"),
-      rose: maskShots("rose"),
-    },
+    colors: PHOTOGRAPHED,
+    shots: shots("sleep-mask", "-front"),
   },
   {
     id: "travel-case",
@@ -84,7 +88,8 @@ export const PRODUCTS: Product[] = [
     detail:
       "a structured case that holds the whole ritual and keeps it orderly in a suitcase. the routine travels; the standards travel with it.",
     photo: "/products/travel-case.jpg",
-    colors: DARK_FIRST,
+    colors: PHOTOGRAPHED,
+    shots: shots("travel-case"),
   },
 ];
 

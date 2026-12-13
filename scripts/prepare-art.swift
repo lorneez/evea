@@ -148,24 +148,29 @@ func source(_ name: String) -> CIImage? {
   return crop(s, t[0], t[1], t[2], t[3])
 }
 
-// the four existing photographs (the sleep mask has its own flat shot per color)
-let photos = ["no-001": "lip-treatment", "moisturizer": "moisturizer", "travel-case": "travel-case"]
+// the four photographed pieces: each color is lifted from its own front shot
+let photos = ["no-001": "lip-treatment", "moisturizer": "moisturizer", "sleep-mask": "sleep-mask", "travel-case": "travel-case"]
+/// the sheet tiles are small: enlarge before lifting, for a smoother edge
+func shot(_ file: String, _ color: String) -> CIImage {
+  let i = load("art-source/\(file)/\(color)-front.webp")!
+  let s = max(1, 800 / max(i.extent.width, i.extent.height))
+  return atOrigin(i.transformed(by: .init(scaleX: s, y: s), highQualityDownsample: true))
+}
 var cuts: [String: CIImage] = [:]
 for (id, file) in photos {
-  cuts[id] = try cutout(load("public/products/\(file).jpg")!)
+  cuts[id] = try cutout(shot(file, "burgundy"))
+  try emit(id, cuts[id]!)
 }
-cuts["sleep-mask"] = try cutout(load("art-source/sleep-mask/burgundy-front.webp")!)
-for (id, img) in cuts {
-  try emit(id, img)
-}
-// photographed colors, on the same canvas size as the burgundy one
-for name in ["ivory", "rose"] {
-  let cut = fit(try cutout(load("art-source/sleep-mask/\(name)-front.webp")!), 800)
-  let w = CGFloat(manifest["sleep-mask"]!["w"]!), h = CGFloat(manifest["sleep-mask"]!["h"]!)
-  let base = fit(cuts["sleep-mask"]!, 800).extent
-  let sized = cut.transformed(by: .init(scaleX: base.width / cut.extent.width, y: base.height / cut.extent.height), highQualityDownsample: true)
-  let placed = atOrigin(sized).transformed(by: .init(translationX: (w - base.width) / 2, y: (h - base.height) / 2))
-  try png(placed.composited(over: CIImage(color: .clear).cropped(to: CGRect(x: 0, y: 0, width: w, height: h))), "\(out)/sleep-mask--\(name).png")
+// the other colors, on the same canvas size as the burgundy one
+for (id, file) in photos {
+  for name in ["ivory", "rose"] {
+    let cut = fit(try cutout(shot(file, name)), 800)
+    let w = CGFloat(manifest[id]!["w"]!), h = CGFloat(manifest[id]!["h"]!)
+    let base = fit(cuts[id]!, 800).extent
+    let sized = cut.transformed(by: .init(scaleX: base.width / cut.extent.width, y: base.height / cut.extent.height), highQualityDownsample: true)
+    let placed = atOrigin(sized).transformed(by: .init(translationX: (w - base.width) / 2, y: (h - base.height) / 2))
+    try png(placed.composited(over: CIImage(color: .clear).cropped(to: CGRect(x: 0, y: 0, width: w, height: h))), "\(out)/\(id)--\(name).png")
+  }
 }
 // the night edit: the four pieces standing together
 do {
@@ -178,7 +183,7 @@ do {
   let group = place("moisturizer", 270, 40, 0)
     .composited(over: place("sleep-mask", 180, 300, 10))
     .composited(over: place("no-001", 560, 250, 170))
-    .composited(over: place("travel-case", 640, 330, 180))
+    .composited(over: place("travel-case", 330, 420, 150))
   try emit("night-edit", atOrigin(group))
 }
 
@@ -212,39 +217,6 @@ if let own = find("cotton-towel") { try emit("cotton-towel", try cutout(own)) }
 else if let s = sheet { try emit("cotton-towel", atOrigin(crop(s, 1101, 135, 80, 49))) }
 if let own = find("drawer-organizer") { try emit("drawer-organizer", try cutout(own)) }
 else if let s = sheet { try emit("drawer-organizer", atOrigin(crop(s, 372, 103, 303, 229))) }
-
-// color choices: the same photograph with the body dyed
-let shades: [String: (Double, Double, Double)] = [
-  "burgundy": (123, 30, 58), "ivory": (236, 229, 220), "blush": (232, 201, 211), "rose": (213, 154, 174), "charcoal": (62, 56, 58),
-]
-func dye(_ i: CIImage, _ to: (Double, Double, Double), keepMetal: Bool) -> CIImage {
-  let w = Int(i.extent.width), h = Int(i.extent.height)
-  var px = [UInt8](repeating: 0, count: w * h * 4)
-  ctx.render(i, toBitmap: &px, rowBytes: w * 4, bounds: i.extent, format: .RGBA8, colorSpace: srgb)
-  func lum(_ o: Int) -> Double { (0.3 * Double(px[o]) + 0.59 * Double(px[o + 1]) + 0.11 * Double(px[o + 2])) / max(1, Double(px[o + 3])) * 255 }
-  let solid = stride(from: 0, to: px.count, by: 4).filter { px[$0 + 3] > 200 }.map { lum($0) }.sorted()
-  let mid = max(20, solid.isEmpty ? 128 : solid[solid.count / 2])
-  for o in stride(from: 0, to: px.count, by: 4) where px[o + 3] > 0 {
-    let a = Double(px[o + 3]) / 255, l = lum(o)
-    // rose-toned clasps are much brighter and warmer than the leather
-    if keepMetal && l > mid + 55 && Double(px[o]) > Double(px[o + 2]) * 1.2 { continue }
-    let k = l / mid
-    let t = [to.0, to.1, to.2]
-    for c in 0..<3 {
-      let v = k <= 1 ? t[c] * (0.25 + 0.75 * k) : t[c] + (255 - t[c]) * min(1, (k - 1) * 0.35)
-      px[o + c] = UInt8(max(0, min(255, v * a)))
-    }
-  }
-  return CIImage(bitmapData: Data(px), bytesPerRow: w * 4, size: CGSize(width: w, height: h), format: .RGBA8, colorSpace: srgb)
-}
-// only plain single-material pieces can be dyed convincingly
-let colored = ["travel-case": "burgundy"]
-for (id, own) in colored {
-  guard let base = load("\(out)/\(id).png") else { continue }
-  for (name, rgb) in shades where name != own {
-    try png(dye(base, rgb, keepMetal: id == "travel-case"), "\(out)/\(id)--\(name).png")
-  }
-}
 
 /// the box and towel are sold separately, so the stand-in pictures must not
 /// already contain them: cover each with the empty stretch beside it

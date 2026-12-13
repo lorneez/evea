@@ -305,3 +305,9 @@ GPT-generated artwork: a script "evéa" wordmark, an interlaced "ev" monogram, a
 
 ### Sleep mask concept (supplied Dec 12, 2026)
 Evelina is generating variations of each product; this is the first one in use. Silk mask with "evéa" embroidered, in burgundy, ivory and rose (her files call them bordeaux, crème, rose poudré; the site keeps its plain color names). Status in her manifest: **unverified design concept**, not a manufactured or tested product. The embroidered lettering differs from the logo files.
+
+### Lip care, night cream and pouch concepts (supplied Dec 12, 2026)
+Cut from a contact sheet in burgundy, ivory and rose. Same status as the mask: **unverified design concepts**, not manufactured or tested products. Open for Evelina:
+- The packaging reads "overnight lip care" and "night cream"; the site says "overnight lip treatment" and "overnight moisturizer".
+- The site uses the pouch as the night ritual travel case, though its description says "structured case".
+- Other items on her sheets (robe, candle, journal, vanity tray, claw clip and more) are not on the site: no names or prices have been given.

@@ -6,14 +6,14 @@ import { PageHero } from "@/components/page-hero";
 import { ProductCard, ProductRow } from "@/components/product-card";
 import { Reveal } from "@/components/reveal";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { CATEGORIES, FEATURED } from "@/lib/data";
+import { CATEGORIES, inNightRitual, RITUAL_PIECES, RITUAL_SET_ID, SHOW_PRICES } from "@/lib/data";
 import { useCatalog } from "@/lib/settings";
 
 export default function ShopPage() {
   const { products, extras, nightEdit, byId } = useCatalog();
   const t = useT();
-  const five = FEATURED.map((id) => byId(id)!);
-  const rest = [...products, ...extras].filter((p) => !FEATURED.includes(p.id));
+  const ritual = [...RITUAL_PIECES, RITUAL_SET_ID].map((id) => byId(id)!);
+  const rest = [...products, ...extras].filter((p) => !inNightRitual(p.id));
   const grid = (items: typeof products) => (
     <div className="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
       {items.map((p, i) => (
@@ -30,7 +30,7 @@ export default function ShopPage() {
         eyebrow="shop"
         title="the night ritual,"
         accent="and what goes with it."
-        image={{ src: "/products/serum.jpg", alt: "night serum" }}
+        image={{ src: "/products/night-journal.jpg", alt: "night journal" }}
       >
         nothing extra. each piece earns its place in the evening — and only in the evening.
       </PageHero>
@@ -46,9 +46,10 @@ export default function ShopPage() {
             ))}
           </TabsList>
           <TabsContent value="all" className="mt-10">
-            <p className="eyebrow mb-6">{t("the five")}</p>
-            {grid(five)}
-            <p className="eyebrow mb-6 mt-20">{t("branching out")}</p>
+            <p className="eyebrow mb-2">{t("the night ritual")}</p>
+            <p className="mb-6 text-[13px] text-charcoal-soft">{t("the night ritual is coming soon. nothing is for sale yet.")}</p>
+            {grid(ritual)}
+            <p className="eyebrow mb-6 mt-20">{t("in development")}</p>
             {grid(rest)}
           </TabsContent>
           {CATEGORIES.map((c) => (

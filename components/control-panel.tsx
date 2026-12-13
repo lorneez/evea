@@ -4,6 +4,7 @@ import { EXTRAS } from "@/lib/data";
 import { ConvexError } from "convex/values";
 import { useMutation, useQuery } from "convex/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useT } from "@/components/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
@@ -99,6 +100,7 @@ function PencilIcon() {
 }
 
 function Inner() {
+  const t = useT();
   const catalog = useCatalog();
   const { saved, setPreview } = useSettingsState();
   const save = useMutation(api.settings.save);
@@ -203,7 +205,7 @@ function Inner() {
               className="paper label pointer-events-auto flex h-11 items-center gap-2 rounded-sm px-5 text-burgundy transition-colors duration-300 hover:border-burgundy"
             >
               <PencilIcon />
-              customize
+              {t("customize")}
               {dirty && <span className="pulse-dot size-2 rounded-full bg-raspberry" aria-label="unsaved changes" />}
             </button>
           </TooltipTrigger>

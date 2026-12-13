@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { useViewer, type Viewer } from "@/components/viewer";
 import { api } from "@/convex/_generated/api";
 import { localePath } from "@/lib/i18n";
+import { SHOW_PRICES } from "@/lib/data";
 import { useCatalog } from "@/lib/settings";
 
 const RITUALS = "Email me rituals and stories from evéa.";
@@ -195,7 +196,7 @@ export default function Account() {
     <div className="mx-auto max-w-4xl px-5 pb-24 pt-14 sm:px-8">
       <p className="eyebrow">{t("your account")}</p>
       <h1 className="h-section mt-4">{viewer.name ? t("hello, {name}.", { name: viewer.name }) : t("hello.")}</h1>
-      <p className="lead mt-4">{t("code {code} takes {pct}% off your bag, and it’s already applied.", { code: discountCode, pct: discountPct })}</p>
+      {SHOW_PRICES && <p className="lead mt-4">{t("code {code} takes {pct}% off your bag, and it’s already applied.", { code: discountCode, pct: discountPct })}</p>}
       <div className="mt-10 grid items-start gap-6 md:grid-cols-2">
         <Profile viewer={viewer} />
         <Emails viewer={viewer} />

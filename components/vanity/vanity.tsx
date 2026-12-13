@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { ColorSwatches, cutoutSrc } from "@/components/color-swatches";
 import { Button } from "@/components/ui/button";
 import art from "@/lib/art.json";
-import { COLLECTIONS, FEATURED, money, type Product } from "@/lib/data";
+import { COLLECTIONS, priceLabel, type Product } from "@/lib/data";
 import { useCatalog } from "@/lib/settings";
 import { lineKey, useShop, type BagLine } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -130,7 +130,7 @@ export default function Vanity({ shared }: { shared?: BagLine[] }) {
   const shade = selected?.colors && (picked[selected.id] ?? theirs ?? selected.colors[0]);
   const direct = selected ? bag.find((l) => l.key === lineKey(selected.id, shade)) : undefined;
   const where = (n: number, total: number) =>
-    t(shared ? "{n} of {total} on this vanity" : "{n} of {total} in your bag", { n, total });
+    t(shared ? "{n} of {total} on this vanity" : "{n} of {total} on your vanity", { n, total });
   const onVanity = selectedId ? counts.get(selectedId) ?? 0 : 0;
 
   const zone = scene ? SCENES[scene] : null;
@@ -196,7 +196,7 @@ export default function Vanity({ shared }: { shared?: BagLine[] }) {
           }}
           type="button"
           tabIndex={active ? 0 : -1}
-          aria-label={`${t(product.name)}, ${t(money(product.price))}, ${
+          aria-label={`${t(product.name)}, ${t(priceLabel(product))}, ${
             have
               ? t(shared ? "{n} on this vanity" : "{n} on your vanity", { n: qty })
               : t(shared ? "not on this vanity" : "not on your vanity")
@@ -379,7 +379,7 @@ export default function Vanity({ shared }: { shared?: BagLine[] }) {
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="eyebrow">{selected.no}{FEATURED.includes(selected.id) && ` · ${t("one of the five")}`}</p>
+              <p className="eyebrow">{t(selected.no)}</p>
               <p className="mt-0.5 font-subhead text-[22px] leading-tight text-charcoal lowercase sm:text-[24px]">{t(selected.name)}</p>
               <p className="mt-0.5 text-[13px] leading-snug text-charcoal-soft">{t(selected.blurb)}</p>
             </div>
@@ -395,9 +395,9 @@ export default function Vanity({ shared }: { shared?: BagLine[] }) {
           <p className="mt-3 text-[13px] leading-relaxed text-charcoal-soft max-sm:hidden">{t(selected.detail)}</p>
           <ColorSwatches product={selected} current={shade} className="mt-3 -ml-1.5" />
           <div className="mt-3 flex items-center justify-between gap-3">
-            <p className="font-display text-[22px] text-burgundy">{t(money(selected.price))}</p>
+            <p className="text-[13px] text-charcoal-soft">{t(priceLabel(selected))}</p>
             {direct && shared ? (
-              <p className="text-[13px] text-burgundy" role="status">{t("in your bag ✓")}</p>
+              <p className="text-[13px] text-burgundy" role="status">{t("on your vanity ✓")}</p>
             ) : direct ? (
               <div className="flex items-center rounded-sm border border-line">
                 <button
@@ -422,12 +422,12 @@ export default function Vanity({ shared }: { shared?: BagLine[] }) {
               </div>
             ) : (
               <Button size="lg" onClick={() => addToBag(selected, 1, shade)}>
-                {onVanity > 0 && !shared ? t("add another") : t("add to bag")}
+                {onVanity > 0 && !shared ? t("add another") : t("add to your vanity")}
               </Button>
             )}
           </div>
           {!shared && !direct && onVanity > 0 && (
-            <p className="mt-2 text-[12px] text-charcoal-soft">{t("already included in something in your bag.")}</p>
+            <p className="mt-2 text-[12px] text-charcoal-soft">{t("already included in something on your vanity.")}</p>
           )}
         </div>
       )}

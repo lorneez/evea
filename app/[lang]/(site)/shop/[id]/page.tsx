@@ -4,13 +4,13 @@ import { notFound } from "next/navigation";
 import JsonLd from "@/components/json-ld";
 import ProductView from "@/components/views/product";
 import { api } from "@/convex/_generated/api";
-import { EXTRAS, PRODUCTS } from "@/lib/data";
+import { EXTRAS, NIGHTSTAND, PRODUCTS } from "@/lib/data";
 import { localePath, translate } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n-server";
 import { localizedMeta } from "@/lib/seo";
 import { absolute } from "@/lib/site";
 
-const find = (id: string) => [...PRODUCTS, ...EXTRAS].find((p) => p.id === id);
+const find = (id: string) => [...PRODUCTS, ...EXTRAS, ...NIGHTSTAND].find((p) => p.id === id);
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const product = find((await params).id);

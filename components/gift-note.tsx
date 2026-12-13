@@ -1,13 +1,15 @@
 "use client";
 
 import { useT } from "@/components/i18n";
-import { GIFT_OVER } from "@/lib/data";
+import { GIFT_OVER, SHOW_PRICES } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
 /** The complimentary compact that comes with a larger order, and how far off it is. */
 export default function GiftNote({ total, className }: { total: number; className?: string }) {
   const t = useT();
   const earned = total >= GIFT_OVER;
+  // it depends on an order total, so it waits for approved prices
+  if (!SHOW_PRICES) return null;
   return (
     <div className={cn("flex items-center gap-4 rounded-2xl border border-burgundy/25 bg-paper px-4 py-3", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element -- served from public/ */}

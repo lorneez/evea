@@ -1,7 +1,7 @@
 "use client";
 
 import { useT } from "@/components/i18n";
-import { money } from "@/lib/data";
+import { priceLabel } from "@/lib/data";
 import Link from "@/components/link";
 import { useEffect, useRef, useState } from "react";
 import { PageHero } from "@/components/page-hero";
@@ -117,7 +117,7 @@ export default function RitualPage() {
                   <p className="mt-6 text-[14px] text-charcoal-soft">
                     {t("with")}{" "}
                     <span className="text-burgundy">
-                      {step.product.no} · {t(step.product.name)} · {t(money(step.product.price))}
+                      {step.product.no} · {t(step.product.name)} · {t(priceLabel(step.product))}
                     </span>
                   </p>
                 )}

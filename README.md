@@ -30,9 +30,12 @@ Deferred: Stripe payments, S3 media, Route 53 + Cloudflare DNS.
 English (default, no prefix) plus `/es`, `/ko`, `/zh`, `/ja`, `/fr`, `/de`,
 `/pt`, `/vi`. The header menu remembers the choice in a `lang` cookie. English
 text in the code is the lookup key for `lib/messages/*.json`, so a changed or
-new string shows in English until translated. The control panel, newsroom
-studio and policy pages are English only. Translations have not been reviewed
-by native speakers.
+new string shows in English until translated. Policy pages are translated in
+`lib/legal/translations/` (one file per language; the English in
+`lib/legal/docs.ts` is the version that applies, so change both, and fill each
+[BRACKETED] blank in every file). The control panel, newsroom studio and account
+emails are English only. Translations have not been reviewed by native speakers
+or a lawyer.
 
 ## Accounts, data and newsroom
 
@@ -109,3 +112,10 @@ sandbox Chromium path and will not run as-is on another machine.
   fear framing. No unsupported claims.
 - Checkout is not connected; the cart is mock.
 - Mouth tape is research-only — never feature it as a product.
+
+## The Nightstand and The Vanity
+
+- `/nightstand`: the first collection on one still life, with the visitor's own selection (kept in localStorage, `lib/nightstand.ts`).
+- `/cart`: the vanity. Every listed piece has a place on it (`lib/vanity-scenes.ts`).
+- Prices and checkout are switched off in `lib/data.ts` (`SHOW_PRICES`, `CHECKOUT_CONNECTED`).
+- Pictures: `node scripts/prepare-night-ritual.mjs`, then `swift scripts/prepare-night-cutouts.swift` (run after the older art scripts; rerunning `prepare-art.swift` overwrites these cut-outs, so run the night scripts again after it).

@@ -2,13 +2,16 @@
 
 import { useT } from "@/components/i18n";
 import ConceptNote from "@/components/concept-note";
+import Link from "@/components/link";
+import ProductAction from "@/components/product-action";
+import ProductPhoto from "@/components/product-photo";
 import { PageHero } from "@/components/page-hero";
 import { Reveal } from "@/components/reveal";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { CIRCLE, money, type Collection } from "@/lib/data";
+import { CIRCLE, money, RITUAL_PIECES, RITUAL_SET_ID, SHOW_PRICES, type Collection } from "@/lib/data";
 import { useCatalog } from "@/lib/settings";
 import { useShop } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -41,12 +44,16 @@ function CollectionCard({
         <h2 className={cn("font-display text-[34px] leading-none lowercase", featured ? "text-ivory" : "text-charcoal")}>
           {t(c.name)}
         </h2>
+        {SHOW_PRICES ? (
         <p className="text-right">
           <span className="block text-[22px] font-medium tabular-nums">{t(money(c.price))}</span>
           <span className={cn("block text-sm tabular-nums line-through", featured ? "text-ivory/75" : "text-charcoal-soft")}>
             {t(money(c.compareAt))}
           </span>
         </p>
+        ) : (
+          <p className={cn("shrink-0 text-[12px]", featured ? "text-ivory/80" : "text-charcoal-soft")}>{t("in development")}</p>
+        )}
       </div>
       {/* every piece the same size; shorter sets sit centred */}
       <ul className="mt-6 flex justify-center gap-3">
@@ -63,10 +70,12 @@ function CollectionCard({
         {t(c.blurb)}
       </p>
 
-      <Badge variant={featured ? "light" : "soft"} className="mt-5 w-fit normal-case tracking-[0.04em]">
-        {t("save {amount} · {pct}% off", { amount: t(money(dollars)), pct })} ·{" "}
-        {t(c.pieces.length === 1 ? "{price} for one piece" : "{price} per piece", { price: c.perPiece })}
-      </Badge>
+      {SHOW_PRICES && (
+        <Badge variant={featured ? "light" : "soft"} className="mt-5 w-fit normal-case tracking-[0.04em]">
+          {t("save {amount} · {pct}% off", { amount: t(money(dollars)), pct })} ·{" "}
+          {t(c.pieces.length === 1 ? "{price} for one piece" : "{price} per piece", { price: c.perPiece })}
+        </Badge>
+      )}
 
       <Accordion type="single" collapsible defaultValue={featured ? "inside" : undefined} className="mt-6">
         <AccordionItem value="inside" className={featured ? "border-ivory/25" : undefined}>
@@ -99,7 +108,7 @@ function CollectionCard({
         size="lg"
         className="mt-auto w-full"
       >
-        {added ? t("added to your bag ✓") : t("add {name} — {price}", { name: t(c.name), price: t(money(c.price)) })}
+        {added ? t("added to your vanity ✓") : SHOW_PRICES ? t("add {name} — {price}", { name: t(c.name), price: t(money(c.price)) }) : t("add to your vanity")}
       </Button>
     </article>
   );
@@ -109,6 +118,7 @@ export default function CollectionsPage() {
   const { addToBag, setBagOpen, justAdded } = useShop();
   const { collections, nightEdit, byId } = useCatalog();
   const t = useT();
+  const ritualSet = byId(RITUAL_SET_ID)!;
 
   function addCollection(c: Collection) {
     if (c.id === "night-edit-collection") {
@@ -123,10 +133,33 @@ export default function CollectionsPage() {
   return (
     <>
       <PageHero eyebrow="collections" title="the ritual," accent="at every scale." image={{ src: "/products/hand-mirror/scene.jpg", alt: "hand mirror", position: "44% 50%" }}>
-        {t("every collection lists exactly what’s inside, what it would cost separately, and what you save. no bundles hiding filler.")}
+        {t(SHOW_PRICES ? "every collection lists exactly what’s inside, what it would cost separately, and what you save. no bundles hiding filler." : "every collection lists exactly what’s inside. no bundles hiding filler.")}
       </PageHero>
 
       <div className="mx-auto max-w-6xl px-5 pb-6 pt-12 sm:px-8">
+        {/* the first collection, ahead of the rest */}
+        <Reveal className="paper mb-6 grid items-center gap-8 rounded-lg p-6 sm:p-9 md:grid-cols-2">
+          <ProductPhoto product={ritualSet} className="aspect-square w-full rounded-[18px]" />
+          <div>
+            <p className="eyebrow">{t("the night ritual")}</p>
+            <h2 className="h-card mt-3 text-charcoal">{t(ritualSet.name)}</h2>
+            <p className="mt-3 text-[15px] leading-relaxed text-charcoal-soft">{t(ritualSet.detail)}</p>
+            <ul className="mt-5 flex flex-col gap-2 text-[15px] text-charcoal">
+              {RITUAL_PIECES.map((id) => (
+                <li key={id} className="flex gap-3">
+                  <span aria-hidden="true" className="text-burgundy">—</span>
+                  {t(byId(id)!.name)}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 text-[13px] text-charcoal-soft">{t("coming soon")}</p>
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <ProductAction product={ritualSet} />
+              <Link href="/nightstand" className="link-u py-2 text-[14px] text-burgundy">{t("explore the nightstand")}</Link>
+            </div>
+          </div>
+        </Reveal>
+
         <div className="grid gap-6 md:grid-cols-2">
           {collections.map((c, i) => (
             <Reveal key={c.id} delay={i * 0.06}>
@@ -147,7 +180,7 @@ export default function CollectionsPage() {
               <h2 className="h-card mt-3 text-charcoal">{t(CIRCLE.name)}</h2>
               <p className="mt-2 font-subhead text-[21px] text-charcoal-soft">{t(CIRCLE.blurb)}</p>
               <ul className="mt-5 flex flex-col gap-2">
-                {CIRCLE.includes.map((item) => (
+                {CIRCLE.includes.filter((item) => SHOW_PRICES || !/[%$]/.test(item)).map((item) => (
                   <li key={item} className="text-[15px] text-charcoal">
                     <span className="text-burgundy" aria-hidden="true">
                       —{" "}
@@ -159,10 +192,12 @@ export default function CollectionsPage() {
               <p className="mt-5 text-[14px] text-charcoal-soft">{t(CIRCLE.note)}</p>
             </div>
             <div className="shrink-0 md:text-right">
-              <p className="font-display text-[48px] leading-none text-charcoal">
-                {t(money(CIRCLE.price))}
-                <span className="font-sans text-[15px] font-normal text-charcoal-soft"> / {t("month")}</span>
-              </p>
+              {SHOW_PRICES && (
+                <p className="font-display text-[48px] leading-none text-charcoal">
+                  {t(money(CIRCLE.price))}
+                  <span className="font-sans text-[15px] font-normal text-charcoal-soft"> / {t("month")}</span>
+                </p>
+              )}
               <p className="mt-2 text-[13px] text-charcoal-soft">{t("membership — coming with launch")}</p>
             </div>
           </Card>

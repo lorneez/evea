@@ -34,7 +34,7 @@ export function ColorSwatches({ product, className, current: shown }: { product:
   );
 }
 
-/** cut-out for a product in a color */
+/** cut-out for a product in a color; the plain file is the burgundy one */
 export function cutoutSrc(product: Product, color = product.colors?.[0]) {
-  return color && color !== product.colors?.[0] ? `/vanity/${product.id}--${color}.png` : `/vanity/${product.id}.png`;
+  return product.cutouts !== false && color && color !== "burgundy" ? `/vanity/${product.id}--${color}.png` : `/vanity/${product.id}.png`;
 }

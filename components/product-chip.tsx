@@ -4,7 +4,7 @@ import { useT } from "@/components/i18n";
 import Link from "@/components/link";
 import ProductPhoto from "@/components/product-photo";
 import { useCatalog } from "@/lib/settings";
-import { money } from "@/lib/data";
+import { priceLabel } from "@/lib/data";
 
 /** Small links from a story to the pieces it mentions. */
 export default function ProductRow({ ids }: { ids: string[] }) {
@@ -22,7 +22,7 @@ export default function ProductRow({ ids }: { ids: string[] }) {
             <h3 className="font-subhead text-[21px] leading-tight text-charcoal">
               <Link href={`/shop/${p.id}`} className="after:absolute after:inset-0 hover:text-burgundy">{t(p.name)}</Link>
             </h3>
-            <p className="mt-1 text-[13px] text-charcoal-soft tabular-nums">{t(money(p.price))}</p>
+            <p className="mt-1 text-[13px] text-charcoal-soft tabular-nums">{t(priceLabel(p))}</p>
           </div>
         </li>
       ))}

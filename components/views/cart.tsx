@@ -13,7 +13,7 @@ import { decodeShare, SHARE_PARAM } from "@/lib/bag";
 import ConceptNote from "@/components/concept-note";
 import GiftNote from "@/components/gift-note";
 import { useViewer } from "@/components/viewer";
-import { COLORS, FREE_SHIPPING_OVER, money } from "@/lib/data";
+import { COLORS, FREE_SHIPPING_OVER, money, priceLabel, SHOW_PRICES } from "@/lib/data";
 import { useCatalog } from "@/lib/settings";
 import { useShop } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -50,13 +50,13 @@ function OwnVanity() {
       <section aria-label={t("your vanity")} className="relative overflow-hidden pb-6 pt-2 sm:pb-10 sm:pt-4">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 sm:flex-row sm:items-end sm:justify-between sm:gap-8 sm:px-8">
           <div>
-            <p className="eyebrow">{viewer?.name ? t("{name}’s bag", { name: viewer.name }) : t("your bag")}</p>
-            <h1 className="mt-1 font-display text-[40px] leading-none text-charcoal lowercase sm:text-[56px]">
-              {t("your")} <em className="italic text-burgundy">{t("vanity.")}</em>
+            <p className="eyebrow">{viewer?.name ? t("{name}’s vanity", { name: viewer.name }) : t("your vanity")}</p>
+            <h1 className="mt-1 max-w-2xl font-display text-[30px] leading-[1.05] text-balance text-charcoal lowercase sm:text-[42px]">
+              {t("a little more intention")} <em className="italic text-burgundy">{t("in the everyday.")}</em>
             </h1>
           </div>
           <p className="max-w-xs font-subhead text-[18px] leading-snug text-charcoal-soft sm:text-right sm:text-[20px]">
-            {t("open the drawers, the cabinet, the little box. what you choose lights up.")}
+            {t("the things you reach for most often deserve a place of their own.")}
           </p>
         </div>
         <div className="mt-4 sm:mt-6 sm:px-8">
@@ -67,14 +67,14 @@ function OwnVanity() {
         {lines.length === 0 && (
           <p className="mx-auto mt-6 max-w-md px-5 text-center text-[14px] leading-relaxed text-charcoal-soft">
             {t("everything here is waiting for you. tap anything to look closer.")}{" "}
-            <Link href="/shop" className="link-u text-burgundy">{t("shop the ritual")}</Link>
+            <Link href="/nightstand" className="link-u text-burgundy">{t("explore the night ritual")}</Link>
           </p>
         )}
       </section>
 
       {/* ---------- vanity total: tap to expand the full breakdown ---------- */}
       <section
-        aria-label={t("vanity total")}
+        aria-label={t(SHOW_PRICES ? "vanity total" : "your selection")}
         className="relative z-20 border-y border-rose/50 bg-blush text-charcoal"
       >
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
@@ -86,7 +86,7 @@ function OwnVanity() {
           >
             <span className="flex min-w-0 items-baseline gap-3">
               <span className="whitespace-nowrap font-display text-[26px] leading-none lowercase sm:text-[30px]">
-                {t("vanity total")}
+                {t(SHOW_PRICES ? "vanity total" : "your selection")}
               </span>
               <span className="hidden text-[13px] tracking-[0.14em] uppercase text-rose-deep sm:inline">
                 {bagCount === 0
@@ -96,7 +96,7 @@ function OwnVanity() {
             </span>
             <span className="flex shrink-0 items-center gap-3">
               <span className="font-display text-[26px] leading-none sm:text-[30px]">
-                {total ? t(money(total)) : "$0"}
+                {SHOW_PRICES ? (total ? t(money(total)) : "$0") : bagCount}
               </span>
               <span
                 aria-hidden="true"
@@ -149,12 +149,12 @@ function OwnVanity() {
                                   {t(product.name)}
                                 </p>
                                 <p className="mt-0.5 text-[13px] text-charcoal-soft">
-                                  {t("{price} each · qty {qty}", { price: t(money(product.price)), qty })}{color ? ` · ${t(COLORS[color].name)}` : ""}
+                                  {SHOW_PRICES ? t("{price} each · qty {qty}", { price: t(money(product.price)), qty }) : t(priceLabel(product))}{color ? ` · ${t(COLORS[color].name)}` : ""}
                                 </p>
                               </div>
-                              <p className="shrink-0 text-[15px] font-medium">
-                                {t(money(product.price * qty))}
-                              </p>
+                              {SHOW_PRICES && (
+                                <p className="shrink-0 text-[15px] font-medium">{t(money(product.price * qty))}</p>
+                              )}
                             </div>
                             <div className="mt-auto flex items-center justify-between pt-3">
                               <div className="flex items-center rounded-sm border border-burgundy/30">
@@ -189,6 +189,17 @@ function OwnVanity() {
                       ))}
                     </ul>
 
+                    {!SHOW_PRICES ? (
+                      <div className="mt-6 flex flex-col items-center gap-3 text-center">
+                        <p className="max-w-md text-sm leading-relaxed text-charcoal-soft">
+                          {t("a saved selection, not an order. nothing is for sale yet.")}
+                        </p>
+                        <Button asChild size="lg">
+                          <Link href="/nightstand#ritual-list">{t("notify me when available")}</Link>
+                        </Button>
+                      </div>
+                    ) : (
+                    <>
                     <dl className="mt-5 flex flex-col gap-2 text-[15px]">
                       <div className="flex justify-between text-charcoal-soft">
                         <dt>{t("subtotal")}{lines.some((l) => !l.product.price) && ` (${t("priced pieces")})`}</dt>
@@ -241,6 +252,9 @@ function OwnVanity() {
                       </p>
                     )}
 
+                    </>
+                    )}
+
                     {missing.length > 0 && (
                       <div className="mt-7">
                         <p className="text-[11px] tracking-[0.22em] uppercase text-rose-deep">
@@ -254,7 +268,7 @@ function OwnVanity() {
                               onClick={() => addToBag(p)}
                               className="rounded-sm border border-burgundy/35 bg-paper px-4 py-2 text-[13px] text-charcoal transition-colors duration-300 hover:border-burgundy"
                             >
-                              + {t(p.name)} — {t(money(p.price))}
+                              + {t(p.name)}{SHOW_PRICES ? ` — ${t(money(p.price))}` : ""}
                             </button>
                           ))}
                         </div>

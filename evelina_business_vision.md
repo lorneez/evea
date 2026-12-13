@@ -322,3 +322,13 @@ Cut from a contact sheet in burgundy, ivory and rose. Same status as the mask: *
 - Gua sha (Lorne: show it): pictured from the rose quartz stone on her style sheet. Small, so a full-size file is still wanted.
 - Later: face mist, beauty box and drawer organizer are pictured from her style sheet (very small; full-size files wanted). New travel case and sleep mask pictures, the mask also in soft charcoal. A second, brighter rose mask picture is not used. The bag and cart show progress toward the complimentary compact.
 - Night cream and lip serum pictures (styled, four colors) now show the overnight moisturizer and overnight lip treatment. Open for Evelina: the tube reads "overnight lip serum" (the site keeps "overnight lip treatment"), and some tubes add "repair" or "intensive care", claims that need substantiation (§5).
+
+### The Nightstand and The Night Ritual (brief of Dec 13, 2026)
+From Evelina's website update brief ("evéa | Website update brief for Claude", v2). Where it differs from §5 above, the brief is newer.
+- **The Night Ritual** is the first collection: silk sleep mask, evening candle, night journal, and "the complete night ritual" box holding only those three. Coming soon.
+- **The Nightstand** (`/nightstand`) sits beside **The Vanity**. "My night ritual" is a selection kept in the visitor's browser, never an order.
+- Draft prices $38 / $42 / $34 / $98 are **not approved**. No price is shown (`SHOW_PRICES` in `lib/data.ts`); the drafts are in `lib/draft-prices.ts`.
+- Nothing can be bought (`CHECKOUT_CONNECTED = false`). Welcome discount and compact gift are hidden with the prices.
+- Names now follow the brief and packaging: "overnight lip serum", "night cream".
+- No mulberry silk, momme, hypoallergenic, scent, wax or burn-time claims; the journal is not exotic leather.
+- Still open: whether the scent line on her candle sheet may be shown; full-size pictures (journal and candle on marble, the organizer in blush, rose and charcoal, journal/candle/robe colors); silk fiber; the brand name (§8).

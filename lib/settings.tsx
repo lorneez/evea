@@ -16,6 +16,7 @@ import {
   EXTRAS,
   type ExtraProduct,
   NIGHT_EDIT,
+  NIGHTSTAND,
   PRODUCTS,
   WELCOME_CODE,
   WELCOME_DISCOUNT,
@@ -97,6 +98,7 @@ export function resolve(raw: SiteOverrides | null | undefined): Catalog {
     .filter((c) => c.id !== edit.id)
     .map((c) => ({
       id: `collection-${c.id}`,
+      availability: "concept",
       no: c.name,
       name: `${c.name} collection`,
       price: c.price,
@@ -106,7 +108,7 @@ export function resolve(raw: SiteOverrides | null | undefined): Catalog {
       photos: products.filter((p) => c.pieces.includes(p.id)).map((p) => p.photo as string),
     }));
 
-  const all: Product[] = [...products, ...extras, nightEdit, ...bundles];
+  const all: Product[] = [...products, ...extras, ...NIGHTSTAND, nightEdit, ...bundles];
   return {
     siteName: o.siteName ?? DEFAULT_SITE.siteName,
     headlineTop: o.headlineTop ?? DEFAULT_SITE.headlineTop,

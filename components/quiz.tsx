@@ -3,9 +3,9 @@
 import { track } from "@/lib/analytics";
 import { useT } from "@/components/i18n";
 import { useEffect, useMemo, useState } from "react";
+import ProductAction from "@/components/product-action";
 import ProductPhoto from "@/components/product-photo";
-import { Button } from "@/components/ui/button";
-import { money } from "@/lib/data";
+import { money, priceLabel, SHOW_PRICES } from "@/lib/data";
 import { useCatalog } from "@/lib/settings";
 import { useShop, type MeshMood } from "@/lib/store";
 
@@ -57,7 +57,7 @@ const QUESTIONS: Question[] = [
     prompt: "where do you want to start?",
     ambience: "last one. the room dims for the answer.",
     options: [
-      { label: "the smallest spend", points: { "no-001": 2 }, mood: "calm" },
+      { label: "the smallest step", points: { "no-001": 2 }, mood: "calm" },
       { label: "the core of it", points: { moisturizer: 2, "no-001": 1 }, mood: "warm" },
       { label: "everything, at once", points: { "night-edit": 3 }, mood: "deep" },
     ],
@@ -65,7 +65,7 @@ const QUESTIONS: Question[] = [
 ];
 
 export default function Quiz() {
-  const { addToBag, setBagOpen, justAdded, mood, setMood } = useShop();
+  const { mood, setMood } = useShop();
   const { products, nightEdit } = useCatalog();
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
@@ -131,7 +131,6 @@ export default function Quiz() {
 
   if (result) {
     const { product } = result;
-    const added = justAdded === product.id;
     return (
       <div className="relative">
         <div
@@ -147,8 +146,8 @@ export default function Quiz() {
             {t(product.name)}
           </h2>
           <p className="mt-1 text-[15px] text-charcoal-soft">
-            {product.no} · {t(money(product.price))}
-            {product.compareAt && (
+            {t(product.no)} · {t(priceLabel(product))}
+            {SHOW_PRICES && product.compareAt && (
               <span className="ml-2 line-through">{t(money(product.compareAt))}</span>
             )}
           </p>
@@ -159,15 +158,7 @@ export default function Quiz() {
             {t(product.detail)}
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-4">
-            <Button
-              size="lg"
-              onClick={() => {
-                addToBag(product);
-                window.setTimeout(() => setBagOpen(true), 350);
-              }}
-            >
-              {added ? t("added to your bag ✓") : t("add to bag — {price}", { price: t(money(product.price)) })}
-            </Button>
+            <ProductAction product={product} />
             <button
               type="button"
               onClick={restart}

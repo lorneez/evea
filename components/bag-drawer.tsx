@@ -9,7 +9,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import GiftNote from "@/components/gift-note";
-import { COLORS, FREE_SHIPPING_OVER, money } from "@/lib/data";
+import { COLORS, FREE_SHIPPING_OVER, money, priceLabel, SHOW_PRICES } from "@/lib/data";
 import { useCatalog } from "@/lib/settings";
 import { useShop } from "@/lib/store";
 
@@ -43,7 +43,7 @@ export default function BagDrawer() {
         <div className="flex items-center justify-between px-6 pb-4 pt-6">
           <div>
             <SheetTitle className="font-display text-[30px] leading-none text-charcoal lowercase">
-              {t("your bag")}
+              {t("your selection")}
             </SheetTitle>
             <SheetDescription className="mt-1.5 text-[13px] text-charcoal-soft">
               {bagCount === 0 ? t("nothing yet") : t(bagCount === 1 ? "{n} piece" : "{n} pieces", { n: bagCount })}
@@ -69,13 +69,13 @@ export default function BagDrawer() {
                 <path d="M9 8V6a3 3 0 0 1 6 0v2" />
               </svg>
             </div>
-            <p className="font-subhead text-[28px] leading-tight text-charcoal">{t("nothing here yet.")}</p>
+            <p className="font-subhead text-[28px] leading-tight text-charcoal">{t("nothing in your bag yet.")}</p>
             <p className="max-w-[260px] text-sm leading-relaxed text-charcoal-soft">
-              {t("the ritual starts with one piece. no. 001 is a good first.")}
+              {t("every ritual begins somewhere. choose a piece that feels like you.")}
             </p>
             <SheetClose asChild>
-              <Link href="/shop" className={buttonVariants({ variant: "outline" })}>
-                {t("browse the shop")}
+              <Link href="/nightstand" className={buttonVariants({ variant: "outline" })}>
+                {t("explore the night ritual")}
               </Link>
             </SheetClose>
           </div>
@@ -95,8 +95,8 @@ export default function BagDrawer() {
                           </p>
                           {color && <p className="text-[12px] text-charcoal-soft">{t(COLORS[color].name)}</p>}
                         </div>
-                        <p className="text-[15px] font-medium text-charcoal tabular-nums">
-                          {t(money(product.price * qty))}
+                        <p className={SHOW_PRICES ? "text-[15px] font-medium text-charcoal tabular-nums" : "shrink-0 text-[12px] text-charcoal-soft"}>
+                          {SHOW_PRICES ? t(money(product.price * qty)) : t(priceLabel(product))}
                         </p>
                       </div>
                       <div className="mt-auto flex items-center justify-between pt-3">
@@ -134,6 +134,24 @@ export default function BagDrawer() {
             </div>
 
             <div className="border-t border-line bg-paper px-6 pb-6 pt-5">
+              {!SHOW_PRICES ? (
+                <>
+                  <p className="text-center text-[13px] leading-relaxed text-charcoal-soft">
+                    {t("a saved selection, not an order. nothing is for sale yet.")}
+                  </p>
+                  <SheetClose asChild>
+                    <Link href="/nightstand#ritual-list" className={buttonVariants({ size: "lg" }) + " mt-4 w-full"}>
+                      {t("notify me when available")}
+                    </Link>
+                  </SheetClose>
+                  <SheetClose asChild>
+                    <Link href="/cart" className="link-u mt-3 block py-2 text-center text-sm text-burgundy">
+                      {t("see your vanity →")}
+                    </Link>
+                  </SheetClose>
+                </>
+              ) : (
+              <>
               <dl className="flex flex-col gap-2 text-[15px]">
                 <div className="flex justify-between text-charcoal-soft">
                   <dt>{t("subtotal")}{lines.some((l) => !l.product.price) && ` (${t("priced pieces")})`}</dt>
@@ -185,6 +203,8 @@ export default function BagDrawer() {
                     </Link>
                   </SheetClose>
                 </p>
+              )}
+              </>
               )}
             </div>
           </>

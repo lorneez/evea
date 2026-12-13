@@ -2,7 +2,7 @@
  *  of the image, so a sharper image with the same composition needs no change;
  *  a new composition needs its slots re-placed here.
  *  Image sizes come from lib/art.json (written by scripts/prepare-art.swift). */
-import { EXTRAS, PRODUCTS } from "@/lib/data";
+import { EXTRAS, NIGHTSTAND, PRODUCTS } from "@/lib/data";
 
 export type SceneId = "top" | "deep" | "shelf" | "box";
 
@@ -34,7 +34,7 @@ export type Scene = {
 };
 
 const PLACES: { focus: Rect; slots: Slot[] } = {
-  focus: { x: 0.15, y: 0, w: 0.7, h: 0.96 },
+  focus: { x: 0.14, y: 0, w: 0.805, h: 0.96 },
   slots: [
     { id: "beauty-box", x: 0.25, y: 0.514, w: 0.09, h: 0.09, stand: true },
     // the five
@@ -42,7 +42,10 @@ const PLACES: { focus: Rect; slots: Slot[] } = {
     { id: "sleep-mask", x: 0.455, y: 0.522, w: 0.095, h: 0.09, stand: true },
     { id: "serum", x: 0.54, y: 0.516, w: 0.05, h: 0.18, stand: true },
     { id: "face-mist", x: 0.615, y: 0.516, w: 0.045, h: 0.17, stand: true },
-    { id: "eye-patches", x: 0.715, y: 0.52, w: 0.09, h: 0.09, stand: true },
+    { id: "eye-patches", x: 0.7, y: 0.52, w: 0.085, h: 0.09, stand: true },
+    { id: "evening-candle", x: 0.775, y: 0.518, w: 0.055, h: 0.11, stand: true },
+    // hung on the wall beside the cabinet
+    { id: "robe", x: 0.878, y: 0.42, w: 0.12, h: 0.46 },
   ],
 };
 
@@ -56,7 +59,7 @@ const ROOMS: Record<SceneId, Scene> = {
     focus: { x: 0.05, y: 0.08, w: 0.9, h: 0.72 },
     slots: [
       { id: "lip-liner", x: 0.262, y: 0.29, w: 0.19, h: 0.16 },
-      { id: "cuticle-oil", x: 0.5, y: 0.29, w: 0.17, h: 0.18 },
+      { id: "night-journal", x: 0.5, y: 0.29, w: 0.17, h: 0.2 },
       { id: "eye-cream", x: 0.735, y: 0.29, w: 0.17, h: 0.16 },
       { id: "scrunchies", x: 0.305, y: 0.62, w: 0.28, h: 0.26 },
       { id: "cheek-balm", x: 0.695, y: 0.62, w: 0.24, h: 0.26 },
@@ -86,7 +89,7 @@ const ROOMS: Record<SceneId, Scene> = {
     slots: [
       { id: "hand-mirror", x: 0.3, y: 0.188, w: 0.14, h: 0.145, stand: true },
       { id: "moisturizer", x: 0.39, y: 0.452, w: 0.16, h: 0.15, stand: true },
-      { id: "cotton-towel", x: 0.575, y: 0.452, w: 0.16, h: 0.17, stand: true },
+      { id: "night-ritual-set", x: 0.585, y: 0.452, w: 0.19, h: 0.17, stand: true },
       { id: "cleanser", x: 0.39, y: 0.705, w: 0.14, h: 0.21, stand: true },
       { id: "hand-cream", x: 0.575, y: 0.705, w: 0.14, h: 0.21, stand: true },
     ],
@@ -96,7 +99,7 @@ const ROOMS: Record<SceneId, Scene> = {
     label: "look inside",
     title: "the beauty box",
     blurb: "the little tools for the last two minutes.",
-    zone: { x: 0.21, y: 0.513, w: 0.08, h: 0.022 },
+    zone: { x: 0.224, y: 0.501, w: 0.08, h: 0.022 },
     focus: { x: 0.08, y: 0.05, w: 0.84, h: 0.9 },
     slots: [
       { id: "face-roller", x: 0.388, y: 0.635, w: 0.18, h: 0.17, rot: 40 },
@@ -106,7 +109,7 @@ const ROOMS: Record<SceneId, Scene> = {
 };
 
 // a place is only kept for a piece the site still shows
-const shown = new Set([...PRODUCTS, ...EXTRAS].map((p) => p.id).concat("night-edit"));
+const shown = new Set([...PRODUCTS, ...EXTRAS, ...NIGHTSTAND].map((p) => p.id).concat("night-edit"));
 const stocked = <T extends { slots: Slot[] }>(room: T): T => ({ ...room, slots: room.slots.filter((s) => shown.has(s.id)) });
 
 export const OVERVIEW = stocked(PLACES);

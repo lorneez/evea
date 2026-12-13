@@ -15,15 +15,20 @@ import { useCatalog } from "@/lib/settings";
 import { useShop } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
-const NAV = [
-  { href: "/shop", label: "shop" },
-  { href: "/collections", label: "collections" },
-  { href: "/ritual", label: "ritual" },
-  { href: "/about", label: "about" },
-  { href: "/quiz", label: "what’s best for me" },
-];
 /** the desktop bar splits around the centred name */
-const SIDES = [NAV.slice(0, 3), NAV.slice(3)];
+const SIDES = [
+  [
+    { href: "/shop", label: "shop" },
+    { href: "/nightstand", label: "the nightstand" },
+    { href: "/cart", label: "the vanity" },
+  ],
+  [
+    { href: "/about", label: "about" },
+    { href: "/quiz", label: "what’s best for me" },
+  ],
+];
+/** the phone menu also lists the pages the bar leaves to the footer */
+const MENU = [...SIDES.flat(), { href: "/collections", label: "collections" }, { href: "/ritual", label: "ritual" }, { href: "/news", label: "newsroom" }];
 
 const navLink =
   "relative whitespace-nowrap rounded-full px-4 py-2 text-[13px] text-charcoal-soft transition-colors duration-300 hover:text-burgundy aria-[current=page]:bg-white/70 aria-[current=page]:text-burgundy aria-[current=page]:shadow-[inset_0_1px_0_#fff,0_4px_12px_-6px_rgb(123_30_58/0.35)]";
@@ -175,7 +180,7 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
           </div>
           <SheetDescription className="sr-only">{t("site navigation")}</SheetDescription>
           <nav className="stagger mt-8 flex flex-col" aria-label={t("menu")}>
-            {[{ href: "/", label: "home" }, ...NAV, { href: "/cart", label: "your vanity" }, { href: "/news", label: "newsroom" }, { href: viewer ? "/account" : "/signin", label: viewer ? "your account" : "sign in" }].map((item, i) => (
+            {[{ href: "/", label: "home" }, ...MENU, { href: viewer ? "/account" : "/signin", label: viewer ? "your account" : "sign in" }].map((item, i) => (
               <SheetClose asChild key={item.href}>
                 <Link
                   href={item.href}

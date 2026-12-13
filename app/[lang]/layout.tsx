@@ -1,4 +1,4 @@
-import { isLocale, LOCALES } from "@/lib/i18n";
+import { isLocale, LOCALES, translate } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n-server";
 import { ConvexAuthNextjsServerProvider } from "@/lib/convex-auth";
 import { isPublic, SITE_URL } from "@/lib/site";
@@ -20,11 +20,12 @@ import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
 import "../globals.css";
 
-export function generateMetadata(): Metadata {
+export async function generateMetadata(): Promise<Metadata> {
+  const { dict } = await getI18n();
   return {
     metadataBase: new URL(SITE_URL),
-    title: { default: "evéa — the art of taking care.", template: "%s — evéa" },
-    description: "the night ritual — considered nighttime beauty maintenance.",
+    title: { default: translate(dict, "evéa — the art of taking care."), template: "%s — evéa" },
+    description: translate(dict, "the night ritual — considered nighttime beauty maintenance."),
     robots: isPublic() ? { index: true, follow: true } : { index: false, follow: false },
     other: { "color-scheme": "light" },
   };

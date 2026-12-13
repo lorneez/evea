@@ -6,19 +6,29 @@ import LanguageMenu from "@/components/language-menu";
 import Link from "@/components/link";
 import NewsletterForm from "@/components/newsletter-form";
 import { Button } from "@/components/ui/button";
+import { SHOW_PRICES } from "@/lib/data";
 import { useViewer } from "@/components/viewer";
 import Wordmark from "@/components/wordmark";
-import { FOOTER_COLUMNS, LEGAL_LINKS } from "@/lib/footer";
+import { FOOTER_COLUMNS } from "@/lib/footer";
+import { stripLocale } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
+import { usePathname } from "next/navigation";
 import { useCatalog } from "@/lib/settings";
 
 /** The sign-on bonus belongs to accounts; the letters need only an email. */
 function Join() {
   const t = useT();
+  // the nightstand has its own form for the same list
+  const listed = stripLocale(usePathname()) !== "/nightstand";
   const viewer = useViewer();
   const { discountPct, discountCode } = useCatalog();
 
+  // the account is only worth a panel of its own while it carries an offer
+  const offer = SHOW_PRICES;
+  if (!offer && !listed) return null;
   return (
-    <div id="join" className="glass grid scroll-mt-24 gap-10 rounded-[36px] p-8 sm:p-14 md:grid-cols-2 md:gap-16">
+    <div id="join" className={cn("glass scroll-mt-24 rounded-[36px] p-8 sm:p-14", offer && listed ? "grid gap-10 md:grid-cols-2 md:gap-16" : "mx-auto max-w-2xl text-center")}>
+      {offer && (
       <div>
         <p className="eyebrow">{t("your account")}</p>
         {viewer ? (
@@ -26,18 +36,20 @@ function Join() {
             <h2 className="h-card mt-4 max-w-md text-charcoal">
               {viewer.name ? t("welcome, {name}.", { name: viewer.name }) : t("welcome — you’re in.")}
             </h2>
-            <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-charcoal-soft">
-              {t("code {code} takes {pct}% off your bag, and it’s already applied.", { code: discountCode, pct: discountPct })}
-            </p>
+            {SHOW_PRICES && (
+              <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-charcoal-soft">
+                {t("code {code} takes {pct}% off your bag, and it’s already applied.", { code: discountCode, pct: discountPct })}
+              </p>
+            )}
             <Button asChild size="lg" className="mt-7">
               <Link href="/account">{t("your account")}</Link>
             </Button>
           </>
         ) : (
           <>
-            <h2 className="h-card mt-4 max-w-md text-charcoal">{t("take {pct}% off your first ritual.", { pct: discountPct })}</h2>
+            <h2 className="h-card mt-4 max-w-md text-charcoal">{SHOW_PRICES ? t("take {pct}% off your first ritual.", { pct: discountPct }) : t("a place of your own.")}</h2>
             <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-charcoal-soft">
-              {t("create an account with your email and a password. your welcome offer is applied when you sign in.")}
+              {t(SHOW_PRICES ? "create an account with your email and a password. your welcome offer is applied when you sign in." : "create an account with your email and a password.")}
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
               <Button asChild size="lg">
@@ -48,14 +60,19 @@ function Join() {
           </>
         )}
       </div>
-      <div className="border-t border-line pt-10 md:border-l md:border-t-0 md:pl-16 md:pt-0">
-        <p className="eyebrow">{t("the ritual edit")}</p>
-        <h2 className="h-card mt-4 text-charcoal">{t("a little care, in your inbox.")}</h2>
-        <p className="mb-7 mt-4 text-[15px] leading-relaxed text-charcoal-soft">
-          {t("join our list for collection updates, thoughtful rituals and news from evéa.")}
-        </p>
-        <NewsletterForm />
-      </div>
+      )}
+      {listed && (
+        <div className={offer ? "border-t border-line pt-10 md:border-l md:border-t-0 md:pl-16 md:pt-0" : undefined}>
+          <p className="eyebrow">{t("the ritual edit")}</p>
+          <h2 className="h-card mt-4 text-charcoal">{t("something lovely is coming.")}</h2>
+          <p className="mb-7 mt-4 text-[15px] leading-relaxed text-charcoal-soft">
+            {t("a note from evéa when The Night Ritual is ready to discover, with occasional updates from our world.")}
+          </p>
+          <div className="text-left">
+            <NewsletterForm />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -93,9 +110,6 @@ export default function SiteFooter() {
         <div className="relative border-t border-line py-6 text-xs text-charcoal-soft">
           <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
             <nav aria-label={t("legal")} className="flex flex-wrap justify-center gap-x-5 gap-y-1 md:justify-start">
-              {LEGAL_LINKS.map((l) => (
-                <Link key={l.href} href={l.href} className="link-u py-1.5 text-charcoal">{t(l.label)}</Link>
-              ))}
               <button type="button" onClick={openCookiePreferences} className="link-u py-1.5 text-burgundy">
                 {t("cookie preferences")}
               </button>
@@ -103,15 +117,15 @@ export default function SiteFooter() {
             <LanguageMenu locale={locale} label={t("language")} />
           </div>
           <div className="mt-4 flex flex-col items-center justify-between gap-2 text-center md:flex-row md:text-left">
-            <p>© {new Date().getFullYear()} {siteName}. {t("all rights reserved.")} {t("the art of taking care.")}</p>
+            <p>© {new Date().getFullYear()} {siteName}. {t("all rights reserved.")}</p>
             <div className="flex flex-wrap items-center justify-center gap-x-5">
-              <p>{t("prices and products are placeholders while the brand takes shape.")}</p>
+              <p>{t("products are design concepts while the brand takes shape.")}</p>
               <button
                 type="button"
                 onClick={() => window.dispatchEvent(new Event("open-control-panel"))}
-                className="link-u px-1 py-1.5 text-burgundy"
+                className="link-u px-1 py-1.5 text-burgundy sm:hidden"
               >
-                customize
+                {t("customize")}
               </button>
             </div>
           </div>

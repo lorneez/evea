@@ -42,7 +42,7 @@ export default function SharedVanity({ saved }: { saved: SavedLine[] }) {
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3 px-5">
         {lines.length > 0 && (
           <Button size="lg" onClick={addAll} disabled={added}>
-            {added ? t("added to your bag ✓") : t("add these to your bag")}
+            {added ? t("added to your vanity ✓") : t("add these to your vanity")}
           </Button>
         )}
         <Link href="/cart" className={buttonVariants({ variant: "outline" })}>

@@ -3,27 +3,14 @@
 import { useT } from "@/components/i18n";
 import Link from "@/components/link";
 import { ColorSwatches } from "@/components/color-swatches";
+import ProductAction from "@/components/product-action";
 import ProductDetail from "@/components/product-detail";
 import ProductPhoto from "@/components/product-photo";
-import { Button } from "@/components/ui/button";
-import { money, type Product } from "@/lib/data";
+import { money, priceLabel, SHOW_PRICES, type Product } from "@/lib/data";
 import { cn } from "@/lib/utils";
-import { useShop } from "@/lib/store";
-
-function useAdd(product: Product) {
-  const { addToBag, setBagOpen, justAdded } = useShop();
-  return {
-    added: justAdded === product.id,
-    add: () => {
-      addToBag(product);
-      window.setTimeout(() => setBagOpen(true), 350);
-    },
-  };
-}
 
 /** `bare` drops the glass pane, for a card that sits on its own paper. */
 export function ProductCard({ product, bare = false }: { product: Product; bare?: boolean }) {
-  const { added, add } = useAdd(product);
   const t = useT();
 
   return (
@@ -34,7 +21,7 @@ export function ProductCard({ product, bare = false }: { product: Product; bare?
           product={product}
           trigger={
             <button type="button" tabIndex={-1} aria-hidden="true" className={cn("zoom-frame block w-full", bare ? "rounded-[3px]" : "rounded-[18px]")}>
-              <ProductPhoto product={product} className="aspect-[4/5] w-full" />
+              <ProductPhoto product={product} className={cn("w-full", product.square ? "aspect-square" : "aspect-[4/5]")} />
             </button>
           }
         />
@@ -53,15 +40,8 @@ export function ProductCard({ product, bare = false }: { product: Product; bare?
         <p className="mt-1 text-[14px] leading-relaxed text-charcoal-soft">{t(product.blurb)}</p>
         <ColorSwatches product={product} className="mt-2 -ml-1.5" />
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 pt-3">
-          <p className="text-[14px] tabular-nums text-charcoal">{t(money(product.price))}</p>
-          <button
-            type="button"
-            onClick={add}
-            aria-label={t("add {name} to bag", { name: t(product.name) })}
-            className="link-u py-2 text-[13px] text-burgundy"
-          >
-            {added ? t("added ✓") : t("add to bag")}
-          </button>
+          <p className="text-[13px] tabular-nums text-charcoal-soft">{t(priceLabel(product))}</p>
+          <ProductAction product={product} variant="link" />
         </div>
       </div>
     </article>
@@ -69,7 +49,6 @@ export function ProductCard({ product, bare = false }: { product: Product; bare?
 }
 
 export function ProductRow({ product }: { product: Product }) {
-  const { added, add } = useAdd(product);
   const t = useT();
   return (
     <article className="glass grid overflow-hidden rounded-[32px] sm:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
@@ -82,17 +61,15 @@ export function ProductRow({ product }: { product: Product }) {
         <p className="mt-4 max-w-md text-[15px] leading-relaxed text-charcoal-soft">{t(product.detail)}</p>
         <ColorSwatches product={product} className="mt-4 -ml-1.5" />
         <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-4">
-          <p className="text-[20px] font-medium tabular-nums text-charcoal">
-            {t(money(product.price))}
-            {product.compareAt && (
+          <p className="text-[15px] tabular-nums text-charcoal">
+            {t(priceLabel(product))}
+            {SHOW_PRICES && product.compareAt && (
               <span className="ml-2 text-[15px] font-normal text-charcoal-soft line-through">
                 {money(product.compareAt)}
               </span>
             )}
           </p>
-          <Button size="lg" onClick={add}>
-            {added ? t("added to your bag ✓") : t("add to bag")}
-          </Button>
+          <ProductAction product={product} />
           <Link href="/quiz" className="link-u py-2 text-sm text-burgundy">
             {t("not sure? take the quiz")}
           </Link>

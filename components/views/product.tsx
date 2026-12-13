@@ -5,18 +5,18 @@ import { ColorSwatches } from "@/components/color-swatches";
 import ConceptNote from "@/components/concept-note";
 import { useT } from "@/components/i18n";
 import Link from "@/components/link";
+import ProductAction from "@/components/product-action";
 import ProductPhoto from "@/components/product-photo";
 import StoryCard, { type Story } from "@/components/story-card";
-import { Button } from "@/components/ui/button";
 import { track } from "@/lib/analytics";
-import { money } from "@/lib/data";
+import { priceLabel } from "@/lib/data";
 import { useCatalog } from "@/lib/settings";
 import { useShop } from "@/lib/store";
 
 export default function ProductView({ id, stories }: { id: string; stories: Story[] }) {
   const t = useT();
   const { byId } = useCatalog();
-  const { addToBag, setBagOpen, justAdded, picked } = useShop();
+  const { picked } = useShop();
   const [view, setView] = useState(0);
   const product = byId(id)!;
   const shade = picked[product.id] ?? product.colors?.[0];
@@ -74,17 +74,10 @@ export default function ProductView({ id, stories }: { id: string; stories: Stor
           <p className="lead mt-3">{t(product.blurb)}</p>
           <p className="mt-6 border-t border-line pt-6 text-[15px] leading-relaxed text-charcoal-soft">{t(product.detail)}</p>
           <ColorSwatches product={product} className="-ml-1.5 mt-6" />
-          <div className="mt-8 flex items-center justify-between gap-5">
-            <p className="font-display text-[32px] leading-none text-charcoal tabular-nums">{t(money(product.price))}</p>
-            <Button
-              size="lg"
-              onClick={() => {
-                addToBag(product);
-                setBagOpen(true);
-              }}
-            >
-              {justAdded === product.id ? t("added to your bag ✓") : t("add to bag")}
-            </Button>
+          {product.note && <p className="mt-5 text-[13px] leading-relaxed text-charcoal-soft">{t(product.note)}</p>}
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-5">
+            <p className="text-[14px] text-charcoal tabular-nums">{t(priceLabel(product))}</p>
+            <ProductAction product={product} />
           </div>
           <ConceptNote className="mt-6" />
         </div>

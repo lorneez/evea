@@ -5,11 +5,11 @@ import { ColorSwatches } from "@/components/color-swatches";
 import ConceptNote from "@/components/concept-note";
 import Link from "@/components/link";
 import { useT } from "@/components/i18n";
+import ProductAction from "@/components/product-action";
 import ProductPhoto from "@/components/product-photo";
-import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { track } from "@/lib/analytics";
-import { money, type Product } from "@/lib/data";
+import { priceLabel, type Product } from "@/lib/data";
 import { useShop } from "@/lib/store";
 
 /**
@@ -19,7 +19,7 @@ import { useShop } from "@/lib/store";
  */
 export default function ProductDetail({ product, trigger }: { product: Product; trigger: ReactNode }) {
   const t = useT();
-  const { addToBag, setBagOpen, justAdded, picked } = useShop();
+  const { setBagOpen, picked } = useShop();
   const [open, setOpen] = useState(false);
   const [view, setView] = useState(0);
   const shade = picked[product.id] ?? product.colors?.[0];
@@ -45,12 +45,12 @@ export default function ProductDetail({ product, trigger }: { product: Product; 
           <div className="relative shrink-0">
             {/* eslint-disable-next-line @next/next/no-img-element -- served from public/ */}
             <img
-              src={shots[view]}
+              src={shots[view] ?? shots[0]}
               alt={t(product.name)}
               // a styled scene is wide, so it is shown whole rather than cropped to the frame
-              className={`aspect-[4/3] w-full sm:aspect-square ${/[/-]scene\.jpg$/.test(shots[view]) ? "bg-[#e6d6c8] object-contain" : "object-cover"}`}
+              className={`aspect-[4/3] w-full sm:aspect-square ${/[/-]scene\.jpg$/.test(shots[view] ?? "") ? "bg-[#e6d6c8] object-contain" : "object-cover"}`}
             />
-            <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2">
+            <div className={`absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2 ${shots.length < 2 ? "hidden" : ""}`}>
               {shots.map((src, i) => (
                 <button
                   key={src}
@@ -77,25 +77,23 @@ export default function ProductDetail({ product, trigger }: { product: Product; 
             {t(product.detail)}
           </SheetDescription>
           <ColorSwatches product={product} className="mt-5 -ml-1.5" />
+          {product.note && <p className="mt-4 text-[13px] leading-relaxed text-charcoal-soft">{t(product.note)}</p>}
           <ConceptNote className="mt-4" />
           {!product.id.includes("collection") && product.id !== "night-edit" && (
             <Link href={`/shop/${product.id}`} className="link-u mt-3 w-fit py-1 text-[13px] text-burgundy">
               {t("see the full page")} →
             </Link>
           )}
-          <div className="mt-8 flex items-center justify-between gap-5">
-            <p className="font-display text-[28px] leading-none text-charcoal tabular-nums">{t(money(product.price))}</p>
-            <Button
-              size="lg"
-              onClick={() => {
-                addToBag(product);
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-5">
+            <p className="text-[14px] text-charcoal tabular-nums">{t(priceLabel(product))}</p>
+            <ProductAction
+              product={product}
+              onDone={() => {
                 setOpen(false);
                 // after the panel has left, so focus returns to the card first
                 window.setTimeout(() => setBagOpen(true), 400);
               }}
-            >
-              {justAdded === product.id ? t("added to your bag ✓") : t("add to bag")}
-            </Button>
+            />
           </div>
         </div>
       </SheetContent>

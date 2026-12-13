@@ -9,10 +9,10 @@ import { Input } from "@/components/ui/input";
 import { api } from "@/convex/_generated/api";
 import { track } from "@/lib/analytics";
 
-const CONSENT = "By selecting Subscribe, you ask to receive marketing emails from evéa. Unsubscribe anytime.";
+const CONSENT = "By selecting Join the list, you ask to receive marketing emails from evéa, including news of The Night Ritual. Unsubscribe at any time.";
 
 /** Email-only newsletter signup, stored in Convex with the wording agreed to. */
-export default function NewsletterForm({ source = "footer" }: { source?: string }) {
+export default function NewsletterForm({ source = "footer", idSuffix = source }: { source?: string; idSuffix?: string }) {
   const t = useT();
   const locale = useLocale();
   const join = useMutation(api.signups.join);
@@ -20,7 +20,7 @@ export default function NewsletterForm({ source = "footer" }: { source?: string 
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
-  const id = `news-email-${source}`;
+  const id = `news-email-${idSuffix}`;
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -67,7 +67,7 @@ export default function NewsletterForm({ source = "footer" }: { source?: string 
           className="sm:flex-1"
         />
         <Button type="submit" size="lg" variant="secondary" disabled={busy} className="shrink-0">
-          {busy ? t("joining…") : t("subscribe")}
+          {busy ? t("joining…") : t("join the list")}
         </Button>
       </div>
       {error && <p id={`${id}-error`} role="alert" className="mt-3 text-sm text-raspberry">{t(error)}</p>}

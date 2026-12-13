@@ -379,5 +379,7 @@
 "{price} per piece": "1点あたり {price}",
 "정, quietness; 현, light.": "정は静けさ、현は光。",
 "free U.S. shipping on orders over ${n}": "${n}を超えるご注文は米国内送料無料",
-"your order ships free within the U.S.": "このご注文は米国内送料無料です。"
+"your order ships free within the U.S.": "このご注文は米国内送料無料です。",
+"your complimentary mini compact is included.": "無料のミニコンパクトが付いています。",
+"orders of ${n} or more come with a complimentary mini compact.": "${n}以上のご注文で、ミニコンパクトを無料でお付けします。"
 }

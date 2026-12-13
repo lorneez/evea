@@ -375,5 +375,7 @@
 "{price} per piece": "{price} pro teil",
 "정, quietness; 현, light.": "정, stille; 현, licht.",
 "free U.S. shipping on orders over ${n}": "kostenloser Versand in den USA ab über ${n} Bestellwert",
-"your order ships free within the U.S.": "deine Bestellung wird innerhalb der USA kostenlos versendet."
+"your order ships free within the U.S.": "deine Bestellung wird innerhalb der USA kostenlos versendet.",
+"your complimentary mini compact is included.": "deine gratis Mini-Dose ist dabei.",
+"orders of ${n} or more come with a complimentary mini compact.": "Bestellungen ab ${n} enthalten eine gratis Mini-Dose."
 }

@@ -102,12 +102,10 @@ export type ExtraProduct = Product & { art: string; place: "top" | "deep" | "she
 /** Views in the product panel for pieces with full photographs: on marble, the
  *  styled scene where there is one, then on a plain backdrop. */
 const PHOTOGRAPHS = ["serum", "eye-cream", "hand-cream", "hand-mirror", "face-roller", "lip-liner", "scrunchies", "sheet-masks", "cheek-balm", "cleanser", "eye-patches"];
-export const SCENES = ["cleanser", "serum", "sheet-masks", "eye-patches", "hand-cream", "face-roller", "scrunchies", "hand-mirror", "lip-liner"];
-/** pieces whose only styled photograph is a small upright one: shown in the closer look */
-const UPRIGHT = ["cheek-balm"];
+export const SCENES = ["cleanser", "sheet-masks", "eye-patches", "cheek-balm", "hand-cream", "face-roller", "scrunchies", "hand-mirror", "lip-liner"];
 const gallery = (id: string) =>
   PHOTOGRAPHS.includes(id)
-    ? [`/products/${id}.jpg`, ...([...SCENES, ...UPRIGHT].includes(id) ? [`/products/${id}/scene.jpg`] : []), `/products/${id}/plain.jpg`]
+    ? [`/products/${id}.jpg`, ...(SCENES.includes(id) ? [`/products/${id}/scene.jpg`] : []), `/products/${id}/plain.jpg`]
     : undefined;
 
 const x = (
@@ -248,6 +246,9 @@ export const WELCOME_CODE = "EVEA10";
 
 /** Free U.S. shipping applies to orders over this many dollars. */
 export const FREE_SHIPPING_OVER = 50;
+
+/** Orders of this many dollars or more come with a complimentary mini compact. */
+export const GIFT_OVER = 55;
 
 export const DEFAULT_SITE = {
   siteName: "evéa",

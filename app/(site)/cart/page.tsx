@@ -10,6 +10,7 @@ import SharedVanity from "@/components/vanity/shared-vanity";
 import Vanity from "@/components/vanity/vanity";
 import { Button } from "@/components/ui/button";
 import { decodeShare, SHARE_PARAM } from "@/lib/bag";
+import GiftNote from "@/components/gift-note";
 import { COLORS, FREE_SHIPPING_OVER, money } from "@/lib/data";
 import { useCatalog } from "@/lib/settings";
 import { useShop } from "@/lib/store";
@@ -206,6 +207,7 @@ function OwnVanity() {
                     {total > FREE_SHIPPING_OVER && (
                       <p className="mt-2 text-[13px] text-burgundy">{t("your order ships free within the U.S.")}</p>
                     )}
+                    <GiftNote total={total} />
 
                     <Button
                       className="mt-6 w-full"

@@ -378,5 +378,7 @@
 "{price} per piece": "{price} mỗi món",
 "정, quietness; 현, light.": "정, tĩnh lặng; 현, ánh sáng.",
 "free U.S. shipping on orders over ${n}": "miễn phí vận chuyển tại Mỹ cho đơn hàng trên ${n}",
-"your order ships free within the U.S.": "đơn hàng của bạn được miễn phí vận chuyển trong nước Mỹ."
+"your order ships free within the U.S.": "đơn hàng của bạn được miễn phí vận chuyển trong nước Mỹ.",
+"your complimentary mini compact is included.": "hộp phấn mini tặng kèm đã có trong đơn của bạn.",
+"orders of ${n} or more come with a complimentary mini compact.": "đơn từ ${n} được tặng kèm một hộp phấn mini."
 }

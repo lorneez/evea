@@ -151,7 +151,6 @@ const SINGLES = [
   ["scrunchies", 1150, "mirror", { width: 440, height: 430 }],
   ["serum", 1260, left(0.33), { width: 300, height: 470 }],
   ["eye-cream", 1024, left(0.25), { width: 440, height: 430 }],
-  ["hand-cream", 1300, left(0.3), { width: 300, height: 470 }],
   ["hand-mirror", 1340, left(0.3), { width: 340, height: 470 }],
   ["face-roller", 1450, "mirror", { width: 300, height: 470 }],
 ];
@@ -179,6 +178,7 @@ async function placed(id, box, plainBox) {
   mkdirSync(`public/products/${id}/`, { recursive: true });
   await (await plain(`public/vanity/${id}.png`, plainBox)).toFile(`public/products/${id}/plain.jpg`);
 }
+await placed("hand-cream", { width: 640, height: 900 }, { width: 300, height: 470 });
 await placed("cleanser", { width: 700, height: 840 }, { width: 300, height: 470 });
 await placed("cheek-balm", { width: 700, height: 800 }, { width: 380, height: 450 });
 await placed("eye-patches", { width: 760, height: 800 }, { width: 400, height: 450 });
@@ -186,11 +186,8 @@ await placed("eye-patches", { width: 760, height: 800 }, { width: 400, height: 4
 await placed("lip-liner", { width: 900, height: 700 }, { width: 500, height: 430 });
 await placed("sheet-masks", { width: 860, height: 800 }, { width: 500, height: 450 });
 
-// styled scenes not already written with the singles; the cheek balm's is a small tile
-for (const id of ["lip-liner", "cleanser", "sheet-masks", "eye-patches", "scrunchies", "cheek-balm"]) {
-  const scene = sharp(`art-source/${id}-scene.webp`);
-  await (id === "cheek-balm" ? scene.resize({ width: 900 }).sharpen({ sigma: 0.6 }) : scene.resize({ width: 1400 }))
-    .jpeg({ quality: 86 })
-    .toFile(`public/products/${id}/scene.jpg`);
+// styled scenes not already written with the singles
+for (const id of ["lip-liner", "cleanser", "sheet-masks", "eye-patches", "scrunchies", "cheek-balm", "hand-cream"]) {
+  await sharp(`art-source/${id}-scene.webp`).resize({ width: 1400 }).jpeg({ quality: 86 }).toFile(`public/products/${id}/scene.jpg`);
 }
 console.log("product pictures written");

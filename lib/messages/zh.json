@@ -379,5 +379,7 @@
 "{price} per piece": "每件 {price}",
 "정, quietness; 현, light.": "정，静；현，光。",
 "free U.S. shipping on orders over ${n}": "订单超过 ${n}，美国境内免运费",
-"your order ships free within the U.S.": "您的订单在美国境内免运费。"
+"your order ships free within the U.S.": "您的订单在美国境内免运费。",
+"your complimentary mini compact is included.": "已附赠迷你粉盒。",
+"orders of ${n} or more come with a complimentary mini compact.": "订单满 ${n} 即赠迷你粉盒。"
 }

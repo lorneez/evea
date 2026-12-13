@@ -29,7 +29,7 @@ export default function ShopPage() {
         eyebrow="shop"
         title="the night ritual,"
         accent="and what goes with it."
-        image={{ src: "/products/serum/scene.jpg", alt: "night serum" }}
+        image={{ src: "/products/serum.jpg", alt: "night serum" }}
       >
         nothing extra. each piece earns its place in the evening — and only in the evening.
       </PageHero>

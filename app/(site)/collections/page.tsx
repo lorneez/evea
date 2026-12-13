@@ -7,7 +7,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { CIRCLE, money, PRODUCTS, type Collection } from "@/lib/data";
+import { CIRCLE, money, type Collection } from "@/lib/data";
 import { useCatalog } from "@/lib/settings";
 import { useShop } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -24,14 +24,15 @@ function CollectionCard({
   added: boolean;
 }) {
   const t = useT();
+  const { byId } = useCatalog();
   const dollars = c.compareAt - c.price;
   const pct = Math.round((dollars / c.compareAt) * 100);
   return (
     <article
       className={cn(
-        "relative flex h-full flex-col overflow-hidden rounded-md p-7 sm:p-9",
+        "lift relative flex h-full flex-col overflow-hidden rounded-lg p-6 sm:p-9",
         featured
-          ? "bg-burgundy text-ivory shadow-lift"
+          ? "lacquer text-ivory shadow-lift"
           : "paper"
       )}
     >
@@ -46,19 +47,17 @@ function CollectionCard({
           </span>
         </p>
       </div>
-      <div className={cn("mt-6 flex h-32 items-end justify-center gap-3 rounded-sm px-4 pb-4 pt-3", featured ? "bg-ivory" : "bg-ivory-deep/70")}>
-        {PRODUCTS.filter((piece) => c.pieces.includes(piece.id)).map((piece) => (
-          <img
-            key={piece.id}
-            src={`/vanity/${piece.id}.png`}
-            alt={t(piece.name)}
-            className={cn(
-              "min-w-0 object-contain drop-shadow-[0_10px_8px_rgba(48,43,44,0.25)]",
-              piece.id === "no-001" ? "h-8 w-24 -rotate-45 self-center" : "h-full max-w-[24%]"
-            )}
-          />
-        ))}
-      </div>
+      {/* every piece the same size; shorter sets sit centred */}
+      <ul className="mt-6 flex justify-center gap-3">
+        {c.pieces.map((id) => {
+          const piece = byId(id);
+          return piece?.photo ? (
+            <li key={id} className="w-[calc(25%-9px)]">
+              <img src={piece.photo} alt={t(piece.name)} className="aspect-square w-full rounded-lg object-cover" />
+            </li>
+          ) : null;
+        })}
+      </ul>
       <p className={cn("mt-5 font-subhead text-[21px] leading-snug", featured ? "text-ivory/85" : "text-charcoal-soft")}>
         {t(c.blurb)}
       </p>
@@ -122,7 +121,7 @@ export default function CollectionsPage() {
 
   return (
     <>
-      <PageHero eyebrow="collections" title="the ritual," accent="at every scale.">
+      <PageHero eyebrow="collections" title="the ritual," accent="at every scale." image={{ src: "/products/travel-case.jpg", alt: "night ritual travel case" }}>
         {t("every collection lists exactly what’s inside, what it would cost separately, and what you save. no bundles hiding filler.")}
       </PageHero>
 

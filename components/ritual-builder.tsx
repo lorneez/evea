@@ -90,14 +90,12 @@ export default function RitualBuilder() {
               onClick={() => toggle(p.id)}
               aria-pressed={on}
               className={cn(
-                "group relative overflow-hidden rounded-md border p-3 text-left transition-colors duration-300",
-                on
-                  ? "border-burgundy bg-paper shadow-soft"
-                  : "border-line hover:border-rose-deep"
+                "glass lift group relative overflow-hidden rounded-lg p-3 text-left",
+                on && "ring-2 ring-burgundy"
               )}
             >
-              <span className="zoom-frame block rounded-sm">
-                <ProductPhoto product={p} className="aspect-[4/3] w-full" />
+              <span className="zoom-frame block overflow-hidden rounded-[12px]">
+                <ProductPhoto product={p} className="aspect-square w-full" />
               </span>
               <span className="mt-4 flex items-baseline justify-between gap-2 px-2">
                 <span className="font-subhead text-[24px] leading-tight text-charcoal lowercase">
@@ -111,7 +109,7 @@ export default function RitualBuilder() {
               <span
                 aria-hidden="true"
                 className={cn(
-                  "absolute right-6 top-6 flex size-7 items-center justify-center rounded-sm text-[13px] font-semibold shadow-sm transition-all duration-500 ease-[var(--ease-spring)]",
+                  "absolute right-6 top-6 flex size-7 items-center justify-center rounded-full text-[13px] font-semibold shadow-sm transition-all duration-500 ease-[var(--ease-spring)]",
                   on ? "scale-100 bg-burgundy text-ivory" : "scale-90 bg-paper text-charcoal-soft"
                 )}
               >

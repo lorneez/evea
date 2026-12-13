@@ -15,7 +15,7 @@ export const buttonVariants = cva(
         outline: "glass sheen-hover text-burgundy hover:-translate-y-px",
         ghost: "text-burgundy hover:bg-burgundy/[0.06]",
         dark: "bg-charcoal text-ivory hover:bg-burgundy-deep",
-        light: "glass sheen-hover text-burgundy hover:-translate-y-px",
+        light: "sheen-hover bg-ivory text-burgundy shadow-soft hover:-translate-y-px hover:bg-white",
         link: "h-auto rounded-none p-0 text-burgundy underline decoration-burgundy/30 underline-offset-[6px] hover:decoration-burgundy",
       },
       size: {

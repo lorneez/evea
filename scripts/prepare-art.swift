@@ -162,15 +162,20 @@ func shot(_ file: String, _ color: String) -> CIImage {
   let s = max(1, 800 / max(i.extent.width, i.extent.height))
   return atOrigin(i.transformed(by: .init(scaleX: s, y: s), highQualityDownsample: true))
 }
+/// the mask's and the case's sources are already cut out: only trim those
+func lift(_ file: String, _ color: String) throws -> CIImage {
+  let i = shot(file, color)
+  return file == "sleep-mask" || file == "travel-case" ? trim(i, expecting: i.extent.size) : try cutout(i)
+}
 var cuts: [String: CIImage] = [:]
 for (id, file) in photos {
-  cuts[id] = try cutout(shot(file, "burgundy"))
+  cuts[id] = try lift(file, "burgundy")
   try emit(id, cuts[id]!)
 }
 // the other colors, on the same canvas size as the burgundy one
 for (id, file) in photos {
-  for name in ["ivory", "rose"] {
-    let cut = fit(try cutout(shot(file, name)), 800)
+  for name in ["ivory", "rose"] + (file == "sleep-mask" ? ["charcoal"] : []) {
+    let cut = fit(try lift(file, name), 800)
     let w = CGFloat(manifest[id]!["w"]!), h = CGFloat(manifest[id]!["h"]!)
     let base = fit(cuts[id]!, 800).extent
     let sized = cut.transformed(by: .init(scaleX: base.width / cut.extent.width, y: base.height / cut.extent.height), highQualityDownsample: true)
@@ -198,7 +203,7 @@ let ids = ["cuticle-oil", "lip-liner", "cheek-balm", "scrunchies", "eye-patches"
 for id in ids {
   guard let img = source(id) else { print("MISSING", id); continue }
   // these sources are already cut out by hand: only trim them
-  var cut = id == "lip-liner" || id == "eye-patches" ? trim(img, expecting: img.extent.size) : try cutout(img)
+  var cut = id == "lip-liner" || id == "eye-patches" || id == "gua-sha" || id == "face-mist" ? trim(img, expecting: img.extent.size) : try cutout(img)
   if id == "hand-mirror" {
     // the box is a plain upright shape: fill inside its own outline
     let handler = VNImageRequestHandler(ciImage: img)
@@ -218,11 +223,11 @@ for id in ids {
 
 // the three newer pieces. Their own file wins; otherwise a stand-in is lifted
 // from the pictures we have.
-if let own = find("beauty-box") { try emit("beauty-box", try cutout(own)) }
+if let own = find("beauty-box") { try emit("beauty-box", trim(own, expecting: own.extent.size)) }
 else if let v = load("art-source/standins/scene-vanity.png") { try emit("beauty-box", try cutout(crop(v, 362, 360, 172, 102))) }
 if let own = find("cotton-towel") { try emit("cotton-towel", try cutout(own)) }
 else if let s = sheet { try emit("cotton-towel", atOrigin(crop(s, 1101, 135, 80, 49))) }
-if let own = find("drawer-organizer") { try emit("drawer-organizer", try cutout(own)) }
+if let own = find("drawer-organizer") { try emit("drawer-organizer", trim(own, expecting: own.extent.size)) }
 else if let s = sheet { try emit("drawer-organizer", atOrigin(crop(s, 372, 103, 303, 229))) }
 
 /// the box and towel are sold separately, so the stand-in pictures must not

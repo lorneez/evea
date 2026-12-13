@@ -39,7 +39,7 @@ export default function ProductDetail({ product, trigger }: { product: Product; 
               src={shots[view]}
               alt={t(product.name)}
               // a styled scene is wide, so it is shown whole rather than cropped to the frame
-              className={`aspect-[4/3] w-full sm:aspect-square ${shots[view].endsWith("/scene.jpg") ? "bg-[#e6d6c8] object-contain" : "object-cover"}`}
+              className={`aspect-[4/3] w-full sm:aspect-square ${/[/-]scene\.jpg$/.test(shots[view]) ? "bg-[#e6d6c8] object-contain" : "object-cover"}`}
             />
             <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2">
               {shots.map((src, i) => (

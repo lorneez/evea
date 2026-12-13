@@ -3,49 +3,9 @@
 import { existsSync, mkdirSync } from "node:fs";
 import sharp from "sharp";
 
-const SRC = "art-source/sleep-mask/";
-const OUT = "public/products/sleep-mask/";
-mkdirSync(OUT, { recursive: true });
-
-const W = 560;
-const H = 367;
-// a 4:5 card with room all round: the mask stays whole in square, wide and tall frames
+// a 4:5 card for the plain-backdrop views
 const CW = 640;
 const CH = 800;
-const LEFT = (CW - W) / 2;
-const TOP = (CH - H) / 2;
-
-/** carry the backdrop on around the photograph, with no visible edge */
-async function framed(file) {
-  const shot = await sharp(file).resize(W, H).removeAlpha().png().toBuffer();
-  // behind: the photograph's own outer pixels, run outwards and softened away
-  const spread = await sharp(shot)
-    .extend({ top: Math.floor(TOP), bottom: Math.ceil(TOP), left: LEFT, right: LEFT, extendWith: "copy" })
-    .png()
-    .toBuffer();
-  const back = await sharp(spread).blur(38).png().toBuffer();
-  // in front: the photograph, its rim fading into that
-  const F = 34;
-  const feather = await sharp(
-    Buffer.from(
-      `<svg width="${W}" height="${H}"><rect x="${F}" y="${F}" width="${W - 2 * F}" height="${H - 2 * F}" rx="${F}" fill="#fff"/></svg>`
-    )
-  )
-    .blur(F / 2.2)
-    .png()
-    .toBuffer();
-  const soft = await sharp(shot).ensureAlpha().composite([{ input: feather, blend: "dest-in" }]).png().toBuffer();
-  return sharp(back).composite([{ input: soft, left: LEFT, top: Math.floor(TOP) }]).jpeg({ quality: 90 });
-}
-
-for (const color of ["burgundy", "ivory", "rose"]) {
-  await (await framed(SRC + color + "-angle.webp")).toFile(OUT + color + ".jpg");
-  await (await framed(SRC + color + "-front.webp")).toFile(`${OUT}${color}-front.jpg`);
-  // a close-up is meant to fill its frame
-  await sharp(SRC + color + "-detail.webp").jpeg({ quality: 90 }).toFile(`${OUT}${color}-detail.jpg`);
-}
-// the default picture used by the collections and the ritual pages
-await (await framed(SRC + "burgundy-angle.webp")).toFile("public/products/sleep-mask.jpg");
 
 /** a square of marble from the clean patch */
 async function carry(file, side, region) {
@@ -125,7 +85,6 @@ async function plain(cutout, box) {
 const PIECES = [
   ["lip-treatment", 268, right(0.2), "no-001", { width: 420, height: 430 }],
   ["moisturizer", 232, right(0.14), "moisturizer", { width: 430, height: 430 }],
-  ["travel-case", 252, right(0.028), "travel-case", { width: 480, height: 430 }],
 ];
 for (const [id, side, clean, key, box] of PIECES) {
   const out = `public/products/${id}/`;
@@ -163,9 +122,9 @@ for (const [id, side, clean, box] of SINGLES) {
 }
 // Some pieces have no marble photograph that can be made square. Their cards stand
 // the lifted piece on a bare stretch of her marble.
-async function placed(id, box, plainBox) {
-  const stone = await carry("art-source/hand-mirror.webp", 1200, { left: 0, top: 0, width: 520, height: 1003 });
-  const piece = await sharp(`public/vanity/${id}.png`).trim().resize({ ...box, fit: "inside" }).png().toBuffer();
+async function stand(cut, box, out) {
+  const stone = await carry("art-source/hand-mirror.webp", 1200, { left: 0, top: 0, width: 470, height: 1003 });
+  const piece = await sharp(cut).trim().resize({ ...box, fit: "inside" }).png().toBuffer();
   const { width, height } = await sharp(piece).metadata();
   const at = { left: Math.round((1200 - width) / 2), top: Math.round((1200 - height) / 2) };
   const alpha = await sharp(piece).extractChannel("alpha").linear(0.35, 0).toBuffer();
@@ -174,11 +133,15 @@ async function placed(id, box, plainBox) {
   await sharp(stone)
     .composite([{ input: cast, left: at.left - 28, top: at.top - 22 }, { input: piece, ...at }])
     .jpeg({ quality: 90 })
-    .toFile(`public/products/${id}.jpg`);
+    .toFile(out);
+}
+async function placed(id, box, plainBox) {
+  await stand(`public/vanity/${id}.png`, box, `public/products/${id}.jpg`);
   mkdirSync(`public/products/${id}/`, { recursive: true });
   await (await plain(`public/vanity/${id}.png`, plainBox)).toFile(`public/products/${id}/plain.jpg`);
 }
 await placed("hand-cream", { width: 640, height: 900 }, { width: 300, height: 470 });
+await placed("gua-sha", { width: 600, height: 640 }, { width: 340, height: 420 });
 await placed("cleanser", { width: 700, height: 840 }, { width: 300, height: 470 });
 await placed("cheek-balm", { width: 700, height: 800 }, { width: 380, height: 450 });
 await placed("eye-patches", { width: 760, height: 800 }, { width: 400, height: 450 });
@@ -190,4 +153,23 @@ await placed("sheet-masks", { width: 860, height: 800 }, { width: 500, height: 4
 for (const id of ["lip-liner", "cleanser", "sheet-masks", "eye-patches", "scrunchies", "cheek-balm", "hand-cream"]) {
   await sharp(`art-source/${id}-scene.webp`).resize({ width: 1400 }).jpeg({ quality: 86 }).toFile(`public/products/${id}/scene.jpg`);
 }
+// the sleep mask and the travel case: each color on her marble, then her styled
+// photograph of it, then the plain backdrop
+for (const [id, colors, box, plainBox] of [
+  ["sleep-mask", ["burgundy", "ivory", "rose", "charcoal"], { width: 920, height: 700 }, { width: 500, height: 430 }],
+  ["travel-case", ["burgundy", "ivory", "rose"], { width: 860, height: 800 }, { width: 480, height: 430 }],
+]) {
+  const out = `public/products/${id}/`;
+  mkdirSync(out, { recursive: true });
+  for (const color of colors) {
+    const cut = `public/vanity/${id}${color === "burgundy" ? "" : "--" + color}.png`;
+    await stand(cut, box, `${out}${color}.jpg`);
+    await (await plain(cut, plainBox)).toFile(`${out}${color}-plain.jpg`);
+    await sharp(`art-source/${id}/${color}-scene.webp`).jpeg({ quality: 86 }).toFile(`${out}${color}-scene.jpg`);
+  }
+  await stand(`public/vanity/${id}.png`, box, `public/products/${id}.jpg`);
+}
+await placed("face-mist", { width: 500, height: 780 }, { width: 300, height: 470 });
+await placed("beauty-box", { width: 820, height: 700 }, { width: 460, height: 430 });
+await placed("drawer-organizer", { width: 860, height: 760 }, { width: 480, height: 430 });
 console.log("product pictures written");

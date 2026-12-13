@@ -381,5 +381,6 @@
 "free U.S. shipping on orders over ${n}": "${n} 초과 주문 시 미국 내 무료 배송",
 "your order ships free within the U.S.": "이 주문은 미국 내 무료 배송입니다.",
 "your complimentary mini compact is included.": "무료 미니 콤팩트가 함께 담겼어요.",
-"orders of ${n} or more come with a complimentary mini compact.": "${n} 이상 주문하시면 미니 콤팩트를 무료로 드려요."
+"orders of ${n} or more come with a complimentary mini compact.": "${n} 이상 주문하시면 미니 콤팩트를 무료로 드려요.",
+"add ${n} more for a complimentary mini compact.": "${n}만 더 담으면 미니 콤팩트를 무료로 드려요."
 }

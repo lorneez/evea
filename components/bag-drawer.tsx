@@ -155,7 +155,7 @@ export default function BagDrawer() {
               {total > FREE_SHIPPING_OVER && (
                 <p className="mt-2 text-[13px] text-burgundy">{t("your order ships free within the U.S.")}</p>
               )}
-              <GiftNote total={total} />
+              <GiftNote total={total} className="mt-3" />
               <Button className="mt-5 w-full" size="lg" onClick={() => setCheckoutNote(true)}>
                 {t("checkout")}
               </Button>

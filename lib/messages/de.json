@@ -377,5 +377,6 @@
 "free U.S. shipping on orders over ${n}": "kostenloser Versand in den USA ab über ${n} Bestellwert",
 "your order ships free within the U.S.": "deine Bestellung wird innerhalb der USA kostenlos versendet.",
 "your complimentary mini compact is included.": "deine gratis Mini-Dose ist dabei.",
-"orders of ${n} or more come with a complimentary mini compact.": "Bestellungen ab ${n} enthalten eine gratis Mini-Dose."
+"orders of ${n} or more come with a complimentary mini compact.": "Bestellungen ab ${n} enthalten eine gratis Mini-Dose.",
+"add ${n} more for a complimentary mini compact.": "noch ${n} bis zu deiner gratis Mini-Dose."
 }

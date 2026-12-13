@@ -377,5 +377,6 @@
 "free U.S. shipping on orders over ${n}": "envío gratis en EE. UU. en pedidos de más de ${n}",
 "your order ships free within the U.S.": "tu pedido se envía gratis dentro de EE. UU.",
 "your complimentary mini compact is included.": "tu mini compacto de cortesía está incluido.",
-"orders of ${n} or more come with a complimentary mini compact.": "los pedidos de ${n} o más incluyen un mini compacto de cortesía."
+"orders of ${n} or more come with a complimentary mini compact.": "los pedidos de ${n} o más incluyen un mini compacto de cortesía.",
+"add ${n} more for a complimentary mini compact.": "añade ${n} más y recibe un mini compacto de cortesía."
 }

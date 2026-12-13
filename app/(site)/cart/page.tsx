@@ -106,6 +106,8 @@ function OwnVanity() {
             </span>
           </button>
 
+          <GiftNote total={total} className="mb-5" />
+
           <div
             inert={!totalsOpen}
             className="grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
@@ -207,7 +209,6 @@ function OwnVanity() {
                     {total > FREE_SHIPPING_OVER && (
                       <p className="mt-2 text-[13px] text-burgundy">{t("your order ships free within the U.S.")}</p>
                     )}
-                    <GiftNote total={total} />
 
                     <Button
                       className="mt-6 w-full"

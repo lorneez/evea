@@ -1,33 +1,8 @@
 /* Idle life. Slow, low-contrast, transform/opacity only, so it stays cheap and
    never competes with reading. All of it stops under reduced motion. */
 
-/* pools of colour drifting behind everything */
-.aura {
-  position: absolute;
-  border-radius: 50%;
-  will-change: transform;
-}
-.aura-a { left: -18vmax; top: -16vmax; width: 70vmax; height: 70vmax; background: radial-gradient(closest-side, rgb(213 154 174 / 0.55), transparent); animation: drift-a 34s ease-in-out infinite; }
-.aura-b { right: -22vmax; top: 8vmax; width: 66vmax; height: 66vmax; background: radial-gradient(closest-side, rgb(244 221 228 / 0.95), transparent); animation: drift-b 41s ease-in-out infinite; }
-.aura-c { left: 18vmax; bottom: -30vmax; width: 72vmax; height: 72vmax; background: radial-gradient(closest-side, rgb(233 190 170 / 0.45), transparent); animation: drift-c 47s ease-in-out infinite; }
-.aura-d { left: 46%; top: 30%; width: 34vmax; height: 34vmax; background: radial-gradient(closest-side, rgb(123 30 58 / 0.13), transparent); animation: drift-b 29s ease-in-out -9s infinite reverse; }
-@keyframes drift-a { 50% { transform: translate3d(16vw, 12vh, 0) scale(1.18); } }
-@keyframes drift-b { 50% { transform: translate3d(-14vw, 16vh, 0) scale(0.86); } }
-@keyframes drift-c { 50% { transform: translate3d(12vw, -16vh, 0) scale(1.12); } }
-
-/* late sun through a window, swaying as if a curtain moved */
-.window-light {
-  position: absolute;
-  inset: -20% -10%;
-  background: repeating-linear-gradient(112deg, transparent 0 9vw, rgb(255 244 232 / 0.55) 12vw 17vw, transparent 20vw 27vw);
-  -webkit-mask-image: radial-gradient(60% 55% at 20% 20%, #000, transparent 75%);
-  mask-image: radial-gradient(60% 55% at 20% 20%, #000, transparent 75%);
-  animation: sway 18s ease-in-out infinite;
-}
-@keyframes sway {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0.55; }
-  50% { transform: translate3d(3vw, 1vh, 0) rotate(1.6deg); opacity: 0.95; }
-}
+/* shown until the water shader draws, and where WebGL is missing */
+.water { background: radial-gradient(90% 70% at 0% 0%, var(--color-blush), transparent), radial-gradient(80% 70% at 100% 100%, #f2d8cb, transparent), var(--color-ivory); }
 
 /* the sun moving across a photograph; sits under anything placed on it */
 .sunlit { position: relative; isolation: isolate; overflow: hidden; }
@@ -64,6 +39,6 @@
 @keyframes ghost-breathe { 0%, 100% { opacity: 0.72; } 50% { opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .aura, .window-light, .sunlit::after, .sunbeam, .breathe, .silk, .ghost { animation: none !important; }
+  .sunlit::after, .sunbeam, .breathe, .silk, .ghost { animation: none !important; }
   .silk { background-position: 0 0; }
 }

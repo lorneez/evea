@@ -71,3 +71,8 @@
     inset 0 -8px 16px -10px rgb(0 0 0 / 0.35),
     0 12px 26px -12px rgb(123 30 58 / 0.75);
 }
+
+/* the arched picture that opens a page: a thick glass rim, rounded at the foot.
+   Radii are in px, not 999px, or the browser shrinks the bottom corners away. */
+.arch-frame { border-radius: 160px 160px 28px 28px; }
+.arch-frame > * { border-radius: 148px 148px 18px 18px; box-shadow: 0 0 0 1px rgb(123 30 58 / 0.16), 0 10px 24px -14px rgb(48 43 44 / 0.4); }

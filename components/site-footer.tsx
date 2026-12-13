@@ -103,10 +103,10 @@ const LINKS = [
 ];
 
 export default function SiteFooter() {
-  const { discountPct } = useCatalog();
+  const { siteName, discountPct } = useCatalog();
   const t = useT();
   return (
-    <footer className="relative z-10 pt-10">
+    <footer className="relative z-10 overflow-hidden pt-10">
       <div className="page">
         <div id="join" className="glass grid scroll-mt-24 gap-12 rounded-[36px] p-8 sm:p-14 md:grid-cols-[1.15fr_1fr] md:gap-16">
           <div>
@@ -135,7 +135,15 @@ export default function SiteFooter() {
           </nav>
         </div>
 
-        <div className="flex flex-col items-center justify-between gap-3 py-6 text-center text-xs text-charcoal-soft sm:flex-row sm:text-left">
+        {/* the name, set into the background */}
+        <p
+          aria-hidden="true"
+          className="mt-10 select-none bg-[linear-gradient(180deg,rgb(123_30_58/0.5),rgb(213_154_174/0.1))] bg-clip-text pt-[0.12em] text-center font-display text-[clamp(6rem,27vw,22rem)] lowercase leading-[0.8] tracking-[-0.03em] text-transparent"
+        >
+          {siteName}
+        </p>
+
+        <div className="relative flex flex-col items-center justify-between gap-3 py-6 text-center text-xs text-charcoal-soft sm:flex-row sm:text-left">
           <p>{t("the art of taking care.")}</p>
           <div className="flex items-center gap-5">
             <p>{t("prices and products are placeholders while the brand takes shape.")}</p>

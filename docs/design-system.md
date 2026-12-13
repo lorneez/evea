@@ -12,7 +12,7 @@ Brand values come from `evelina_business_vision.md`, which wins on conflict.
 | `app/styles/base.css` | element resets, focus ring |
 | `app/styles/type.css` | `home-title`, `display-giant`, `h-section`, `h-card`, `lead`, `eyebrow`, `label` |
 | `app/styles/glass.css` | `glass`/`paper`, `nav-glass`, `lacquer`, `lift` |
-| `app/styles/ambient.css` | idle motion: aura, window light, sunlit pictures, silk headline |
+| `app/styles/ambient.css` | idle motion: sunlit pictures, silk headline; the flowing background is components/water.tsx (WebGL) |
 | `app/styles/surfaces.css` | `page`, text-link underline, image zoom, landing vanity sizing |
 | `app/styles/motion.css` | arrivals, sheets, reduced motion |
 | `app/styles/vanity.css` | the vanity scenes and their light |

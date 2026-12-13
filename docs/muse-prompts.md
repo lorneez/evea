@@ -1,15 +1,14 @@
 # Muse prompts: what's still needed
 
-Updated Dec 12, 2026, after the second batch (4 scenes, 14 products) went in.
+Updated Dec 12, 2026. Everything else is already on the site.
 
-**For every prompt:** attach `art-source/scene-vanity.png`, the ivory vanity with
-the gold mirror. For a product, also attach your eye-cream or cleanser shot so
-the packaging family matches.
+**Still missing: 3 pictures** (serum, rose water mist, gua sha stone).
 
-**Saving:** use the filename in each heading (`.jpg` or `.png`). Drop them in
-Downloads and ask me to wire them in.
+**For every prompt:** attach `art-source/scene-vanity.png`. Also attach your
+eye-cream or cleanser shot so the packaging matches. Save with the filename in
+the heading, drop it in Downloads and ask me to wire it in.
 
-## Priority 1: missing products
+## Needed
 
 ### `serum` (one of the five)
 
@@ -29,7 +28,10 @@ Photorealistic studio product photograph of one single object, square 1:1, at le
 Photorealistic studio product photograph of one single object, square 1:1, at least 1600 px. A smooth palm-sized rose quartz gua sha stone, seen from directly above. Soft light from the upper left, plain seamless warm ivory-grey background with clear contrast. Whole object in frame with a generous margin. No box, no tray, no text, logos, props, hands, glow or light beams.
 ```
 
-## Priority 2: old burgundy shots that no longer match
+## Optional: nothing is broken without these
+
+The lip treatment and moisturizer have pictures, but in the older burgundy
+style. The hand mirror arrived inside a box.
 
 ### `lip-treatment` (one of the five, and the hero)
 
@@ -43,53 +45,11 @@ Photorealistic studio product photograph of one single object, landscape 3:2, at
 Photorealistic studio product photograph of one single object, landscape 3:2, at least 1920 px wide. A round frosted glass jar of overnight moisturizer with a warm ivory lid, one thin gold rim and a narrow deep burgundy band. Restrained: very little ornament. Seen straight on, centred, with a wide margin on all sides. Soft light from the upper left, plain seamless warm ivory background. No box, no text, logos, props, hands, glow or light beams.
 ```
 
-## Priority 3: the same pieces without their packaging
-
-These three arrived inside boxes, so on the vanity they read as boxes. The
-hand mirror matters most: its box confuses the background removal.
-
 ### `hand-mirror`
 
 ```
 Photorealistic studio product photograph of one single object, square 1:1, at least 1600 px. A small round hand mirror in a carved aged-gold frame matching the trifold mirror, ivory handle, lying flat, seen from directly above. No box, no case, no tray. Plain seamless warm ivory-grey background with clear contrast. Whole object in frame with a generous margin. No text, logos, props, hands or glow.
 ```
-
-### `cuticle-oil`
-
-```
-Photorealistic studio product photograph of one single object, square 1:1, at least 1600 px. A small glass dropper bottle of pale amber oil with a deep burgundy cap and one gold ring. No box, no packaging. Seen straight on, standing. Plain seamless warm ivory-grey background with clear contrast. Whole object in frame with a generous margin. No text, logos, props, hands or glow.
-```
-
-### `lip-liner`
-
-```
-Photorealistic studio product photograph of one single object, square 1:1, at least 1600 px. A slim lip liner pencil in a rosy neutral, ivory barrel with one gold band, its cap lying beside it, seen from directly above, lying diagonally. No box, no case, no tray. Plain seamless warm ivory-grey background with clear contrast. Whole object in frame with a generous margin. No text, logos, props, hands or glow.
-```
-
-## Priority 4: true close-ups
-
-I cropped these two out of wider pictures, so they look soft on large screens.
-
-### `scene-cabinet`
-
-```
-Photorealistic interior photograph, 50mm lens, landscape 5:4, at least 3000 px wide. A close-up of only the right-hand cabinet of the attached vanity, both doors swung open, filling the frame, seen straight on, camera slightly above. The ivory countertop above it, then two deep shelves with plenty of headroom. All three surfaces completely empty. The mirror mostly out of frame. Same lacquer, blush panels, gold knobs, wall and warm evening light. No products, towel, people, text or logos.
-```
-
-### `scene-beauty-box`
-
-```
-Photorealistic interior photograph, 50mm lens, landscape 5:4, at least 3000 px wide. A close-up of a small ivory beauty box with a fine aged-gold clasp, lid open, filling most of the frame, resting on the ivory top of the attached vanity, seen from a steep angle above. Pale blush velvet tray with two large empty hollows side by side. Keep the hollows in the lower half. No mirror reflections of the box, no products, people, text or logos.
-```
-
-## Optional: colour choices
-
-The box, drawer tray and towel are offered in one colour now, because tinting
-those pictures looked flat. If you want swatches back, send each finished
-picture to Muse with: "Change only the fabric and lacquer colour to muted blush
-(then dusty rose, deep burgundy, soft charcoal). Keep the shape, gold details,
-lighting, background and image size exactly the same." Save as
-`beauty-box--blush`, and so on.
 
 ## Feature ideas
 

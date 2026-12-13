@@ -117,9 +117,19 @@ for (let y = 0; y < D; y++)
   }
 await sharp(await png(wax)).resize(180).webp({ quality: 92 }).toFile(OUT + "wax-seal.webp");
 
-/* ---------- binder clip: a photographed brass one, lifted a little toward gold ---------- */
-await sharp(SRC + "brass-clip.webp")
-  .linear([1.38, 1.24, 0.92, 1], [10, 5, 0, 0])
+/* ---------- binder clip: a photographed steel one, plated gold ---------- */
+const steel = await raw(sharp(SRC + "steel-clip.webp"));
+// each tone of the steel becomes the same tone of gold, so its real reflections stay
+const GOLD = [[0, [40, 25, 9]], [0.25, [94, 67, 27]], [0.5, [155, 119, 57]], [0.72, [198, 164, 96]], [0.88, [228, 201, 139]], [1, [251, 238, 204]]];
+for (let i = 0; i < steel.data.length; i += 4) {
+  const l = clamp((luma(steel.data, i) / 255 - 0.5) * 1.12 + 0.47);
+  let k = 1;
+  while (k < GOLD.length - 1 && l > GOLD[k][0]) k++;
+  const [from, dark] = GOLD[k - 1];
+  const [to, light] = GOLD[k];
+  for (let c = 0; c < 3; c++) steel.data[i + c] = dark[c] + (light[c] - dark[c]) * ((l - from) / (to - from));
+}
+await sharp(await png(steel))
   .resize({ height: 300 })
   .sharpen({ sigma: 0.5 })
   .webp({ quality: 94 })

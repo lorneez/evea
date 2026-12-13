@@ -162,12 +162,12 @@ for (const [id, side, clean, box] of SINGLES) {
   if (!existsSync(`art-source/${id}-scene.webp`)) continue;
   await sharp(`art-source/${id}-scene.webp`).resize({ width: 1400 }).jpeg({ quality: 86 }).toFile(`public/products/${id}/scene.jpg`);
 }
-// The liner's photograph is too wide, with flowers to its edges, to make a square
-// of. Its card stands the lifted pencil and box on a bare stretch of her marble;
-// the photograph itself is the second view.
-{
+// Some photographs can't be made square: too wide with flowers to their edges, or
+// a narrow upright tile. Their cards stand the lifted piece on a bare stretch of
+// her marble; the styled photograph is the second view.
+async function placed(id, box, plainBox) {
   const stone = await carry("art-source/hand-mirror.webp", 1200, { left: 0, top: 0, width: 520, height: 1003 });
-  const piece = await sharp("public/vanity/lip-liner.png").trim().resize({ width: 900, height: 700, fit: "inside" }).png().toBuffer();
+  const piece = await sharp(`public/vanity/${id}.png`).trim().resize({ ...box, fit: "inside" }).png().toBuffer();
   const { width, height } = await sharp(piece).metadata();
   const at = { left: Math.round((1200 - width) / 2), top: Math.round((1200 - height) / 2) };
   const alpha = await sharp(piece).extractChannel("alpha").linear(0.35, 0).toBuffer();
@@ -176,9 +176,19 @@ for (const [id, side, clean, box] of SINGLES) {
   await sharp(stone)
     .composite([{ input: cast, left: at.left - 28, top: at.top - 22 }, { input: piece, ...at }])
     .jpeg({ quality: 90 })
-    .toFile("public/products/lip-liner.jpg");
-  mkdirSync("public/products/lip-liner/", { recursive: true });
-  await (await plain("public/vanity/lip-liner.png", { width: 500, height: 430 })).toFile("public/products/lip-liner/plain.jpg");
-  await sharp("art-source/lip-liner-scene.webp").resize({ width: 1400 }).jpeg({ quality: 86 }).toFile("public/products/lip-liner/scene.jpg");
+    .toFile(`public/products/${id}.jpg`);
+  mkdirSync(`public/products/${id}/`, { recursive: true });
+  await (await plain(`public/vanity/${id}.png`, plainBox)).toFile(`public/products/${id}/plain.jpg`);
+  const scene = sharp(`art-source/${id}-scene.webp`);
+  // the liner's is a full-size wide one; the others are small upright tiles
+  await (id === "lip-liner" ? scene.resize({ width: 1400 }).jpeg({ quality: 86 }) : scene.resize({ width: 900 }).sharpen({ sigma: 0.6 }).jpeg({ quality: 88 })).toFile(
+    `public/products/${id}/scene.jpg`
+  );
 }
+await placed("lip-liner", { width: 900, height: 700 }, { width: 500, height: 430 });
+await placed("cleanser", { width: 700, height: 840 }, { width: 300, height: 470 });
+await placed("cheek-balm", { width: 700, height: 800 }, { width: 380, height: 450 });
+await placed("sheet-masks", { width: 700, height: 800 }, { width: 380, height: 450 });
+// the scrunchies keep their full-size card; the boxed photograph is one more view
+await sharp("art-source/scrunchies-scene.webp").resize({ width: 900 }).sharpen({ sigma: 0.6 }).jpeg({ quality: 88 }).toFile("public/products/scrunchies/scene.jpg");
 console.log("product pictures written");

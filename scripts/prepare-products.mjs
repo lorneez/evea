@@ -59,7 +59,6 @@ async function marble(file, side, clean) {
 }
 
 const left = (share) => (width, height) => ({ left: 0, top: 0, width: Math.round(width * share), height });
-const right = (share) => (width, height) => ({ left: Math.round(width * (1 - share)), top: 0, width: Math.round(width * share), height });
 
 // the same piece lifted onto a plain cream sweep: a further view in the product panel
 const sweep = Buffer.from(
@@ -78,31 +77,6 @@ async function plain(cutout, box) {
       { input: piece, left: Math.round((CW - width) / 2), top },
     ])
     .jpeg({ quality: 90 });
-}
-
-// cut from a contact sheet, about 250 x 200 each: small, until full files arrive
-// id, square, clean patch, cutout key, size on the plain sweep
-const PIECES = [
-  ["lip-treatment", 268, right(0.2), "no-001", { width: 420, height: 430 }],
-  ["moisturizer", 232, right(0.14), "moisturizer", { width: 430, height: 430 }],
-];
-for (const [id, side, clean, key, box] of PIECES) {
-  const out = `public/products/${id}/`;
-  mkdirSync(out, { recursive: true });
-  for (const color of ["burgundy", "ivory", "rose"]) {
-    await (await marble(`art-source/${id}/${color}-front.webp`, side, clean)).toFile(`${out}${color}.jpg`);
-    const cut = `public/vanity/${key}${color === "burgundy" ? "" : "--" + color}.png`;
-    await (await plain(cut, box)).toFile(`${out}${color}-plain.jpg`);
-    // the angled and close-up photographs stay whole tiles, only enlarged
-    for (const view of ["angle", "detail"]) {
-      await sharp(`art-source/${id}/${color}-${view}.webp`)
-        .resize({ width: 800 })
-        .sharpen({ sigma: 0.6 })
-        .jpeg({ quality: 90 })
-        .toFile(`${out}${color}-${view}.jpg`);
-    }
-  }
-  await (await marble(`art-source/${id}/burgundy-front.webp`, side, clean)).toFile(`public/products/${id}.jpg`);
 }
 
 // full-size photographs with no color choice; a styled scene is the second view
@@ -153,21 +127,25 @@ await placed("sheet-masks", { width: 860, height: 800 }, { width: 500, height: 4
 for (const id of ["lip-liner", "cleanser", "sheet-masks", "eye-patches", "scrunchies", "cheek-balm", "hand-cream"]) {
   await sharp(`art-source/${id}-scene.webp`).resize({ width: 1400 }).jpeg({ quality: 86 }).toFile(`public/products/${id}/scene.jpg`);
 }
-// the sleep mask and the travel case: each color on her marble, then her styled
+// the pieces with a color choice: each color on her marble, then her styled
 // photograph of it, then the plain backdrop
-for (const [id, colors, box, plainBox] of [
-  ["sleep-mask", ["burgundy", "ivory", "rose", "charcoal"], { width: 920, height: 700 }, { width: 500, height: 430 }],
-  ["travel-case", ["burgundy", "ivory", "rose"], { width: 860, height: 800 }, { width: 480, height: 430 }],
+const FOUR = ["burgundy", "ivory", "rose", "charcoal"];
+// folder, cut-out key, colors, size on the marble card, size on the plain sweep
+for (const [id, key, colors, box, plainBox] of [
+  ["lip-treatment", "no-001", FOUR, { width: 500, height: 860 }, { width: 300, height: 470 }],
+  ["moisturizer", "moisturizer", FOUR, { width: 860, height: 700 }, { width: 460, height: 430 }],
+  ["sleep-mask", "sleep-mask", FOUR, { width: 920, height: 700 }, { width: 500, height: 430 }],
+  ["travel-case", "travel-case", FOUR.slice(0, 3), { width: 860, height: 800 }, { width: 480, height: 430 }],
 ]) {
   const out = `public/products/${id}/`;
   mkdirSync(out, { recursive: true });
   for (const color of colors) {
-    const cut = `public/vanity/${id}${color === "burgundy" ? "" : "--" + color}.png`;
+    const cut = `public/vanity/${key}${color === "burgundy" ? "" : "--" + color}.png`;
     await stand(cut, box, `${out}${color}.jpg`);
     await (await plain(cut, plainBox)).toFile(`${out}${color}-plain.jpg`);
     await sharp(`art-source/${id}/${color}-scene.webp`).jpeg({ quality: 86 }).toFile(`${out}${color}-scene.jpg`);
   }
-  await stand(`public/vanity/${id}.png`, box, `public/products/${id}.jpg`);
+  await stand(`public/vanity/${key}.png`, box, `public/products/${id}.jpg`);
 }
 await placed("face-mist", { width: 500, height: 780 }, { width: 300, height: 470 });
 await placed("beauty-box", { width: 820, height: 700 }, { width: 460, height: 430 });

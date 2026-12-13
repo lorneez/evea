@@ -156,26 +156,26 @@ func source(_ name: String) -> CIImage? {
 
 // the four photographed pieces: each color is lifted from its own front shot
 let photos = ["no-001": "lip-treatment", "moisturizer": "moisturizer", "sleep-mask": "sleep-mask", "travel-case": "travel-case"]
-/// the sheet tiles are small: enlarge before lifting, for a smoother edge
+/// small sources are enlarged, for a smoother edge
 func shot(_ file: String, _ color: String) -> CIImage {
   let i = load("art-source/\(file)/\(color)-front.webp")!
   let s = max(1, 800 / max(i.extent.width, i.extent.height))
   return atOrigin(i.transformed(by: .init(scaleX: s, y: s), highQualityDownsample: true))
 }
-/// the mask's and the case's sources are already cut out: only trim those
-func lift(_ file: String, _ color: String) throws -> CIImage {
+/// these sources are already cut out: only trim them
+func lift(_ file: String, _ color: String) -> CIImage {
   let i = shot(file, color)
-  return file == "sleep-mask" || file == "travel-case" ? trim(i, expecting: i.extent.size) : try cutout(i)
+  return trim(i, expecting: i.extent.size)
 }
 var cuts: [String: CIImage] = [:]
 for (id, file) in photos {
-  cuts[id] = try lift(file, "burgundy")
+  cuts[id] = lift(file, "burgundy")
   try emit(id, cuts[id]!)
 }
 // the other colors, on the same canvas size as the burgundy one
 for (id, file) in photos {
-  for name in ["ivory", "rose"] + (file == "sleep-mask" ? ["charcoal"] : []) {
-    let cut = fit(try lift(file, name), 800)
+  for name in ["ivory", "rose"] + (file == "travel-case" ? [] : ["charcoal"]) {
+    let cut = fit(lift(file, name), 800)
     let w = CGFloat(manifest[id]!["w"]!), h = CGFloat(manifest[id]!["h"]!)
     let base = fit(cuts[id]!, 800).extent
     let sized = cut.transformed(by: .init(scaleX: base.width / cut.extent.width, y: base.height / cut.extent.height), highQualityDownsample: true)

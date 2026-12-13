@@ -10,12 +10,12 @@ export type ColorId = keyof typeof COLORS;
 /** The colors Evelina's mockups show. */
 const PHOTOGRAPHED: ColorId[] = ["burgundy", "ivory", "rose"];
 
-/** The sleep mask has also been photographed in charcoal. */
-const MASK_COLORS: ColorId[] = [...PHOTOGRAPHED, "charcoal"];
+/** Some pieces have also been photographed in charcoal. */
+const FOUR_COLORS: ColorId[] = [...PHOTOGRAPHED, "charcoal"];
 
-/** The views of a product in each color; the first is the card picture. */
-const shots = (id: string, views = ["", "-angle", "-detail", "-plain"], colors = PHOTOGRAPHED) =>
-  Object.fromEntries(colors.map((color) => [color, views.map((view) => `/products/${id}/${color}${view}.jpg`)]));
+/** The views of a product in each color: on her marble (the card), styled, plain. */
+const shots = (id: string, colors = PHOTOGRAPHED) =>
+  Object.fromEntries(colors.map((color) => [color, ["", "-scene", "-plain"].map((view) => `/products/${id}/${color}${view}.jpg`)]));
 
 /** The five that lead; everything else branches out from them. */
 export const FEATURED = ["no-001", "sleep-mask", "moisturizer", "serum", "travel-case"];
@@ -53,8 +53,8 @@ export const PRODUCTS: Product[] = [
     detail:
       "a rich overnight treatment that cushions lips while you sleep. unscented, considered, and made to be the first step you never skip.",
     photo: "/products/lip-treatment.jpg",
-    colors: PHOTOGRAPHED,
-    shots: shots("lip-treatment"),
+    colors: FOUR_COLORS,
+    shots: shots("lip-treatment", FOUR_COLORS),
     tag: "the hero",
   },
   {
@@ -66,8 +66,8 @@ export const PRODUCTS: Product[] = [
     detail:
       "a cushiony night cream that supports the skin barrier while you rest. no fragrance, no noise — just the work done quietly.",
     photo: "/products/moisturizer.jpg",
-    colors: PHOTOGRAPHED,
-    shots: shots("moisturizer"),
+    colors: FOUR_COLORS,
+    shots: shots("moisturizer", FOUR_COLORS),
   },
   {
     id: "sleep-mask",
@@ -79,8 +79,8 @@ export const PRODUCTS: Product[] = [
       "mulberry silk, cut wide, with a strap that stays put. darkness is the cheapest luxury there is — this is the good version of it.",
     photo: "/products/sleep-mask.jpg",
     // only the colors that have been photographed
-    colors: MASK_COLORS,
-    shots: shots("sleep-mask", ["", "-scene", "-plain"], MASK_COLORS),
+    colors: FOUR_COLORS,
+    shots: shots("sleep-mask", FOUR_COLORS),
   },
   {
     id: "travel-case",
@@ -92,7 +92,7 @@ export const PRODUCTS: Product[] = [
       "a structured case that holds the whole ritual and keeps it orderly in a suitcase. the routine travels; the standards travel with it.",
     photo: "/products/travel-case.jpg",
     colors: PHOTOGRAPHED,
-    shots: shots("travel-case", ["", "-scene", "-plain"]),
+    shots: shots("travel-case"),
   },
 ];
 

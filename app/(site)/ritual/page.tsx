@@ -67,7 +67,7 @@ export default function RitualPage() {
 
   return (
     <>
-      <PageHero eyebrow="the ritual" title="slow down." accent="on purpose." image={{ src: "/products/hand-cream/scene.jpg", alt: "overnight hand cream", position: "52% 50%" }}>
+      <PageHero eyebrow="the ritual" title="slow down." accent="on purpose." image={{ src: "/products/hand-cream/scene.jpg", alt: "overnight hand cream", position: "50% 50%" }}>
         four steps, fifteen minutes, every night. the ritual is the product — the pieces just make it easier to keep.
       </PageHero>
 

@@ -197,7 +197,8 @@ let ids = ["cuticle-oil", "lip-liner", "cheek-balm", "scrunchies", "eye-patches"
   "serum", "face-roller", "gua-sha", "face-mist", "hand-cream", "eye-cream", "hand-mirror"]
 for id in ids {
   guard let img = source(id) else { print("MISSING", id); continue }
-  var cut = try cutout(img)
+  // the liner's source is already cut out by hand: only trim it
+  var cut = id == "lip-liner" ? trim(img, expecting: img.extent.size) : try cutout(img)
   if id == "hand-mirror" {
     // the box is a plain upright shape: fill inside its own outline
     let handler = VNImageRequestHandler(ciImage: img)

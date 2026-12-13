@@ -76,7 +76,8 @@ export default function Home() {
   ];
 
   return (
-    <div>
+    // the glow round the vanity is wider than the page: clip it, or the page scrolls sideways
+    <div className="overflow-x-clip">
       {/* ---------- hero: the name, then the vanity ---------- */}
       <section className="page stagger relative z-10 pt-2 text-center sm:pt-[min(2svh,1.25rem)]">
         <h1 className="lowercase" style={{ "--i": 0 } as React.CSSProperties}>
@@ -148,7 +149,7 @@ export default function Home() {
         <Reveal className="text-center">
           <p className="eyebrow">{t("branching out")}</p>
         </Reveal>
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
+        <div className="mt-8 grid gap-6 md:grid-cols-2">
           {SCENES.map((id) => byId(id)!).map((p, i) => (
             <Reveal key={p.id} delay={i * 0.07}>
               <SceneCard product={p} />

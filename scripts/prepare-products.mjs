@@ -47,18 +47,10 @@ for (const color of ["burgundy", "ivory", "rose"]) {
 // the default picture used by the collections and the ritual pages
 await (await framed(SRC + "burgundy-angle.webp")).toFile("public/products/sleep-mask.jpg");
 
-/** a square of marble from the clean patch: stretched, or, for a wide shallow
- *  patch, laid again and again with every other copy turned over, so veins meet */
+/** a square of marble from the clean patch */
 async function carry(file, side, region) {
   const patch = await sharp(file).extract(region).removeAlpha().png().toBuffer();
-  if (region.width < region.height * 2) return sharp(patch).resize(side, side, { fit: "fill" }).png().toBuffer();
-  const band = await sharp(patch).resize({ width: side }).png().toBuffer();
-  const turned = await sharp(band).flip().png().toBuffer();
-  const { height } = await sharp(band).metadata();
-  const rows = [];
-  for (let y = 0, i = 0; y < side; y += height, i++)
-    rows.push({ input: await sharp(i % 2 ? turned : band).extract({ left: 0, top: 0, width: side, height: Math.min(height, side - y) }).png().toBuffer(), left: 0, top: y });
-  return sharp({ create: { width: side, height: side, channels: 3, background: "#e9dbd0" } }).composite(rows).png().toBuffer();
+  return sharp(patch).resize(side, side, { fit: "cover" }).png().toBuffer();
 }
 
 // Every other piece is shown on the marble it was photographed on. Frames on the
@@ -75,6 +67,18 @@ async function marble(file, side, clean) {
     .ensureAlpha()
     .png()
     .toBuffer();
+  // "mirror": the photograph has bare stone above and below, so it is simply turned over at those edges
+  if (clean === "mirror") {
+    const rows = Math.ceil((side - height) / 2);
+    const more = await sharp(file)
+      .extract({ left: Math.floor((width - side) / 2), top: 0, width: side, height })
+      .extend({ top: rows, bottom: rows, extendWith: "mirror" })
+      .png()
+      .toBuffer();
+    return sharp(await sharp(more).extract({ left: 0, top: 0, width: side, height: side }).png().toBuffer())
+      .resize(1200, 1200)
+      .jpeg({ quality: 88 });
+  }
   const back = await carry(file, side, clean(width, height));
   // only the edges that meet the added marble are feathered
   const x = w < side ? rim : -rim * 4;
@@ -147,8 +151,8 @@ const SINGLES = [
   ["serum", 1260, left(0.33), { width: 300, height: 470 }],
   ["eye-cream", 1024, left(0.25), { width: 440, height: 430 }],
   ["hand-cream", 1300, left(0.3), { width: 300, height: 470 }],
-  ["hand-mirror", 1300, left(0.3), { width: 340, height: 470 }],
-  ["face-roller", 1700, (width, height) => ({ left: 0, top: 0, width, height: Math.round(height * 0.2) }), { width: 300, height: 470 }],
+  ["hand-mirror", 1340, left(0.3), { width: 340, height: 470 }],
+  ["face-roller", 1450, "mirror", { width: 300, height: 470 }],
 ];
 for (const [id, side, clean, box] of SINGLES) {
   mkdirSync(`public/products/${id}/`, { recursive: true });
@@ -156,5 +160,24 @@ for (const [id, side, clean, box] of SINGLES) {
   await (await plain(`public/vanity/${id}.png`, box)).toFile(`public/products/${id}/plain.jpg`);
   if (!existsSync(`art-source/${id}-scene.webp`)) continue;
   await sharp(`art-source/${id}-scene.webp`).resize({ width: 1400 }).jpeg({ quality: 86 }).toFile(`public/products/${id}/scene.jpg`);
+}
+// The liner's photograph is too wide, with flowers to its edges, to make a square
+// of. Its card stands the lifted pencil and box on a bare stretch of her marble;
+// the photograph itself is the second view.
+{
+  const stone = await carry("art-source/hand-mirror.webp", 1200, { left: 0, top: 0, width: 520, height: 1003 });
+  const piece = await sharp("public/vanity/lip-liner.png").trim().resize({ width: 900, height: 700, fit: "inside" }).png().toBuffer();
+  const { width, height } = await sharp(piece).metadata();
+  const at = { left: Math.round((1200 - width) / 2), top: Math.round((1200 - height) / 2) };
+  const alpha = await sharp(piece).extractChannel("alpha").linear(0.35, 0).toBuffer();
+  const shade = await sharp({ create: { width, height, channels: 3, background: "#5a3426" } }).joinChannel(alpha).png().toBuffer();
+  const cast = await sharp(shade).extend({ top: 40, bottom: 40, left: 40, right: 40, background: "#00000000" }).blur(14).png().toBuffer();
+  await sharp(stone)
+    .composite([{ input: cast, left: at.left - 28, top: at.top - 22 }, { input: piece, ...at }])
+    .jpeg({ quality: 90 })
+    .toFile("public/products/lip-liner.jpg");
+  mkdirSync("public/products/lip-liner/", { recursive: true });
+  await (await plain("public/vanity/lip-liner.png", { width: 500, height: 430 })).toFile("public/products/lip-liner/plain.jpg");
+  await sharp("art-source/lip-liner-scene.webp").resize({ width: 1400 }).jpeg({ quality: 86 }).toFile("public/products/lip-liner/scene.jpg");
 }
 console.log("product pictures written");

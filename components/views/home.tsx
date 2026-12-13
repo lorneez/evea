@@ -15,8 +15,8 @@ import ProductDetail from "@/components/product-detail";
 import ProductPhoto from "@/components/product-photo";
 import SceneCard from "@/components/scene-card";
 import { Button } from "@/components/ui/button";
-import { HOME_IN_DEVELOPMENT, RITUAL_PIECES, RITUAL_SET_ID, SCENES, statusLabel } from "@/lib/data";
-import { useCatalog } from "@/lib/settings";
+import { HOME_IN_DEVELOPMENT, RITUAL_PIECES, RITUAL_SET_ID, SCENES } from "@/lib/data";
+import { useCatalog, usePrice } from "@/lib/settings";
 
 /** the two places the evening happens */
 const ROOMS = [
@@ -55,6 +55,7 @@ const PROMISES = [
 
 export default function Home() {
   const { siteName, byId, headlineTop, headlineAccent, heroSub } = useCatalog();
+  const price = usePrice();
   const t = useT();
   const viewer = useViewer();
   const set = byId(RITUAL_SET_ID)!;
@@ -157,7 +158,7 @@ export default function Home() {
               <p className="eyebrow">{t("your evening, brought together")}</p>
               <h3 className="h-card mt-3 text-charcoal">{t(set.name)}</h3>
               <p className="mt-4 text-[15px] leading-relaxed text-charcoal-soft">{t(set.detail)}</p>
-              <p className="mt-3 text-[13px] text-charcoal-soft">{t(statusLabel(set))}</p>
+              <p className="mt-3 text-[13px] text-charcoal-soft">{price(set)}</p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 md:justify-start">
                 <ProductAction product={set} />
                 <Link href="/nightstand#my-ritual" className="link-u py-2 text-[14px] text-burgundy">

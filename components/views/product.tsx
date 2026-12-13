@@ -9,12 +9,12 @@ import ProductAction from "@/components/product-action";
 import ProductPhoto from "@/components/product-photo";
 import StoryCard, { type Story } from "@/components/story-card";
 import { track } from "@/lib/analytics";
-import { priceLabel } from "@/lib/data";
-import { useCatalog } from "@/lib/settings";
+import { useCatalog, usePrice } from "@/lib/settings";
 import { useShop } from "@/lib/store";
 
 export default function ProductView({ id, stories }: { id: string; stories: Story[] }) {
   const t = useT();
+  const price = usePrice();
   const { byId } = useCatalog();
   const { picked } = useShop();
   const [view, setView] = useState(0);
@@ -76,7 +76,7 @@ export default function ProductView({ id, stories }: { id: string; stories: Stor
           <ColorSwatches product={product} className="-ml-1.5 mt-6" />
           {product.note && <p className="mt-5 text-[13px] leading-relaxed text-charcoal-soft">{t(product.note)}</p>}
           <div className="mt-8 flex flex-wrap items-center justify-between gap-5">
-            <p className="text-[14px] text-charcoal tabular-nums">{t(priceLabel(product))}</p>
+            <p className="text-[14px] text-charcoal tabular-nums">{price(product)}</p>
             <ProductAction product={product} />
           </div>
           <ConceptNote className="mt-6" />

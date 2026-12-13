@@ -99,7 +99,7 @@ const ROOMS: Record<SceneId, Scene> = {
     label: "look inside",
     title: "the beauty box",
     blurb: "the little tools for the last two minutes.",
-    zone: { x: 0.224, y: 0.501, w: 0.08, h: 0.022 },
+    zone: { x: 0.234, y: 0.501, w: 0.08, h: 0.022 },
     focus: { x: 0.08, y: 0.05, w: 0.84, h: 0.9 },
     slots: [
       { id: "face-roller", x: 0.388, y: 0.635, w: 0.18, h: 0.17, rot: 40 },

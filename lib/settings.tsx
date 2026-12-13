@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useT } from "@/components/i18n";
 import { api } from "@/convex/_generated/api";
 import {
   COLLECTIONS,
@@ -16,8 +17,10 @@ import {
   EXTRAS,
   type ExtraProduct,
   NIGHT_EDIT,
+  money,
   NIGHTSTAND,
   PRODUCTS,
+  statusLabel,
   WELCOME_CODE,
   WELCOME_DISCOUNT,
   type Collection,
@@ -32,6 +35,7 @@ export type SiteOverrides = {
   heroSub?: string;
   discountPct?: number;
   discountCode?: string;
+  showPrices?: boolean;
   products?: { id: string; name: string; price: number; blurb: string }[];
   collections?: { id: string; price: number }[];
 };
@@ -43,6 +47,8 @@ export type Catalog = {
   heroSub: string;
   discountPct: number;
   discountCode: string;
+  /** sample prices are on */
+  showPrices: boolean;
   products: Product[];
   /** the vanity's extra pieces */
   extras: ExtraProduct[];
@@ -58,11 +64,11 @@ export function resolve(raw: SiteOverrides | null | undefined): Catalog {
   const o = raw ?? {};
   const products = PRODUCTS.map((p) => {
     const ov = o.products?.find((x) => x.id === p.id);
-    return ov ? { ...p, name: ov.name, price: ov.price, blurb: ov.blurb } : p;
+    return ov ? { ...p, name: ov.name, price: ov.price || p.price, blurb: ov.blurb } : p;
   });
   const extras = EXTRAS.map((p) => {
     const ov = o.products?.find((x) => x.id === p.id);
-    return ov ? { ...p, name: ov.name, price: ov.price, blurb: ov.blurb } : p;
+    return ov ? { ...p, name: ov.name, price: ov.price || p.price, blurb: ov.blurb } : p;
   });
   const priceOf = (id: string) => products.find((p) => p.id === id)?.price ?? 0;
 
@@ -116,6 +122,7 @@ export function resolve(raw: SiteOverrides | null | undefined): Catalog {
     heroSub: o.heroSub ?? DEFAULT_SITE.heroSub,
     discountPct: o.discountPct ?? WELCOME_DISCOUNT * 100,
     discountCode: o.discountCode ?? WELCOME_CODE,
+    showPrices: o.showPrices ?? DEFAULT_SITE.showPrices,
     products,
     extras,
     nightEdit,
@@ -179,6 +186,14 @@ function useCtx(): Ctx {
 }
 
 export const useCatalog = (): Catalog => useCtx().catalog;
+/** What a piece shows where its price goes: the sample price with where the
+ *  piece stands, or only the latter. Already translated. */
+export function usePrice() {
+  const { showPrices } = useCatalog();
+  const t = useT();
+  return (p: Product) => (showPrices && p.price ? `${t(money(p.price))} · ${t(statusLabel(p))}` : t(statusLabel(p)));
+}
+
 export const useSettingsState = () => {
   const { saved, preview, setPreview } = useCtx();
   return { saved, preview, setPreview };

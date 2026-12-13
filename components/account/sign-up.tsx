@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { holdProfile, useViewer } from "@/components/viewer";
 import { api } from "@/convex/_generated/api";
 import { track } from "@/lib/analytics";
-import { SHOW_PRICES } from "@/lib/data";
 import { useCatalog } from "@/lib/settings";
 
 const MARKETING = "I’d like to receive news, rituals and offers from evéa by email. I can unsubscribe at any time.";
@@ -19,7 +18,7 @@ export default function SignUp() {
   const locale = useLocale();
   const viewer = useViewer();
   const explain = useAuthError();
-  const { discountPct } = useCatalog();
+  const { discountPct, showPrices } = useCatalog();
   const { signUp, pending } = useSignUpWithEmailPassword(api.auth);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -67,8 +66,8 @@ export default function SignUp() {
   return (
     <AuthShell
       eyebrow={t("create an account")}
-      title={SHOW_PRICES ? t("take {pct}% off your first ritual.", { pct: discountPct }) : t("a place of your own.")}
-      lead={t(SHOW_PRICES ? "an email and a password. your welcome offer is applied when you sign in." : "an email and a password.")}
+      title={showPrices ? t("take {pct}% off your first ritual.", { pct: discountPct }) : t("a place of your own.")}
+      lead={t(showPrices ? "an email and a password. your welcome offer is applied when you sign in." : "an email and a password.")}
     >
       <form onSubmit={onSubmit} className="flex flex-col gap-5">
         <Field label={t("name (optional)")} autoComplete="given-name" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />

@@ -1,17 +1,19 @@
 "use client";
 
+import { useCatalog, usePrice } from "@/lib/settings";
 import { useT } from "@/components/i18n";
 import Link from "@/components/link";
 import { ColorSwatches } from "@/components/color-swatches";
 import ProductAction from "@/components/product-action";
 import ProductDetail from "@/components/product-detail";
 import ProductPhoto from "@/components/product-photo";
-import { money, priceLabel, SHOW_PRICES, type Product } from "@/lib/data";
+import { money, type Product } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
 /** `bare` drops the glass pane, for a card that sits on its own paper. */
 export function ProductCard({ product, bare = false }: { product: Product; bare?: boolean }) {
   const t = useT();
+  const price = usePrice();
 
   return (
     <article className={cn("group flex h-full flex-col", !bare && "glass lift rounded-[26px] p-2.5")}>
@@ -40,7 +42,7 @@ export function ProductCard({ product, bare = false }: { product: Product; bare?
         <p className="mt-1 text-[14px] leading-relaxed text-charcoal-soft">{t(product.blurb)}</p>
         <ColorSwatches product={product} className="mt-2 -ml-1.5" />
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 pt-3">
-          <p className="text-[13px] tabular-nums text-charcoal-soft">{t(priceLabel(product))}</p>
+          <p className="text-[13px] tabular-nums text-charcoal-soft">{price(product)}</p>
           <ProductAction product={product} variant="link" />
         </div>
       </div>
@@ -50,6 +52,8 @@ export function ProductCard({ product, bare = false }: { product: Product; bare?
 
 export function ProductRow({ product }: { product: Product }) {
   const t = useT();
+  const price = usePrice();
+  const { showPrices } = useCatalog();
   return (
     <article className="glass grid overflow-hidden rounded-[32px] sm:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <div className="zoom-frame">
@@ -62,8 +66,8 @@ export function ProductRow({ product }: { product: Product }) {
         <ColorSwatches product={product} className="mt-4 -ml-1.5" />
         <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-4">
           <p className="text-[15px] tabular-nums text-charcoal">
-            {t(priceLabel(product))}
-            {SHOW_PRICES && product.compareAt && (
+            {price(product)}
+            {showPrices && product.compareAt && (
               <span className="ml-2 text-[15px] font-normal text-charcoal-soft line-through">
                 {money(product.compareAt)}
               </span>

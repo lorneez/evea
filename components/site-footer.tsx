@@ -6,7 +6,6 @@ import LanguageMenu from "@/components/language-menu";
 import Link from "@/components/link";
 import NewsletterForm from "@/components/newsletter-form";
 import { Button } from "@/components/ui/button";
-import { SHOW_PRICES } from "@/lib/data";
 import { useViewer } from "@/components/viewer";
 import Wordmark from "@/components/wordmark";
 import { FOOTER_COLUMNS } from "@/lib/footer";
@@ -21,10 +20,10 @@ function Join() {
   // the nightstand has its own form for the same list
   const listed = stripLocale(usePathname()) !== "/nightstand";
   const viewer = useViewer();
-  const { discountPct, discountCode } = useCatalog();
+  const { discountPct, discountCode, showPrices } = useCatalog();
 
   // the account is only worth a panel of its own while it carries an offer
-  const offer = SHOW_PRICES;
+  const offer = showPrices;
   if (!offer && !listed) return null;
   return (
     <div id="join" className={cn("glass scroll-mt-24 rounded-[36px] p-8 sm:p-14", offer && listed ? "grid gap-10 md:grid-cols-2 md:gap-16" : "mx-auto max-w-2xl text-center")}>
@@ -36,7 +35,7 @@ function Join() {
             <h2 className="h-card mt-4 max-w-md text-charcoal">
               {viewer.name ? t("welcome, {name}.", { name: viewer.name }) : t("welcome — you’re in.")}
             </h2>
-            {SHOW_PRICES && (
+            {showPrices && (
               <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-charcoal-soft">
                 {t("code {code} takes {pct}% off your bag, and it’s already applied.", { code: discountCode, pct: discountPct })}
               </p>
@@ -47,9 +46,9 @@ function Join() {
           </>
         ) : (
           <>
-            <h2 className="h-card mt-4 max-w-md text-charcoal">{SHOW_PRICES ? t("take {pct}% off your first ritual.", { pct: discountPct }) : t("a place of your own.")}</h2>
+            <h2 className="h-card mt-4 max-w-md text-charcoal">{showPrices ? t("take {pct}% off your first ritual.", { pct: discountPct }) : t("a place of your own.")}</h2>
             <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-charcoal-soft">
-              {t(SHOW_PRICES ? "create an account with your email and a password. your welcome offer is applied when you sign in." : "create an account with your email and a password.")}
+              {t(showPrices ? "create an account with your email and a password. your welcome offer is applied when you sign in." : "create an account with your email and a password.")}
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
               <Button asChild size="lg">
@@ -78,7 +77,7 @@ function Join() {
 }
 
 export default function SiteFooter() {
-  const { siteName } = useCatalog();
+  const { siteName, showPrices } = useCatalog();
   const t = useT();
   const locale = useLocale();
   const viewer = useViewer();
@@ -119,7 +118,7 @@ export default function SiteFooter() {
           <div className="mt-4 flex flex-col items-center justify-between gap-2 text-center md:flex-row md:text-left">
             <p>© {new Date().getFullYear()} {siteName}. {t("all rights reserved.")}</p>
             <div className="flex flex-wrap items-center justify-center gap-x-5">
-              <p>{t("products are design concepts while the brand takes shape.")}</p>
+              <p>{t(showPrices ? "prices are samples, and products are design concepts, while the brand takes shape." : "products are design concepts while the brand takes shape.")}</p>
               <button
                 type="button"
                 onClick={() => window.dispatchEvent(new Event("open-control-panel"))}

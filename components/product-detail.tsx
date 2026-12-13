@@ -1,5 +1,6 @@
 "use client";
 
+import { usePrice } from "@/lib/settings";
 import { useState, type ReactNode } from "react";
 import { ColorSwatches } from "@/components/color-swatches";
 import ConceptNote from "@/components/concept-note";
@@ -9,7 +10,7 @@ import ProductAction from "@/components/product-action";
 import ProductPhoto from "@/components/product-photo";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { track } from "@/lib/analytics";
-import { priceLabel, type Product } from "@/lib/data";
+import { type Product } from "@/lib/data";
 import { useShop } from "@/lib/store";
 
 /**
@@ -19,6 +20,7 @@ import { useShop } from "@/lib/store";
  */
 export default function ProductDetail({ product, trigger }: { product: Product; trigger: ReactNode }) {
   const t = useT();
+  const price = usePrice();
   const { setBagOpen, picked } = useShop();
   const [open, setOpen] = useState(false);
   const [view, setView] = useState(0);
@@ -85,7 +87,7 @@ export default function ProductDetail({ product, trigger }: { product: Product; 
             </Link>
           )}
           <div className="mt-8 flex flex-wrap items-center justify-between gap-5">
-            <p className="text-[14px] text-charcoal tabular-nums">{t(priceLabel(product))}</p>
+            <p className="text-[14px] text-charcoal tabular-nums">{price(product)}</p>
             <ProductAction
               product={product}
               onDone={() => {

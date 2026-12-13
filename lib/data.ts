@@ -4,9 +4,8 @@ export type Availability = "concept" | "coming-soon" | "available" | "sold-out";
 
 /** No payment or fulfillment is connected yet. */
 export const CHECKOUT_CONNECTED = false;
-/** No price is approved yet, so none is shown. The numbers below stay as
- *  placeholders (the control panel still edits them); see lib/draft-prices.ts. */
-export const SHOW_PRICES: boolean = false;
+/** Every price on the site is a sample: none is approved. The control panel
+ *  switches them, and the totals and offers that go with them, on or off. */
 
 export const COLORS = {
   burgundy: { name: "burgundy", hex: "#7B1E3A" },
@@ -107,7 +106,7 @@ export const PRODUCTS: Product[] = [
     availability: "coming-soon",
     no: "no. 003",
     name: "silk sleep mask",
-    price: 48,
+    price: 38,
     blurb: "the last thing you reach for before the lights go out.",
     detail: "an intimate little luxury for the quietest part of your day. the signature evéa detail is shown as a design preview.",
     note: "fiber, fit and final details are still being confirmed.",
@@ -186,7 +185,7 @@ const ALL_EXTRAS: ExtraProduct[] = [
   x(9, "eye-patches", "cooling eye patches", 26, "ten minutes, lying down.", "cooling patches for tired eyes. a reason to lie still for ten minutes.", "deep"),
   x(10, "sheet-masks", "hydrating sheet masks", 28, "six, for sunday nights.", "six single-use masks, soaked in a light hydrating essence. unscented. twenty minutes, then pat in what's left.", "deep"),
   x(11, "cleanser", "gentle cleanser", 24, "the first step.", "a soft, low-foam cleanser that rinses clean without tightness. unscented.", "shelf"),
-  x(12, "serum", "night serum", 44, "very rich. one pump.", "a very rich hydrating serum for under the moisturizer. fragrance-free.", "shelf"),
+  x(12, "serum", "night serum", 44, "very rich. one pump.", "a very rich hydrating serum for under the night cream. fragrance-free.", "shelf"),
   x(13, "face-roller", "rose quartz roller", 32, "cool, slow, an easy minute.", "a smooth stone roller. kept cool, rolled up and out while the serum settles.", "box"),
   x(14, "gua-sha", "gua sha stone", 28, "for the last two minutes.", "a smooth, palm-sized stone for a gentle evening massage. includes a short how-to card.", "box"),
   x(15, "face-mist", "rose water mist", 22, "a moment of freshness, whenever the day calls for it.", "a cool veil for the end of the day. one pass, eyes closed.", "table"),
@@ -194,9 +193,9 @@ const ALL_EXTRAS: ExtraProduct[] = [
   x(17, "eye-cream", "overnight eye cream", 36, "a little, patted in.", "a cushiony eye cream, patted in with a ring finger. the last thing before the mask.", "table"),
   x(18, "hand-mirror", "hand mirror", 36, "for the back of your head.", "a small, weighty mirror with a cream handle.", "table"),
   // price 0 = not priced yet (shown as "price to come")
-  x(19, "beauty-box", "beauty box", 0, "where the little things live.", "a lidded, lined box of small compartments for the pieces you love to reach for.", "table"),
-  x(20, "drawer-organizer", "drawer organizer", 0, "a place for the things you love to reach for.", "a lined drawer with compartments, for the top of the vanity or inside it.", "deep"),
-  x(22, "robe", "evéa robe", 0, "for the lovely hours spent entirely at home.", "a deep burgundy robe with ivory piping, as pictured. fabric and sizing are not decided.", "table"),
+  x(19, "beauty-box", "beauty box", 68, "where the little things live.", "a lidded, lined box of small compartments for the pieces you love to reach for.", "table"),
+  x(20, "drawer-organizer", "drawer organizer", 42, "a place for the things you love to reach for.", "a lined drawer with compartments, for the top of the vanity or inside it.", "deep"),
+  x(22, "robe", "evéa robe", 118, "for the lovely hours spent entirely at home.", "a deep burgundy robe with ivory piping, as pictured. fabric and sizing are not decided.", "table"),
   x(21, "cotton-towel", "turkish cotton towel", 0, "soft, for the end of the day.", "a soft turkish cotton towel, folded by the cabinet.", "shelf"),
 ];
 
@@ -230,14 +229,14 @@ const BY_COLOR: Record<string, Partial<ExtraProduct>> = {
 export const EXTRAS: ExtraProduct[] = ALL_EXTRAS.filter((p) => PHOTOGRAPHS.includes(p.id)).map((p) => ({ ...p, ...BY_COLOR[p.id] }));
 
 /** The new pieces of the first collection (the sleep mask is in PRODUCTS).
- *  Price 0: the proposed targets are drafts, in lib/draft-prices.ts. */
+ *  Sample prices: the targets proposed in the brief of Dec 13, not approved. */
 export const NIGHTSTAND: Product[] = [
   {
     id: "evening-candle",
     availability: "coming-soon",
     no: "the night ritual",
     name: "evening candle",
-    price: 0,
+    price: 42,
     blurb: "a little warmth for the hours that are yours.",
     detail: "the small ceremony of lighting a candle and letting the day come to a close.",
     note: "scent, wax, size and safety testing are not decided.",
@@ -248,7 +247,7 @@ export const NIGHTSTAND: Product[] = [
     availability: "coming-soon",
     no: "the night ritual",
     name: "night journal",
-    price: 0,
+    price: 34,
     blurb: "a page just for you.",
     detail: "for the thoughts you want to keep, and the ones you are ready to leave behind. a few pages, a little quiet, a moment to yourself.",
     note: "a crocodile-pattern embossed cover is the design intention (not exotic leather). material, paper and size are not confirmed.",
@@ -259,7 +258,7 @@ export const NIGHTSTAND: Product[] = [
     availability: "coming-soon",
     no: "the night ritual",
     name: "the complete night ritual",
-    price: 0,
+    price: 98,
     blurb: "everything for a more considered evening.",
     detail:
       "the silk sleep mask, the evening candle and the night journal, brought together in one signature evéa box. a thoughtful gift for someone you love, including yourself.",
@@ -376,6 +375,7 @@ export const GIFT_OVER = 55;
 
 export const DEFAULT_SITE = {
   siteName: "evéa",
+  showPrices: true,
   headlineTop: "the art of",
   headlineAccent: "taking care.",
   heroSub: "when the day belongs to everyone else, let the evening belong to you. thoughtfully chosen pieces for the moments just before sleep.",
@@ -390,8 +390,6 @@ const STATUS: Record<Availability, string> = {
 
 export const isPurchasable = (p: Product) => CHECKOUT_CONNECTED && p.availability === "available";
 
-/** What stands where a price would: the price once approved, else the status. */
-export const priceLabel = (p: Product) => (SHOW_PRICES ? money(p.price) : STATUS[p.availability]);
 export const statusLabel = (p: Product) => STATUS[p.availability];
 
 export function money(n: number): string {

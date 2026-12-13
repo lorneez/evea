@@ -327,8 +327,8 @@ Cut from a contact sheet in burgundy, ivory and rose. Same status as the mask: *
 From Evelina's website update brief ("evéa | Website update brief for Claude", v2). Where it differs from §5 above, the brief is newer.
 - **The Night Ritual** is the first collection: silk sleep mask, evening candle, night journal, and "the complete night ritual" box holding only those three. Coming soon.
 - **The Nightstand** (`/nightstand`) sits beside **The Vanity**. "My night ritual" is a selection kept in the visitor's browser, never an order.
-- Draft prices $38 / $42 / $34 / $98 are **not approved**. No price is shown (`SHOW_PRICES` in `lib/data.ts`); the drafts are in `lib/draft-prices.ts`.
-- Nothing can be bought (`CHECKOUT_CONNECTED = false`). Welcome discount and compact gift are hidden with the prices.
+- **Every price is a made-up sample, not approved** (Lorne, Dec 13: show realistic ones for now). The night ritual uses the brief's drafts $38 / $42 / $34 / $98; beauty box $68, organizer $42, robe $118 are invented. "customize" → offers → "show sample prices" turns them off, with totals, discount and compact.
+- Nothing can be bought (`CHECKOUT_CONNECTED = false`). Welcome discount and compact gift follow the same switch.
 - Names now follow the brief and packaging: "overnight lip serum", "night cream".
 - No mulberry silk, momme, hypoallergenic, scent, wax or burn-time claims; the journal is not exotic leather.
 - Still open: whether the scent line on her candle sheet may be shown; full-size pictures (journal and candle on marble, the organizer in blush, rose and charcoal, journal/candle/robe colors); silk fiber; the brand name (§8).

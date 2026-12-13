@@ -5,8 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import ProductPhoto from "@/components/product-photo";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { money, priceLabel, SHOW_PRICES } from "@/lib/data";
-import { useCatalog } from "@/lib/settings";
+import { money } from "@/lib/data";
+import { useCatalog, usePrice } from "@/lib/settings";
 import { useShop, type MeshMood } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -30,10 +30,11 @@ const STEP_NAMES: Record<string, string> = {
  */
 export default function RitualBuilder() {
   const { addToBag, setBagOpen, setMood, justAdded } = useShop();
-  const { products, nightEdit, nightEditSavings } = useCatalog();
+  const { products, nightEdit, nightEditSavings, showPrices } = useCatalog();
   const [selected, setSelected] = useState<string[]>(["no-001", "moisturizer"]);
 
   const t = useT();
+  const price = usePrice();
   const allFour = selected.length === products.length;
   const compareAt = useMemo(
     () => selected.reduce((sum, id) => sum + (products.find((p) => p.id === id)?.price ?? 0), 0),
@@ -101,7 +102,7 @@ export default function RitualBuilder() {
                 <span className="font-subhead text-[24px] leading-tight text-charcoal lowercase">
                   {t(STEP_NAMES[p.id])}
                 </span>
-                <span className="text-[12px] tabular-nums text-burgundy">{t(priceLabel(p))}</span>
+                <span className="text-[12px] tabular-nums text-burgundy">{price(p)}</span>
               </span>
               <span className="mt-1 block px-2 pb-2 text-[13px] leading-relaxed text-charcoal-soft">
                 {p.no} · {t(p.name)} · {t("{n} min", { n: MINUTES[p.id] })}
@@ -134,7 +135,7 @@ export default function RitualBuilder() {
                 : t(selected.length > 1 ? "{n} steps, {m} minutes, yours." : "{n} step, {m} minutes, yours.", { n: selected.length, m: minutes })}
             </p>
             <p className="mt-3 max-w-md text-[15px] leading-relaxed text-charcoal-soft">
-              {allFour && SHOW_PRICES
+              {allFour && showPrices
                 ? t("the whole ritual — one box, the printed guide, and {amount} kept.", { amount: t(money(nightEditSavings)) })
                 : selected.length === 0
                   ? t("choose a step above and watch the evening — and the room — take shape.")
@@ -142,7 +143,7 @@ export default function RitualBuilder() {
             </p>
           </div>
           <div className="shrink-0 md:text-right">
-            {SHOW_PRICES && (
+            {showPrices && (
             <>
             <p className="font-display text-[44px] leading-none tabular-nums text-charcoal">
               {t(money(total))}
@@ -164,7 +165,7 @@ export default function RitualBuilder() {
             <Button size="lg" onClick={addRitual} disabled={selected.length === 0} className="mt-5 w-full md:w-auto">
               {added
                 ? t("added to your vanity ✓")
-                : !SHOW_PRICES
+                : !showPrices
                   ? t("add to your vanity")
                   : allFour
                   ? t("add the night edit — {price}", { price: t(money(nightEdit.price)) })

@@ -7,8 +7,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { ColorSwatches, cutoutSrc } from "@/components/color-swatches";
 import { Button } from "@/components/ui/button";
 import art from "@/lib/art.json";
-import { COLLECTIONS, priceLabel, type Product } from "@/lib/data";
-import { useCatalog } from "@/lib/settings";
+import { COLLECTIONS, type Product } from "@/lib/data";
+import { useCatalog, usePrice } from "@/lib/settings";
 import { lineKey, useShop, type BagLine } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { beamAngle, OVERVIEW, SCENE_IDS, SCENES, type Rect, type SceneId, type Slot } from "@/lib/vanity-scenes";
@@ -70,6 +70,7 @@ function useCounts(lines: BagLine[]) {
  *  changes the visitor's bag except through "add to bag". */
 export default function Vanity({ shared }: { shared?: BagLine[] }) {
   const t = useT();
+  const price = usePrice();
   const catalog = useCatalog();
   const { lines: bag, addToBag, setQty, removeFromBag, picked } = useShop();
   const lines = shared ?? bag;
@@ -196,7 +197,7 @@ export default function Vanity({ shared }: { shared?: BagLine[] }) {
           }}
           type="button"
           tabIndex={active ? 0 : -1}
-          aria-label={`${t(product.name)}, ${t(priceLabel(product))}, ${
+          aria-label={`${t(product.name)}, ${price(product)}, ${
             have
               ? t(shared ? "{n} on this vanity" : "{n} on your vanity", { n: qty })
               : t(shared ? "not on this vanity" : "not on your vanity")
@@ -395,7 +396,7 @@ export default function Vanity({ shared }: { shared?: BagLine[] }) {
           <p className="mt-3 text-[13px] leading-relaxed text-charcoal-soft max-sm:hidden">{t(selected.detail)}</p>
           <ColorSwatches product={selected} current={shade} className="mt-3 -ml-1.5" />
           <div className="mt-3 flex items-center justify-between gap-3">
-            <p className="text-[13px] text-charcoal-soft">{t(priceLabel(selected))}</p>
+            <p className="text-[13px] text-charcoal-soft">{price(selected)}</p>
             {direct && shared ? (
               <p className="text-[13px] text-burgundy" role="status">{t("on your vanity ✓")}</p>
             ) : direct ? (

@@ -1,7 +1,6 @@
 "use client";
 
 import { useT } from "@/components/i18n";
-import { priceLabel } from "@/lib/data";
 import Link from "@/components/link";
 import { useEffect, useRef, useState } from "react";
 import { PageHero } from "@/components/page-hero";
@@ -9,12 +8,13 @@ import { Reveal } from "@/components/reveal";
 import ProductPhoto from "@/components/product-photo";
 import RitualBuilder from "@/components/ritual-builder";
 import { Button } from "@/components/ui/button";
-import { useCatalog } from "@/lib/settings";
+import { useCatalog, usePrice } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 
 export default function RitualPage() {
   const { products, byId } = useCatalog();
   const t = useT();
+  const price = usePrice();
   const [active, setActive] = useState(0);
   const stepRefs = useRef<(HTMLElement | null)[]>([]);
 
@@ -117,7 +117,7 @@ export default function RitualPage() {
                   <p className="mt-6 text-[14px] text-charcoal-soft">
                     {t("with")}{" "}
                     <span className="text-burgundy">
-                      {step.product.no} · {t(step.product.name)} · {t(priceLabel(step.product))}
+                      {step.product.no} · {t(step.product.name)} · {price(step.product)}
                     </span>
                   </p>
                 )}

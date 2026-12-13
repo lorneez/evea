@@ -9,16 +9,17 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import GiftNote from "@/components/gift-note";
-import { COLORS, FREE_SHIPPING_OVER, money, priceLabel, SHOW_PRICES } from "@/lib/data";
-import { useCatalog } from "@/lib/settings";
+import { COLORS, FREE_SHIPPING_OVER, money } from "@/lib/data";
+import { useCatalog, usePrice } from "@/lib/settings";
 import { useShop } from "@/lib/store";
 
 export default function BagDrawer() {
   const { lines, bagOpen, setBagOpen, setQty, removeFromBag, subtotal, discount, total, signedUp, email, bagCount } =
     useShop();
-  const { discountCode, discountPct } = useCatalog();
+  const { discountCode, discountPct, showPrices } = useCatalog();
   const [checkoutNote, setCheckoutNote] = useState(false);
   const t = useT();
+  const price = usePrice();
   // The drawer is opened programmatically (no Trigger), so Radix has nowhere to
   // return focus on close: remember the opener ourselves.
   const opener = useRef<HTMLElement | null>(null);
@@ -27,6 +28,7 @@ export default function BagDrawer() {
     <Sheet open={bagOpen} onOpenChange={setBagOpen}>
       <SheetContent
         side="right"
+        className="[@media(max-height:760px)]:overflow-y-auto"
         aria-describedby={undefined}
         onOpenAutoFocus={() => {
           opener.current = document.activeElement as HTMLElement | null;
@@ -81,7 +83,7 @@ export default function BagDrawer() {
           </div>
         ) : (
           <>
-            <div className="flex-1 overflow-y-auto px-6 py-6">
+            <div className="flex-1 overflow-y-auto px-6 py-6 [@media(max-height:760px)]:flex-none [@media(max-height:760px)]:overflow-visible">
               <ul className="flex flex-col gap-6">
                 {lines.map(({ key, product, color, qty }) => (
                   <li key={key} className="stagger flex gap-4">
@@ -95,8 +97,8 @@ export default function BagDrawer() {
                           </p>
                           {color && <p className="text-[12px] text-charcoal-soft">{t(COLORS[color].name)}</p>}
                         </div>
-                        <p className={SHOW_PRICES ? "text-[15px] font-medium text-charcoal tabular-nums" : "shrink-0 text-[12px] text-charcoal-soft"}>
-                          {SHOW_PRICES ? t(money(product.price * qty)) : t(priceLabel(product))}
+                        <p className={showPrices ? "text-[15px] font-medium text-charcoal tabular-nums" : "shrink-0 text-[12px] text-charcoal-soft"}>
+                          {showPrices ? t(money(product.price * qty)) : price(product)}
                         </p>
                       </div>
                       <div className="mt-auto flex items-center justify-between pt-3">
@@ -133,8 +135,8 @@ export default function BagDrawer() {
               </ul>
             </div>
 
-            <div className="border-t border-line bg-paper px-6 pb-6 pt-5">
-              {!SHOW_PRICES ? (
+            <div className="shrink-0 border-t border-line bg-paper px-6 pb-6 pt-5">
+              {!showPrices ? (
                 <>
                   <p className="text-center text-[13px] leading-relaxed text-charcoal-soft">
                     {t("a saved selection, not an order. nothing is for sale yet.")}

@@ -14,9 +14,9 @@ import ProductPhoto from "@/components/product-photo";
 import { Reveal } from "@/components/reveal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { HOME_IN_DEVELOPMENT, RITUAL_SET_ID, statusLabel } from "@/lib/data";
+import { HOME_IN_DEVELOPMENT, RITUAL_SET_ID } from "@/lib/data";
 import { RITUAL_NAME_MAX, useRitual } from "@/lib/nightstand";
-import { useCatalog } from "@/lib/settings";
+import { useCatalog, usePrice } from "@/lib/settings";
 
 /** where each object sits on the still life, in % of the picture */
 const SPOTS = [
@@ -38,6 +38,7 @@ const MARKS: Record<string, string> = { "sleep-mask": "mask", "evening-candle": 
 export default function Nightstand() {
   const t = useT();
   const { byId } = useCatalog();
+  const price = usePrice();
   const ritual = useRitual();
   const set = byId(RITUAL_SET_ID)!;
   const chosen = ritual.ids.map((id) => byId(id)!);
@@ -120,7 +121,7 @@ export default function Nightstand() {
                       <p className="font-subhead text-[18px] italic text-rose-deep">{step.n} · {t(step.title)}</p>
                       <h3 className="mt-2 font-subhead text-title leading-tight text-charcoal lowercase">{t(p.name)}</h3>
                       <p className="mt-2 text-[14px] leading-relaxed text-charcoal-soft">{t(step.line)}</p>
-                      <p className="mt-3 text-[12px] text-charcoal-soft">{t(statusLabel(p))}</p>
+                      <p className="mt-3 text-[12px] text-charcoal-soft">{price(p)}</p>
                       <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">
                         <ProductAction product={p} />
                         <ProductDetail product={p} trigger={<button type="button" className="link-u py-2 text-[13px] text-burgundy">{t("discover the details")}</button>} />
@@ -214,7 +215,7 @@ export default function Nightstand() {
             />
             <h3 className="mt-4 font-subhead text-title leading-tight text-charcoal lowercase">{t(set.name)}</h3>
             <p className="mt-2 text-[14px] leading-relaxed text-charcoal-soft">{t(set.detail)}</p>
-            <p className="mt-2 text-[12px] text-charcoal-soft">{t(statusLabel(set))}</p>
+            <p className="mt-2 text-[12px] text-charcoal-soft">{price(set)}</p>
             <div className="mt-4">
               <ProductAction product={set} />
             </div>

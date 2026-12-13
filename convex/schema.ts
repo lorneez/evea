@@ -21,6 +21,8 @@ export const siteSettingsFields = {
   heroSub: v.optional(v.string()),
   discountPct: v.optional(v.number()),
   discountCode: v.optional(v.string()),
+  /** sample prices, discounts and totals on or off */
+  showPrices: v.optional(v.boolean()),
   products: v.optional(v.array(productOverride)),
   collections: v.optional(v.array(collectionOverride)),
 };

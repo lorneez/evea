@@ -25,6 +25,7 @@ type Form = {
   heroSub: string;
   discountPct: string;
   discountCode: string;
+  showPrices: boolean;
   products: { id: string; no: string; name: string; price: string; blurb: string }[];
   collections: { id: string; label: string; price: string }[];
 };
@@ -37,6 +38,7 @@ function toForm(c: ReturnType<typeof useCatalog>): Form {
     heroSub: c.heroSub,
     discountPct: String(c.discountPct),
     discountCode: c.discountCode,
+    showPrices: c.showPrices,
     products: [...c.products, ...c.extras].map((p) => ({ id: p.id, no: p.no, name: p.name, price: p.price ? String(p.price) : "", blurb: p.blurb })),
     collections: c.collections.map((x) => ({ id: x.id, label: x.name, price: String(x.price) })),
   };
@@ -75,6 +77,7 @@ function toOverrides(f: Form): SiteOverrides | null {
     heroSub: f.heroSub.trim(),
     discountPct: pct,
     discountCode: f.discountCode.trim().toUpperCase(),
+    showPrices: f.showPrices,
     products,
     collections,
   };
@@ -321,6 +324,15 @@ function Inner() {
                   </TabsContent>
 
                   <TabsContent value="offers" className="grid gap-6">
+                    <label className="flex gap-3 rounded-md border border-line bg-paper p-5 text-[14px] text-charcoal">
+                      <input type="checkbox" checked={form.showPrices} onChange={(e) => set("showPrices", e.target.checked)} className="mt-1 size-4 shrink-0 accent-burgundy" />
+                      <span>
+                        show sample prices
+                        <span className="mt-1 block text-xs text-charcoal-soft">
+                          made-up prices, totals, the welcome discount and the free compact. none is approved, and nothing can be bought either way.
+                        </span>
+                      </span>
+                    </label>
                     <div className="grid gap-5 sm:grid-cols-2">
                       <Field label="welcome discount (%)" hint="applied in the bag after someone joins.">
                         <Input inputMode="numeric" value={form.discountPct} onChange={(e) => set("discountPct", e.target.value)} />

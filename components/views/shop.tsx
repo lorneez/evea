@@ -6,7 +6,7 @@ import { PageHero } from "@/components/page-hero";
 import { ProductCard, ProductRow } from "@/components/product-card";
 import { Reveal } from "@/components/reveal";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { CATEGORIES, inNightRitual, RITUAL_PIECES, RITUAL_SET_ID, SHOW_PRICES } from "@/lib/data";
+import { CATEGORIES, inNightRitual, RITUAL_PIECES, RITUAL_SET_ID } from "@/lib/data";
 import { useCatalog } from "@/lib/settings";
 
 export default function ShopPage() {

@@ -117,5 +117,5 @@ sandbox Chromium path and will not run as-is on another machine.
 
 - `/nightstand`: the first collection on one still life, with the visitor's own selection (kept in localStorage, `lib/nightstand.ts`).
 - `/cart`: the vanity. Every listed piece has a place on it (`lib/vanity-scenes.ts`).
-- Prices and checkout are switched off in `lib/data.ts` (`SHOW_PRICES`, `CHECKOUT_CONNECTED`).
-- Pictures: `node scripts/prepare-night-ritual.mjs`, then `swift scripts/prepare-night-cutouts.swift` (run after the older art scripts; rerunning `prepare-art.swift` overwrites these cut-outs, so run the night scripts again after it).
+- Sample prices are switched on or off in the customize panel (offers tab). Checkout is off (`CHECKOUT_CONNECTED` in `lib/data.ts`).
+- Pictures: `node scripts/prepare-night-ritual.mjs`, then `swift scripts/prepare-night-cutouts.swift`, then `node scripts/shrink-night-cutouts.mjs` (run after the older art scripts; rerunning `prepare-art.swift` overwrites these cut-outs, so run the night scripts again after it).

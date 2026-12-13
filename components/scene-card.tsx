@@ -1,12 +1,14 @@
 "use client";
 
+import { usePrice } from "@/lib/settings";
 import { useT } from "@/components/i18n";
 import ProductDetail from "@/components/product-detail";
-import { priceLabel, type Product } from "@/lib/data";
+import { type Product } from "@/lib/data";
 
 /** A piece shown in its styled scene, whole (framed 3:2). Opens the closer look. */
 export default function SceneCard({ product }: { product: Product }) {
   const t = useT();
+  const price = usePrice();
   return (
     <ProductDetail
       product={product}
@@ -18,7 +20,7 @@ export default function SceneCard({ product }: { product: Product }) {
           </span>
           <span className="flex items-baseline justify-between gap-3 px-2 pb-1 pt-4">
             <span className="font-subhead text-title leading-tight text-charcoal lowercase">{t(product.name)}</span>
-            <span className="text-[14px] tabular-nums text-charcoal">{t(priceLabel(product))}</span>
+            <span className="text-[14px] tabular-nums text-charcoal">{price(product)}</span>
           </span>
         </button>
       }

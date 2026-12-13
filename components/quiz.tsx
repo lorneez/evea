@@ -5,8 +5,8 @@ import { useT } from "@/components/i18n";
 import { useEffect, useMemo, useState } from "react";
 import ProductAction from "@/components/product-action";
 import ProductPhoto from "@/components/product-photo";
-import { money, priceLabel, SHOW_PRICES } from "@/lib/data";
-import { useCatalog } from "@/lib/settings";
+import { money } from "@/lib/data";
+import { useCatalog, usePrice } from "@/lib/settings";
 import { useShop, type MeshMood } from "@/lib/store";
 
 type Option = { label: string; note?: string; points: Record<string, number>; mood: MeshMood };
@@ -66,10 +66,11 @@ const QUESTIONS: Question[] = [
 
 export default function Quiz() {
   const { mood, setMood } = useShop();
-  const { products, nightEdit } = useCatalog();
+  const { products, nightEdit, showPrices } = useCatalog();
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
   const t = useT();
+  const price = usePrice();
 
   // Leaving the quiz returns the room to calm.
   useEffect(() => {
@@ -146,8 +147,8 @@ export default function Quiz() {
             {t(product.name)}
           </h2>
           <p className="mt-1 text-[15px] text-charcoal-soft">
-            {t(product.no)} · {t(priceLabel(product))}
-            {SHOW_PRICES && product.compareAt && (
+            {t(product.no)} · {price(product)}
+            {showPrices && product.compareAt && (
               <span className="ml-2 line-through">{t(money(product.compareAt))}</span>
             )}
           </p>

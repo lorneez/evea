@@ -118,26 +118,27 @@ export default function Home() {
         </Reveal>
       </section>
 
-      {/* ---------- the pieces ---------- */}
+      {/* ---------- the pieces, laid out on leather ---------- */}
       <section className="page py-band" aria-label={t("the pieces")}>
-        <Reveal className="text-center">
-          <div>
-            <h2 className="h-section">
-              {t("five,")} <em className="font-medium italic text-burgundy">{t("on purpose.")}</em>
+        <div className="leather rounded-[36px] py-14 sm:px-8 sm:py-20">
+          <Reveal className="px-5 text-center">
+            <h2 className="h-section !text-ivory">
+              {t("five,")} <em className="font-medium italic text-blush">{t("on purpose.")}</em>
             </h2>
+            <Link href="/shop" className="link-u mt-4 inline-block py-2 text-[14px] text-blush">
+              {t("see the shop →")}
+            </Link>
+          </Reveal>
+          {/* a swipeable row on phones, a loose two-row spread above */}
+          <div className="mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto px-8 pb-10 pt-8 sm:mt-12 sm:flex-wrap sm:justify-center sm:gap-x-9 sm:gap-y-16 sm:overflow-visible sm:p-0">
+            {FEATURED.map((id) => byId(id)!).map((p, i) => (
+              <Reveal key={p.id} delay={i * 0.07} className="w-[80vw] max-w-[350px] shrink-0 snap-center sm:w-[334px]">
+                <Keepsake index={i}>
+                  <ProductCard product={p} bare />
+                </Keepsake>
+              </Reveal>
+            ))}
           </div>
-          <Link href="/shop" className="link-u mt-4 inline-block py-2 text-[14px] text-burgundy">
-            {t("see the shop →")}
-          </Link>
-        </Reveal>
-        <div className="mt-14 grid grid-cols-2 gap-x-4 gap-y-14 sm:gap-x-7 md:grid-cols-3 lg:grid-cols-5">
-          {FEATURED.map((id) => byId(id)!).map((p, i) => (
-            <Reveal key={p.id} delay={i * 0.07} className="max-md:last:col-span-2 max-md:last:mx-auto max-md:last:w-1/2">
-              <Keepsake index={i}>
-                <ProductCard product={p} bare />
-              </Keepsake>
-            </Reveal>
-          ))}
         </div>
       </section>
 

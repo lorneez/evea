@@ -15,7 +15,7 @@ Brand values come from `evelina_business_vision.md`, which wins on conflict.
 | `app/styles/ambient.css` | the one shine on the brand name; the flowing background is components/water.tsx (WebGL) |
 | `app/styles/surfaces.css` | `page`, text-link underline, image zoom, landing vanity sizing |
 | `app/styles/motion.css` | arrivals, sheets, reduced motion |
-| `app/styles/keepsake.css` | the five on the home page: paper prints with a clip, seal or band |
+| `app/styles/keepsake.css` | the five on the home page: photographed leather, lace, paper, wax and clip (cut by scripts/prepare-materials.mjs). Decorative materials are photographs, not drawn in CSS |
 | `app/styles/vanity.css` | the vanity scenes and their light |
 | `components/ui/` | Radix primitives styled with CVA |
 

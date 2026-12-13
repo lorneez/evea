@@ -10,14 +10,12 @@ export type ColorId = keyof typeof COLORS;
 /** The colors Evelina's mockups show. */
 const PHOTOGRAPHED: ColorId[] = ["burgundy", "ivory", "rose"];
 
-/** Three views of a product in each color; the first is the card picture. */
-const shots = (id: string, second = "-angle") =>
-  Object.fromEntries(
-    PHOTOGRAPHED.map((color) => [color, ["", second, "-detail"].map((view) => `/products/${id}/${color}${view}.jpg`)])
-  );
+/** The views of a product in each color; the first is the card picture. */
+const shots = (id: string, views = ["", "-angle", "-detail", "-plain"]) =>
+  Object.fromEntries(PHOTOGRAPHED.map((color) => [color, views.map((view) => `/products/${id}/${color}${view}.jpg`)]));
 
 /** The five that lead; everything else branches out from them. */
-export const FEATURED = ["no-001", "sleep-mask", "eye-patches", "serum", "face-mist"];
+export const FEATURED = ["no-001", "sleep-mask", "moisturizer", "serum", "travel-case"];
 
 export type Product = {
   id: string;
@@ -38,6 +36,8 @@ export type Product = {
   colors?: ColorId[];
   /** photographs of each color; the first is the card picture */
   shots?: Partial<Record<ColorId, string[]>>;
+  /** Panel views of a product with no color choice; the first is the card. */
+  gallery?: string[];
 };
 
 export const PRODUCTS: Product[] = [
@@ -77,7 +77,7 @@ export const PRODUCTS: Product[] = [
     photo: "/products/sleep-mask.jpg",
     // only the colors that have been photographed
     colors: PHOTOGRAPHED,
-    shots: shots("sleep-mask", "-front"),
+    shots: shots("sleep-mask", ["", "-front", "-detail"]),
   },
   {
     id: "travel-case",
@@ -99,6 +99,15 @@ export const PRODUCTS: Product[] = [
 export type ExtraProduct = Product & { art: string; place: "top" | "deep" | "shelf" | "box" | "table" };
 
 
+/** Views in the product panel for pieces with full photographs: on marble, the
+ *  styled scene where there is one, then on a plain backdrop. */
+const PHOTOGRAPHS = ["serum", "eye-cream", "hand-cream", "hand-mirror", "face-roller"];
+export const SCENES = ["hand-cream", "hand-mirror", "face-roller"];
+const gallery = (id: string) =>
+  PHOTOGRAPHS.includes(id)
+    ? [`/products/${id}.jpg`, ...(SCENES.includes(id) ? [`/products/${id}/scene.jpg`] : []), `/products/${id}/plain.jpg`]
+    : undefined;
+
 const x = (
   n: number,
   id: string,
@@ -114,12 +123,13 @@ const x = (
   price,
   blurb,
   detail,
+  gallery: gallery(id),
   art: id,
   place,
   photo: `/products/${id}.jpg`,
 });
 
-export const EXTRAS: ExtraProduct[] = [
+const ALL_EXTRAS: ExtraProduct[] = [
   x(5, "cuticle-oil", "cuticle oil", 18, "small, quiet, nightly.", "a small bottle for the last step. one drop per nail, pressed in with a thumb.", "top"),
   x(6, "lip-liner", "soft lip liner", 20, "a quiet edge.", "a creamy pencil in a rosy neutral. defines softly and wears like a balm.", "top"),
   x(7, "cheek-balm", "cream cheek balm", 26, "a little color, blended in.", "a sheer cream for cheeks and lips, pressed on with a fingertip. looks like you, only rested.", "top"),
@@ -133,12 +143,16 @@ export const EXTRAS: ExtraProduct[] = [
   x(15, "face-mist", "rose water mist", 22, "a cool veil, before bed.", "a light mist for the end of the day. one pass, eyes closed.", "table"),
   x(16, "hand-cream", "overnight hand cream", 24, "soft hands by morning.", "a rich, unscented cream for hands and cuticles, worked in as the lights go down.", "table"),
   x(17, "eye-cream", "overnight eye cream", 36, "a little, patted in.", "a cushiony eye cream, patted in with a ring finger. the last thing before the mask.", "table"),
-  x(18, "hand-mirror", "hand mirror", 36, "for the back of your head.", "a small, weighty mirror with a burgundy-wrapped handle.", "table"),
+  x(18, "hand-mirror", "hand mirror", 36, "for the back of your head.", "a small, weighty mirror with a cream handle.", "table"),
   // price 0 = not priced yet (shown as "price to come")
   x(19, "beauty-box", "beauty box", 0, "where the little tools live.", "a lidded box for the tools of the last two minutes.", "table"),
   x(20, "drawer-organizer", "drawer organizer", 0, "a place for everything.", "a lined tray with compartments, sized for the vanity drawer.", "deep"),
   x(21, "cotton-towel", "turkish cotton towel", 0, "soft, for the end of the day.", "a soft turkish cotton towel, folded by the cabinet.", "shelf"),
 ];
+
+/** Only pieces with Evelina's own photographs are on the site. The others keep
+ *  their details above; add an id to PHOTOGRAPHS once its pictures arrive. */
+export const EXTRAS: ExtraProduct[] = ALL_EXTRAS.filter((p) => PHOTOGRAPHS.includes(p.id));
 
 export const NIGHT_EDIT: Product = {
   id: "night-edit",
@@ -247,10 +261,14 @@ export function money(n: number): string {
 }
 
 // Shop tabs. Every product sits in exactly one; "the vanity" is only the objects that hold or reflect.
-export const CATEGORIES = [
+const SHOP_TABS = [
   { id: "skin", label: "skin", ids: ["cleanser", "serum", "moisturizer", "eye-cream", "eye-patches", "sheet-masks", "face-mist", "face-roller", "gua-sha"] },
   { id: "color", label: "lips + cheeks", ids: ["no-001", "lip-liner", "cheek-balm"] },
   { id: "hands", label: "hands", ids: ["hand-cream", "cuticle-oil"] },
   { id: "sleep", label: "sleep + linens", ids: ["sleep-mask", "scrunchies", "cotton-towel"] },
   { id: "vanity", label: "the vanity", ids: ["beauty-box", "drawer-organizer", "hand-mirror", "travel-case"] },
 ];
+export const CATEGORIES = SHOP_TABS.map((tab) => ({
+  ...tab,
+  ids: tab.ids.filter((id) => [...PRODUCTS, ...EXTRAS].some((p) => p.id === id)),
+}));

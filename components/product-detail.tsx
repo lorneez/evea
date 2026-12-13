@@ -20,7 +20,7 @@ export default function ProductDetail({ product, trigger }: { product: Product; 
   const [open, setOpen] = useState(false);
   const [view, setView] = useState(0);
   const shade = picked[product.id] ?? product.colors?.[0];
-  const shots = shade ? product.shots?.[shade] : undefined;
+  const shots = shade ? product.shots?.[shade] : product.gallery;
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -35,7 +35,12 @@ export default function ProductDetail({ product, trigger }: { product: Product; 
         {shots ? (
           <div className="relative shrink-0">
             {/* eslint-disable-next-line @next/next/no-img-element -- served from public/ */}
-            <img src={shots[view]} alt={t(product.name)} className="aspect-[4/3] w-full object-cover sm:aspect-square" />
+            <img
+              src={shots[view]}
+              alt={t(product.name)}
+              // a styled scene is wide, so it is shown whole rather than cropped to the frame
+              className={`aspect-[4/3] w-full sm:aspect-square ${shots[view].endsWith("/scene.jpg") ? "bg-[#e6d6c8] object-contain" : "object-cover"}`}
+            />
             <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2">
               {shots.map((src, i) => (
                 <button

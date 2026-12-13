@@ -121,7 +121,7 @@ export default function CollectionsPage() {
 
   return (
     <>
-      <PageHero eyebrow="collections" title="the ritual," accent="at every scale." image={{ src: "/products/travel-case.jpg", alt: "night ritual travel case" }}>
+      <PageHero eyebrow="collections" title="the ritual," accent="at every scale." image={{ src: "/products/hand-mirror/scene.jpg", alt: "hand mirror", position: "53% 50%" }}>
         {t("every collection lists exactly what’s inside, what it would cost separately, and what you save. no bundles hiding filler.")}
       </PageHero>
 

@@ -2,6 +2,8 @@
  *  of the image, so a sharper image with the same composition needs no change;
  *  a new composition needs its slots re-placed here.
  *  Image sizes come from lib/art.json (written by scripts/prepare-art.swift). */
+import { EXTRAS, PRODUCTS } from "@/lib/data";
+
 export type SceneId = "top" | "deep" | "shelf" | "box";
 
 export type Slot = {
@@ -31,7 +33,7 @@ export type Scene = {
   slots: Slot[];
 };
 
-export const OVERVIEW: { focus: Rect; slots: Slot[] } = {
+const PLACES: { focus: Rect; slots: Slot[] } = {
   focus: { x: 0.15, y: 0, w: 0.7, h: 0.96 },
   slots: [
     { id: "beauty-box", x: 0.25, y: 0.514, w: 0.09, h: 0.09, stand: true },
@@ -44,7 +46,7 @@ export const OVERVIEW: { focus: Rect; slots: Slot[] } = {
   ],
 };
 
-export const SCENES: Record<SceneId, Scene> = {
+const ROOMS: Record<SceneId, Scene> = {
   top: {
     image: "little-drawer",
     label: "little drawer",
@@ -103,6 +105,14 @@ export const SCENES: Record<SceneId, Scene> = {
   },
 };
 
+// a place is only kept for a piece the site still shows
+const shown = new Set([...PRODUCTS, ...EXTRAS].map((p) => p.id).concat("night-edit"));
+const stocked = <T extends { slots: Slot[] }>(room: T): T => ({ ...room, slots: room.slots.filter((s) => shown.has(s.id)) });
+
+export const OVERVIEW = stocked(PLACES);
+export const SCENES = Object.fromEntries(
+  Object.entries(ROOMS).map(([id, room]) => [id, stocked(room)])
+) as Record<SceneId, Scene>;
 export const SCENE_IDS = Object.keys(SCENES) as SceneId[];
 
 /** A stable direction for each product's beam, in degrees from vertical.

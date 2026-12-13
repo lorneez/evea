@@ -7,9 +7,10 @@ import Wordmark from "@/components/wordmark";
 import Keepsake from "@/components/keepsake";
 import { ProductCard } from "@/components/product-card";
 import ProductPhoto from "@/components/product-photo";
+import SceneCard from "@/components/scene-card";
 import { Button } from "@/components/ui/button";
 import { Chapters, type Chapter } from "@/components/chapters";
-import { FEATURED, money } from "@/lib/data";
+import { FEATURED, money, SCENES } from "@/lib/data";
 import { useCatalog } from "@/lib/settings";
 
 const PROMISES = [
@@ -139,6 +140,20 @@ export default function Home() {
               </Reveal>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* ---------- her styled photographs ---------- */}
+      <section className="page pb-band" aria-label={t("branching out")}>
+        <Reveal className="text-center">
+          <p className="eyebrow">{t("branching out")}</p>
+        </Reveal>
+        <div className="mt-8 grid gap-6 md:grid-cols-3">
+          {SCENES.map((id) => byId(id)!).map((p, i) => (
+            <Reveal key={p.id} delay={i * 0.07}>
+              <SceneCard product={p} />
+            </Reveal>
+          ))}
         </div>
       </section>
 

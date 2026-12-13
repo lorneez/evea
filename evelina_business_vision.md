@@ -311,3 +311,8 @@ Cut from a contact sheet in burgundy, ivory and rose. Same status as the mask: *
 - The packaging reads "overnight lip care" and "night cream"; the site says "overnight lip treatment" and "overnight moisturizer".
 - The site uses the pouch as the night ritual travel case, though its description says "structured case".
 - Other items on her sheets (robe, candle, journal, vanity tray, claw clip and more) are not on the site: no names or prices have been given.
+
+### Which pictures the site shows (Lorne, Dec 12, 2026)
+- Only Evelina's own product pictures. Old stand-in pictures are not shown: the 12 products that only had those (cuticle oil, lip liner, cheek balm, scrunchies, eye patches, sheet masks, cleanser, gua sha, face mist, beauty box, drawer organizer, cotton towel) are hidden until she sends pictures (`PHOTOGRAPHS` in `lib/data.ts`).
+- "The five" on the site are now the lip treatment, sleep mask, moisturizer, serum and travel case.
+- Shop, cart and group panels use the ivory marble pictures; highlight spots use her styled scenes; the plain cream version is only a further view in the product panel.

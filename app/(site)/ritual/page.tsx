@@ -40,7 +40,7 @@ export default function RitualPage() {
       numeral: "01",
       title: "wash the day off",
       body: "warm water, a gentle cleanse, nothing stripping. the day ends here — on purpose, not by accident.",
-      product: byId("cleanser")!,
+      product: byId("cleanser"), // hidden until it has a photograph
     },
     {
       n: "two",
@@ -67,7 +67,7 @@ export default function RitualPage() {
 
   return (
     <>
-      <PageHero eyebrow="the ritual" title="slow down." accent="on purpose." image={{ src: "/products/cotton-towel.jpg", alt: "turkish cotton towel" }}>
+      <PageHero eyebrow="the ritual" title="slow down." accent="on purpose." image={{ src: "/products/hand-cream/scene.jpg", alt: "overnight hand cream", position: "52% 50%" }}>
         four steps, fifteen minutes, every night. the ritual is the product — the pieces just make it easier to keep.
       </PageHero>
 
@@ -101,22 +101,26 @@ export default function RitualPage() {
               className="relative grid items-center gap-10 lg:grid-cols-2 lg:gap-16"
             >
               <div className={cn("relative z-10", i % 2 === 1 && "lg:order-2")}>
+                {step.product && (
                   <div className="glass lift rounded-[28px] p-3">
                     <div className="zoom-frame overflow-hidden rounded-[20px]">
                       <ProductPhoto product={step.product} className="aspect-square w-full" />
                     </div>
                   </div>
+                )}
               </div>
               <div className={cn("relative z-10", i % 2 === 1 && "lg:order-1")}>
                 <p className="font-subhead text-[18px] italic text-rose-deep">{t("step {n}", { n: t(step.n) })}</p>
                 <h2 className="h-card mt-2 text-charcoal">{t(step.title)}</h2>
                 <p className="mt-4 max-w-md text-[16px] leading-relaxed text-charcoal-soft">{t(step.body)}</p>
-                <p className="mt-6 text-[14px] text-charcoal-soft">
-                  {t("with")}{" "}
-                  <span className="text-burgundy">
-                    {step.product.no} · {t(step.product.name)} · {t(money(step.product.price))}
-                  </span>
-                </p>
+                {step.product && (
+                  <p className="mt-6 text-[14px] text-charcoal-soft">
+                    {t("with")}{" "}
+                    <span className="text-burgundy">
+                      {step.product.no} · {t(step.product.name)} · {t(money(step.product.price))}
+                    </span>
+                  </p>
+                )}
               </div>
             </article>
           ))}

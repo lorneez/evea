@@ -57,7 +57,9 @@ sizes).
 The four main pieces have their own pictures in `art-source/<product>/`, in three colors.
 After changing them run the Swift script (cutouts), then `node scripts/prepare-products.mjs`
 (cards and gallery). The lip treatment, moisturizer and travel case are small tiles cut from a
-contact sheet; replace them with full-size pictures when there are some.
+contact sheet; replace them with full-size pictures when there are some. The serum, eye cream,
+hand cream, hand mirror and face roller have full-size pictures: `art-source/<id>.webp`, plus
+`<id>-scene.webp` for a styled second shot.
 
 ## Verify visually
 

@@ -143,7 +143,13 @@ let tiles: [String: [CGFloat]] = [
   "eye-cream": [1150, 697, 195, 327], "hand-mirror": [1352, 697, 184, 327],
 ]
 func source(_ name: String) -> CIImage? {
-  if let own = find(name) { return own }
+  if let own = find(name) {
+    // small pictures are enlarged before lifting, for a smoother edge
+    let k = max(1, 960 / max(own.extent.width, own.extent.height))
+    let big = atOrigin(own.transformed(by: .init(scaleX: k, y: k), highQualityDownsample: true))
+    // the roller was photographed lying down; in the drawers it stands
+    return name == "face-roller" ? atOrigin(big.oriented(.right)) : big
+  }
   guard let s = sheet, let t = tiles[name] else { return nil }
   return crop(s, t[0], t[1], t[2], t[3])
 }

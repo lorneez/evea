@@ -117,25 +117,12 @@ for (let y = 0; y < D; y++)
   }
 await sharp(await png(wax)).resize(180).webp({ quality: 92 }).toFile(OUT + "wax-seal.webp");
 
-/* ---------- binder clip: off its white ground, plated gold, turned upright ---------- */
-const clip = await raw(sharp(SRC + "binder-clip.webp").flatten({ background: "#fff" }));
-// shadow, body, sheen and glint of polished gold, from dark to light
-const GOLD = [[74, 48, 14], [160, 116, 46], [204, 164, 82], [240, 212, 138], [255, 244, 208]];
-for (let y = 0; y < clip.height; y++)
-  for (let x = 0; x < clip.width; x++) {
-    const i = (y * clip.width + x) * 4;
-    const l = luma(clip.data, i);
-    clip.data[i + 3] = clamp((156 - l) / 30) * 255;
-    // the black enamel is nearly flat, so a soft band of light is laid across it
-    const band = Math.exp(-((((x + y) / (clip.width + clip.height) - 0.62) / 0.07) ** 2)) * 0.22;
-    const t = clamp((l / 150) ** 0.5 * 0.85 + 0.12 + band) * (GOLD.length - 1);
-    const step = Math.min(Math.floor(t), GOLD.length - 2);
-    for (let c = 0; c < 3; c++) clip.data[i + c] = GOLD[step][c] + (GOLD[step + 1][c] - GOLD[step][c]) * (t - step);
-  }
-const upright = await sharp(await png(clip)).rotate(131, { background: clear }).png().toBuffer();
-await sharp(await sharp(upright).trim({ threshold: 20 }).png().toBuffer())
-  .resize({ height: 220 })
-  .webp({ quality: 92 })
+/* ---------- binder clip: a photographed brass one, lifted a little toward gold ---------- */
+await sharp(SRC + "brass-clip.webp")
+  .linear([1.38, 1.24, 0.92, 1], [10, 5, 0, 0])
+  .resize({ height: 300 })
+  .sharpen({ sigma: 0.5 })
+  .webp({ quality: 94 })
   .toFile(OUT + "clip.webp");
 
 /* ---------- leather: crocodile, dyed deep burgundy and made to tile ---------- */

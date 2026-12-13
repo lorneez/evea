@@ -42,12 +42,13 @@
 
 .keepsake-clip, .keepsake-seal { position: absolute; z-index: 2; pointer-events: none; }
 .keepsake-clip {
-  top: -20px;
+  top: -22px;
   left: 50%;
-  height: 92px;
+  height: 90px;
   width: auto;
   translate: -50% 0;
-  filter: drop-shadow(2px 7px 5px rgb(20 0 6 / 0.45));
+  rotate: -3deg;
+  filter: drop-shadow(2px 4px 3px rgb(20 0 6 / 0.45));
 }
 .keepsake-seal {
   top: 6px;
@@ -58,4 +59,5 @@
 }
 @media (max-width: 639px) {
   .keepsake { --lace: 44px; }
+  .keepsake-clip { height: 72px; top: -16px; }
 }

@@ -1,6 +1,6 @@
 // Web pictures for the photographed products, from art-source/<product>/.
 // Run: swift scripts/prepare-art.swift, then node scripts/prepare-products.mjs
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import sharp from "sharp";
 
 const SRC = "art-source/sleep-mask/";
@@ -47,20 +47,61 @@ for (const color of ["burgundy", "ivory", "rose"]) {
 // the default picture used by the collections and the ritual pages
 await (await framed(SRC + "burgundy-angle.webp")).toFile("public/products/sleep-mask.jpg");
 
-// The other three are cut from a contact sheet, about 250 x 200 per tile. That
-// is too tight to carry the backdrop on, so each card stands the lifted product
-// (from public/vanity) on a plain cream sweep like the mask's.
-const PIECES = [
-  // id, cutout key, size it may fill
-  ["lip-treatment", "no-001", { width: 420, height: 430 }],
-  ["moisturizer", "moisturizer", { width: 430, height: 430 }],
-  ["travel-case", "travel-case", { width: 480, height: 430 }],
-];
+/** a square of marble from the clean patch: stretched, or, for a wide shallow
+ *  patch, laid again and again with every other copy turned over, so veins meet */
+async function carry(file, side, region) {
+  const patch = await sharp(file).extract(region).removeAlpha().png().toBuffer();
+  if (region.width < region.height * 2) return sharp(patch).resize(side, side, { fit: "fill" }).png().toBuffer();
+  const band = await sharp(patch).resize({ width: side }).png().toBuffer();
+  const turned = await sharp(band).flip().png().toBuffer();
+  const { height } = await sharp(band).metadata();
+  const rows = [];
+  for (let y = 0, i = 0; y < side; y += height, i++)
+    rows.push({ input: await sharp(i % 2 ? turned : band).extract({ left: 0, top: 0, width: side, height: Math.min(height, side - y) }).png().toBuffer(), left: 0, top: y });
+  return sharp({ create: { width: side, height: side, channels: 3, background: "#e9dbd0" } }).composite(rows).png().toBuffer();
+}
+
+// Every other piece is shown on the marble it was photographed on. Frames on the
+// site crop from square to 4:3 and 4:5, so each card is a square with room round
+// the product: `side` is that square, in the photograph's own pixels, and `clean`
+// is a patch of the same photograph with nothing on it, to carry the marble on.
+async function marble(file, side, clean) {
+  const { width, height } = await sharp(file).metadata();
+  const w = Math.min(width, side);
+  const h = Math.min(height, side);
+  const rim = Math.max(2, Math.round(side * 0.022));
+  const shot = await sharp(file)
+    .extract({ left: Math.floor((width - w) / 2), top: Math.floor((height - h) / 2), width: w, height: h })
+    .ensureAlpha()
+    .png()
+    .toBuffer();
+  const back = await carry(file, side, clean(width, height));
+  // only the edges that meet the added marble are feathered
+  const x = w < side ? rim : -rim * 4;
+  const y = h < side ? rim : -rim * 4;
+  const feather = await sharp(
+    Buffer.from(`<svg width="${w}" height="${h}"><rect x="${x}" y="${y}" width="${w - 2 * x}" height="${h - 2 * y}" fill="#fff"/></svg>`)
+  )
+    .blur(rim / 2)
+    .png()
+    .toBuffer();
+  const soft = await sharp(shot).composite([{ input: feather, blend: "dest-in" }]).png().toBuffer();
+  const flat = await sharp(back)
+    .composite([{ input: soft, left: Math.floor((side - w) / 2), top: Math.floor((side - h) / 2) }])
+    .png()
+    .toBuffer();
+  const enlarged = sharp(flat).resize(1200, 1200);
+  return (side < 600 ? enlarged.sharpen({ sigma: 0.7 }) : enlarged).jpeg({ quality: 88 });
+}
+
+const left = (share) => (width, height) => ({ left: 0, top: 0, width: Math.round(width * share), height });
+const right = (share) => (width, height) => ({ left: Math.round(width * (1 - share)), top: 0, width: Math.round(width * share), height });
+
+// the same piece lifted onto a plain cream sweep: a further view in the product panel
 const sweep = Buffer.from(
   `<svg width="${CW}" height="${CH}"><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d2bca8"/><stop offset=".5" stop-color="#cdb4a1"/><stop offset=".68" stop-color="#d8c1af"/><stop offset="1" stop-color="#dac3b1"/></linearGradient><rect width="${CW}" height="${CH}" fill="url(#g)"/></svg>`
 );
-
-async function card(cutout, box) {
+async function plain(cutout, box) {
   const piece = await sharp(cutout).trim().resize({ ...box, fit: "inside" }).png().toBuffer();
   const { width, height } = await sharp(piece).metadata();
   const top = Math.round((CH - height) / 2);
@@ -75,12 +116,20 @@ async function card(cutout, box) {
     .jpeg({ quality: 90 });
 }
 
-for (const [id, key, box] of PIECES) {
+// cut from a contact sheet, about 250 x 200 each: small, until full files arrive
+// id, square, clean patch, cutout key, size on the plain sweep
+const PIECES = [
+  ["lip-treatment", 268, right(0.2), "no-001", { width: 420, height: 430 }],
+  ["moisturizer", 232, right(0.14), "moisturizer", { width: 430, height: 430 }],
+  ["travel-case", 252, right(0.028), "travel-case", { width: 480, height: 430 }],
+];
+for (const [id, side, clean, key, box] of PIECES) {
   const out = `public/products/${id}/`;
   mkdirSync(out, { recursive: true });
   for (const color of ["burgundy", "ivory", "rose"]) {
+    await (await marble(`art-source/${id}/${color}-front.webp`, side, clean)).toFile(`${out}${color}.jpg`);
     const cut = `public/vanity/${key}${color === "burgundy" ? "" : "--" + color}.png`;
-    await (await card(cut, box)).toFile(`${out}${color}.jpg`);
+    await (await plain(cut, box)).toFile(`${out}${color}-plain.jpg`);
     // the angled and close-up photographs stay whole tiles, only enlarged
     for (const view of ["angle", "detail"]) {
       await sharp(`art-source/${id}/${color}-${view}.webp`)
@@ -90,6 +139,22 @@ for (const [id, key, box] of PIECES) {
         .toFile(`${out}${color}-${view}.jpg`);
     }
   }
-  await (await card(`public/vanity/${key}.png`, box)).toFile(`public/products/${id}.jpg`);
+  await (await marble(`art-source/${id}/burgundy-front.webp`, side, clean)).toFile(`public/products/${id}.jpg`);
+}
+
+// full-size photographs with no color choice; a styled scene is the second view
+const SINGLES = [
+  ["serum", 1260, left(0.33), { width: 300, height: 470 }],
+  ["eye-cream", 1024, left(0.25), { width: 440, height: 430 }],
+  ["hand-cream", 1300, left(0.3), { width: 300, height: 470 }],
+  ["hand-mirror", 1300, left(0.3), { width: 340, height: 470 }],
+  ["face-roller", 1700, (width, height) => ({ left: 0, top: 0, width, height: Math.round(height * 0.2) }), { width: 300, height: 470 }],
+];
+for (const [id, side, clean, box] of SINGLES) {
+  mkdirSync(`public/products/${id}/`, { recursive: true });
+  await (await marble(`art-source/${id}.webp`, side, clean)).toFile(`public/products/${id}.jpg`);
+  await (await plain(`public/vanity/${id}.png`, box)).toFile(`public/products/${id}/plain.jpg`);
+  if (!existsSync(`art-source/${id}-scene.webp`)) continue;
+  await sharp(`art-source/${id}-scene.webp`).resize({ width: 1400 }).jpeg({ quality: 86 }).toFile(`public/products/${id}/scene.jpg`);
 }
 console.log("product pictures written");

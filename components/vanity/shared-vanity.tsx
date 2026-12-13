@@ -1,7 +1,7 @@
 "use client";
 
 import { useT } from "@/components/i18n";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useMemo, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import Vanity from "@/components/vanity/vanity";

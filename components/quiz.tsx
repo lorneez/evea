@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { useT } from "@/components/i18n";
 import { useEffect, useMemo, useState } from "react";
 import ProductPhoto from "@/components/product-photo";
@@ -96,6 +97,7 @@ export default function Quiz() {
     // The answer shifts the room: mesh mood + the wash behind the quiz.
     setMood(QUESTIONS[step].options[i].mood);
     if (next.length < QUESTIONS.length) setStep(step + 1);
+    else track("quiz_complete");
   }
 
   function back() {

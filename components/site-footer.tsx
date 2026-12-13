@@ -1,157 +1,119 @@
 "use client";
 
-import { rich, useT } from "@/components/i18n";
-import Link from "next/link";
-import { useState, type FormEvent } from "react";
-import { useJoin } from "@/components/signup-backend";
+import { useT, useLocale } from "@/components/i18n";
+import { openCookiePreferences } from "@/components/consent";
+import LanguageMenu from "@/components/language-menu";
+import Link from "@/components/link";
+import NewsletterForm from "@/components/newsletter-form";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { useViewer } from "@/components/viewer";
 import Wordmark from "@/components/wordmark";
+import { FOOTER_COLUMNS, LEGAL_LINKS } from "@/lib/footer";
 import { useCatalog } from "@/lib/settings";
-import { useShop } from "@/lib/store";
 
-/** Email-only signup, stored in Convex (see convex/signups.ts). */
-export function SignupForm() {
-  const { signup, email, signedUp } = useShop();
-  const { discountPct, discountCode } = useCatalog();
-  const join = useJoin();
-  const [value, setValue] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
-  const [busy, setBusy] = useState(false);
+/** The sign-on bonus belongs to accounts; the letters need only an email. */
+function Join() {
   const t = useT();
-
-  function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    if (busy) return;
-    setBusy(true);
-    // Server first (it validates and stores the address); the local state, and
-    // with it the bag discount, only updates once the server has said yes.
-    join(value)
-      .then((res) => {
-        const local = res.ok ? signup(value) : res;
-        if (!local.ok) {
-          setError(local.error ?? "something went wrong — try again");
-          return;
-        }
-        setError(null);
-        setDone(true);
-      })
-      .catch(() => setError("couldn't reach the server — try again in a moment"))
-      .finally(() => setBusy(false));
-  }
-
-  if (signedUp && (done || email)) {
-    return (
-      <div className="anim-fade-up paper rounded-md p-6 text-charcoal" role="status">
-        <p className="font-subhead text-[26px] leading-snug">{t("welcome — you’re in.")}</p>
-        <p className="mt-2 text-sm leading-relaxed text-charcoal-soft">
-          {rich(t("your account is {email}. code {code} takes {pct}% off your bag, and it’s already applied at checkout."), {
-            email: <span className="text-charcoal">{email}</span>,
-            code: <span className="font-semibold tracking-[0.12em] text-burgundy">{discountCode}</span>,
-            pct: discountPct,
-          })}
-        </p>
-      </div>
-    );
-  }
+  const viewer = useViewer();
+  const { discountPct, discountCode } = useCatalog();
 
   return (
-    <form onSubmit={onSubmit} noValidate className="w-full">
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <label htmlFor="join-email" className="sr-only">
-          {t("email address")}
-        </label>
-        <Input
-          id="join-email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          inputMode="email"
-          placeholder={t("your email")}
-          value={value}
-          onChange={(e) => {
-            setValue(e.target.value);
-            if (error) setError(null);
-          }}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? "join-error" : undefined}
-          className="sm:flex-1"
-        />
-        <Button type="submit" size="lg" disabled={busy} className="shrink-0">
-          {busy ? t("joining…") : t("claim {pct}% off", { pct: discountPct })}
-        </Button>
+    <div id="join" className="glass grid scroll-mt-24 gap-10 rounded-[36px] p-8 sm:p-14 md:grid-cols-2 md:gap-16">
+      <div>
+        <p className="eyebrow">{t("your account")}</p>
+        {viewer ? (
+          <>
+            <h2 className="h-card mt-4 max-w-md text-charcoal">
+              {viewer.name ? t("welcome, {name}.", { name: viewer.name }) : t("welcome — you’re in.")}
+            </h2>
+            <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-charcoal-soft">
+              {t("code {code} takes {pct}% off your bag, and it’s already applied.", { code: discountCode, pct: discountPct })}
+            </p>
+            <Button asChild size="lg" className="mt-7">
+              <Link href="/account">{t("your account")}</Link>
+            </Button>
+          </>
+        ) : (
+          <>
+            <h2 className="h-card mt-4 max-w-md text-charcoal">{t("take {pct}% off your first ritual.", { pct: discountPct })}</h2>
+            <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-charcoal-soft">
+              {t("create an account with your email and a password. your welcome offer is applied when you sign in.")}
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Button asChild size="lg">
+                <Link href="/signup">{t("create an account")}</Link>
+              </Button>
+              <Link href="/signin" className="link-u py-2 text-[14px] text-burgundy">{t("sign in")}</Link>
+            </div>
+          </>
+        )}
       </div>
-      {error && (
-        <p id="join-error" role="alert" className="mt-3 text-sm text-raspberry">
-          {t(error)}
+      <div className="border-t border-line pt-10 md:border-l md:border-t-0 md:pl-16 md:pt-0">
+        <p className="eyebrow">{t("the ritual edit")}</p>
+        <h2 className="h-card mt-4 text-charcoal">{t("a little care, in your inbox.")}</h2>
+        <p className="mb-7 mt-4 text-[15px] leading-relaxed text-charcoal-soft">
+          {t("join our list for collection updates, thoughtful rituals and news from evéa.")}
         </p>
-      )}
-      <p className="mt-3 text-xs leading-relaxed text-charcoal-soft">
-        {t("email only. no password, no spam — just the discount and the occasional note worth opening.")}
-      </p>
-    </form>
+        <NewsletterForm />
+      </div>
+    </div>
   );
 }
 
-const LINKS = [
-  { href: "/shop", label: "shop" },
-  { href: "/collections", label: "collections" },
-  { href: "/ritual", label: "ritual" },
-  { href: "/about", label: "about" },
-  { href: "/quiz", label: "what’s best for me" },
-  { href: "/cart", label: "your vanity" },
-];
-
 export default function SiteFooter() {
-  const { siteName, discountPct } = useCatalog();
+  const { siteName } = useCatalog();
   const t = useT();
+  const locale = useLocale();
+  const viewer = useViewer();
+  const itemClass = "link-u w-fit py-1.5 text-left text-[14px] leading-snug text-charcoal transition-colors hover:text-burgundy";
+
   return (
     <footer className="relative z-10 overflow-hidden pt-10">
       <div className="page">
-        <div id="join" className="glass grid scroll-mt-24 gap-12 rounded-[36px] p-8 sm:p-14 md:grid-cols-[1.15fr_1fr] md:gap-16">
-          <div>
-            <p className="eyebrow !text-rose-deep">{t("the ritual edit")}</p>
-            <h2 className="h-card mt-4 max-w-md text-charcoal">
-              {t("take {pct}% off your first ritual.", { pct: discountPct })}
-            </h2>
-            <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-charcoal-soft">
-              {t("join with your email. your account is your email — more detail only when you check out.")}
-            </p>
-            <div className="mt-7 max-w-md">
-              <SignupForm />
-            </div>
-          </div>
-          <nav className="grid content-start grid-cols-2 gap-x-6 gap-y-1 md:pl-12" aria-label={t("footer")}>
-            <p className="eyebrow col-span-2 mb-3 !text-rose-deep">{t("explore")}</p>
-            {LINKS.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                className="link-u w-fit py-1.5 font-subhead text-[22px] leading-tight text-charcoal transition-colors hover:text-burgundy"
-              >
-                {t(l.label)}
-              </Link>
-            ))}
-          </nav>
+        <Join />
+
+        <div className="mt-16 grid grid-cols-2 gap-x-6 gap-y-10 border-t border-line pt-12 md:grid-cols-4">
+          {FOOTER_COLUMNS.map((col) => (
+            <nav key={col.title} aria-label={t(col.title)} className="flex flex-col">
+              <p className="eyebrow mb-4">{t(col.title)}</p>
+              {col.links.map((l) => (
+                <Link key={l.href} href={l.href === "/signin" && viewer ? "/account" : l.href} className={itemClass}>
+                  {t(l.href === "/signin" && viewer ? "your account" : l.label)}
+                </Link>
+              ))}
+            </nav>
+          ))}
         </div>
 
         {/* the name, set into the background */}
-        <div aria-hidden="true" className="pointer-events-none mt-10 flex select-none justify-center opacity-30">
+        <div aria-hidden="true" className="pointer-events-none mt-12 flex select-none justify-center opacity-30">
           <Wordmark name={siteName} className="w-full max-w-4xl text-center text-[clamp(6rem,24vw,18rem)] leading-none text-burgundy" />
         </div>
 
-        <div className="relative flex flex-col items-center justify-between gap-3 py-6 text-center text-xs text-charcoal-soft sm:flex-row sm:text-left">
-          <p>{t("the art of taking care.")}</p>
-          <div className="flex items-center gap-5">
-            <p>{t("prices and products are placeholders while the brand takes shape.")}</p>
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new Event("open-control-panel"))}
-              className="link-u px-1 py-1.5 text-[12px] text-burgundy transition-colors hover:border-burgundy/50"
-            >
-              customize
-            </button>
+        <div className="relative border-t border-line py-6 text-xs text-charcoal-soft">
+          <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
+            <nav aria-label={t("legal")} className="flex flex-wrap justify-center gap-x-5 gap-y-1 md:justify-start">
+              {LEGAL_LINKS.map((l) => (
+                <Link key={l.href} href={l.href} className="link-u py-1.5 text-charcoal">{t(l.label)}</Link>
+              ))}
+              <button type="button" onClick={openCookiePreferences} className="link-u py-1.5 text-burgundy">
+                {t("cookie preferences")}
+              </button>
+            </nav>
+            <LanguageMenu locale={locale} label={t("language")} />
+          </div>
+          <div className="mt-4 flex flex-col items-center justify-between gap-2 text-center md:flex-row md:text-left">
+            <p>© {new Date().getFullYear()} {siteName}. {t("all rights reserved.")} {t("the art of taking care.")}</p>
+            <div className="flex flex-wrap items-center justify-center gap-x-5">
+              <p>{t("prices and products are placeholders while the brand takes shape.")}</p>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new Event("open-control-panel"))}
+                className="link-u px-1 py-1.5 text-burgundy"
+              >
+                customize
+              </button>
+            </div>
           </div>
         </div>
       </div>

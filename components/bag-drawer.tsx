@@ -1,7 +1,8 @@
 "use client";
 
 import { useT } from "@/components/i18n";
-import Link from "next/link";
+import { track } from "@/lib/analytics";
+import Link from "@/components/link";
 import { useRef, useState } from "react";
 import ProductPhoto from "@/components/product-photo";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -156,7 +157,10 @@ export default function BagDrawer() {
                 <p className="mt-2 text-[13px] text-burgundy">{t("your order ships free within the U.S.")}</p>
               )}
               <GiftNote total={total} className="mt-3" />
-              <Button className="mt-5 w-full" size="lg" onClick={() => setCheckoutNote(true)}>
+              <Button className="mt-5 w-full" size="lg" onClick={() => {
+                track("checkout_click");
+                setCheckoutNote(true);
+              }}>
                 {t("checkout")}
               </Button>
               <SheetClose asChild>
@@ -174,9 +178,9 @@ export default function BagDrawer() {
               )}
               {!signedUp && (
                 <p className="mt-2 text-center text-sm text-charcoal-soft">
-                  {t("join with your email to take {pct}% off this order.", { pct: discountPct })}{" "}
+                  {t("create an account to take {pct}% off this order.", { pct: discountPct })}{" "}
                   <SheetClose asChild>
-                    <Link href="/#join" className="link-u whitespace-nowrap text-burgundy">
+                    <Link href="/signup" className="link-u whitespace-nowrap text-burgundy">
                       {t("claim it")}
                     </Link>
                   </SheetClose>

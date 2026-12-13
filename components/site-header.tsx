@@ -4,11 +4,13 @@ import { useT } from "@/components/i18n";
 import LanguageMenu from "@/components/language-menu";
 import Wordmark from "@/components/wordmark";
 import type { Locale } from "@/lib/i18n";
-import Link from "next/link";
+import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type PointerEvent, type FocusEvent } from "react";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { FREE_SHIPPING_OVER } from "@/lib/data";
+import { useViewer } from "@/components/viewer";
+import { stripLocale } from "@/lib/i18n";
 import { useCatalog } from "@/lib/settings";
 import { useShop } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -28,7 +30,8 @@ const navLink =
 
 export default function SiteHeader({ locale }: { locale: Locale }) {
   const t = useT();
-  const pathname = usePathname();
+  const pathname = stripLocale(usePathname());
+  const viewer = useViewer();
   const { bagCount, setBagOpen } = useShop();
   const { siteName } = useCatalog();
   const [scrolled, setScrolled] = useState(false);
@@ -132,6 +135,23 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
         <div className="flex items-center justify-end gap-1">
           {side(1)}
           <LanguageMenu locale={locale} label={t("language")} />
+          <Link
+            href={viewer ? "/account" : "/signin"}
+            className="hidden size-11 items-center justify-center rounded-full transition-colors hover:text-burgundy sm:flex"
+            aria-label={viewer ? (viewer.name ? t("your account, {name}", { name: viewer.name }) : t("your account")) : t("sign in")}
+            title={viewer?.name ? t("hello, {name}.", { name: viewer.name }) : undefined}
+          >
+            {viewer?.name ? (
+              <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-full bg-burgundy font-display text-[13px] uppercase text-ivory">
+                {[...viewer.name][0]}
+              </span>
+            ) : (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="3.6" />
+                <path d="M5 20c.8-3.8 3.6-5.6 7-5.6s6.2 1.8 7 5.6" />
+              </svg>
+            )}
+          </Link>
           {bag}
         </div>
       </div>
@@ -155,7 +175,7 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
           </div>
           <SheetDescription className="sr-only">{t("site navigation")}</SheetDescription>
           <nav className="stagger mt-8 flex flex-col" aria-label={t("menu")}>
-            {[{ href: "/", label: "home" }, ...NAV, { href: "/cart", label: "your vanity" }, { href: "/#join", label: "join" }].map((item, i) => (
+            {[{ href: "/", label: "home" }, ...NAV, { href: "/cart", label: "your vanity" }, { href: "/news", label: "newsroom" }, { href: viewer ? "/account" : "/signin", label: viewer ? "your account" : "sign in" }].map((item, i) => (
               <SheetClose asChild key={item.href}>
                 <Link
                   href={item.href}

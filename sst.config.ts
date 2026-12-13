@@ -31,7 +31,13 @@ export default $config({
     const site = new sst.aws.Nextjs("Site", {
       // SST's bundled OpenNext (3.9.x) can't bundle Next 16.5's image optimizer.
       openNextVersion: "4.3.0",
-      environment: { NEXT_PUBLIC_CONVEX_URL: convexUrl, SITE_PASSWORD: sitePassword },
+      environment: {
+        NEXT_PUBLIC_CONVEX_URL: convexUrl,
+        SITE_PASSWORD: sitePassword,
+        // unset = password gate stays up and search engines are told to stay out
+        ...(process.env.SITE_PUBLIC ? { SITE_PUBLIC: process.env.SITE_PUBLIC } : {}),
+        ...(process.env.NEXT_PUBLIC_SITE_URL ? { NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL } : {}),
+      },
     });
     return { url: site.url };
   },

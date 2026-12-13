@@ -1,26 +1,23 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useTransition } from "react";
-import { LOCALE_COOKIE, LOCALES, type Locale } from "@/lib/i18n";
+import { track } from "@/lib/analytics";
+import { LOCALE_COOKIE, localePath, LOCALES, stripLocale, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /** A native select behind a small pill: keyboard and phone pickers come free. */
 export default function LanguageMenu({ locale, label, className }: { locale: Locale; label: string; className?: string }) {
-  const router = useRouter();
-  const [pending, start] = useTransition();
-
-  function choose(next: string) {
+  function choose(next: Locale) {
     document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
-    // re-renders in the new language; the page's state is kept
-    start(() => router.refresh());
+    track("language_change", next);
+    // a full load: the whole document, its lang attribute included, changes
+    const { pathname, search, hash } = window.location;
+    window.location.assign(localePath(next, stripLocale(pathname)) + search + hash);
   }
 
   return (
     <span
       className={cn(
         "relative flex h-10 shrink-0 items-center gap-1 rounded-full px-3 text-[12px] font-medium uppercase text-burgundy focus-within:border-burgundy",
-        pending && "opacity-60",
         className
       )}
     >
@@ -32,7 +29,7 @@ export default function LanguageMenu({ locale, label, className }: { locale: Loc
       <select
         aria-label={label}
         value={locale}
-        onChange={(e) => choose(e.target.value)}
+        onChange={(e) => choose(e.target.value as Locale)}
         className="absolute inset-0 w-full cursor-pointer appearance-none opacity-0"
       >
         {LOCALES.map((l) => (

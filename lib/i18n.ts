@@ -26,3 +26,21 @@ export function translate(dict: Dictionary, text: string, vars?: Vars): string {
   const out = dict[text] ?? text;
   return vars ? out.replace(/\{(\w+)\}/g, (m, key) => String(vars[key] ?? m)) : out;
 }
+
+export const DEFAULT_LOCALE: Locale = "en";
+export const isLocale = (value: string): value is Locale => LOCALES.some((l) => l.id === value);
+
+/** The path without its language prefix: "/es/shop" and "/en/shop" are "/shop". */
+export function stripLocale(path: string): string {
+  const [, first = "", ...rest] = path.split("/");
+  return isLocale(first) ? `/${rest.join("/")}` : path;
+}
+
+/** The address of a page in a language. English has no prefix. Anything that
+ *  isn't a path on this site is returned as it is. */
+export function localePath(locale: Locale, href: string): string {
+  if (!href.startsWith("/") || href.startsWith("//")) return href;
+  const bare = stripLocale(href);
+  if (locale === DEFAULT_LOCALE) return bare;
+  return bare === "/" ? `/${locale}` : /^\/[?#]/.test(bare) ? `/${locale}${bare.slice(1)}` : `/${locale}${bare}`;
+}

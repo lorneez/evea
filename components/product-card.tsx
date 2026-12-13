@@ -1,7 +1,7 @@
 "use client";
 
 import { useT } from "@/components/i18n";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ColorSwatches } from "@/components/color-swatches";
 import ProductDetail from "@/components/product-detail";
 import ProductPhoto from "@/components/product-photo";

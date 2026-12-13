@@ -1,6 +1,8 @@
 "use client";
 
-import { useT } from "@/components/i18n";
+import { useLocale, useT } from "@/components/i18n";
+import { track } from "@/lib/analytics";
+import { localePath } from "@/lib/i18n";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { encodeShare, SHARE_PARAM } from "@/lib/bag";
@@ -9,11 +11,13 @@ import type { BagLine } from "@/lib/store";
 /** A link holding only product ids, colors and quantities. */
 export default function ShareVanity({ lines }: { lines: BagLine[] }) {
   const t = useT();
+  const locale = useLocale();
   const [sent, setSent] = useState<{ url: string; copied: boolean } | null>(null);
   const query = encodeShare(lines.map((l) => ({ id: l.product.id, color: l.color, qty: l.qty })));
 
   async function share() {
-    const url = `${window.location.origin}/cart?${SHARE_PARAM}=${query}`;
+    track("share_vanity");
+    const url = `${window.location.origin}${localePath(locale, "/cart")}?${SHARE_PARAM}=${query}`;
     // the share sheet on touch devices; a copied link everywhere else
     if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
       try {

@@ -1,5 +1,8 @@
 {
   "dependencies": {
+    "@convex-dev/auth": "^2.1.0",
+    "@convex-dev/rate-limiter": "^0.4.3",
+    "@convex-dev/resend": "^0.2.10",
     "@fontsource/bodoni-moda": "^5.3.1",
     "@fontsource/cormorant-garamond": "^5.3.1",
     "@fontsource/inter": "^5.3.1",

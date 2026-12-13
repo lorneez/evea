@@ -14,23 +14,50 @@ taking care."
 - shadcn/ui-style components on Radix primitives
 - Motion is CSS keyframes/transitions only (Framer Motion was removed)
 - Fonts self-hosted via @fontsource (Bodoni Moda, Cormorant Garamond, Inter)
-- Mock catalog and cart (no payments, no auth). The bag is saved in the
-  browser (product id, color, quantity only) and a vanity can be shared as a
+- Mock catalog and cart (no payments). The bag is saved in the browser
+  (product id, color, quantity only) and a vanity can be shared as a
   `/cart?v=…` link
-- Convex: email signup only (`convex/signups.ts`); stores addresses, deduped
-- SST config for AWS hosting (`sst.config.ts`) — not deployed yet
+- Convex: accounts (`@convex-dev/auth`, email + password), newsletter list,
+  consent-gated analytics, newsroom articles, control-panel settings
+- Resend for account email
+- SST config for AWS hosting (`sst.config.ts`). A push to `main` deploys
+  production (`.github/workflows/deploy.yml`)
 
-Deferred to the real-build phase: AWS Cognito auth, Stripe payments, SES email, S3 + CloudFront
-media, Route 53 + Cloudflare DNS.
+Deferred: Stripe payments, S3 media, Route 53 + Cloudflare DNS.
 
 ## Languages
 
-The header menu switches between English (default), Spanish, Korean, Chinese,
-Japanese, French, German, Portuguese and Vietnamese; the choice is kept in a
-`lang` cookie. English text in the code is the lookup key for
-`lib/messages/*.json`, so a changed or new string shows in English until its
-translations are added. The control panel stays in English. Translations have
-not been reviewed by native speakers.
+English (default, no prefix) plus `/es`, `/ko`, `/zh`, `/ja`, `/fr`, `/de`,
+`/pt`, `/vi`. The header menu remembers the choice in a `lang` cookie. English
+text in the code is the lookup key for `lib/messages/*.json`, so a changed or
+new string shows in English until translated. The control panel, newsroom
+studio and policy pages are English only. Translations have not been reviewed
+by native speakers.
+
+## Accounts, data and newsroom
+
+Convex environment variables (`npx convex env set NAME value`, per deployment):
+
+| Name | Purpose |
+|---|---|
+| `SITE_URL` | origin the emailed links open |
+| `RESEND_API_KEY`, `SENDER_EMAIL` | real email; needs a verified domain |
+| `DEV_EMAIL_LOG=1` | dev only: print emails to `npx convex logs`. Never on production |
+| `PANEL_PASSCODE` | control panel |
+
+- Starter stories: `npx convex run news:seed` (skips ones that exist).
+- Editors write at `/news/studio`. Grant the role with
+  `npx convex run users:makeEditor '{"userId":"..."}'`.
+- Analytics is off until accepted; Global Privacy Control and Do Not Track
+  count as "no"; records expire after about 13 months (`convex/crons.ts`).
+- Policy text: `docs/legal/` (originals) and `lib/legal/docs.ts` (what the site
+  shows). Highlighted `[BRACKETS]` still need filling and legal review.
+
+## Search engines
+
+Off by default. Setting `SITE_PUBLIC=1` removes the password gate and allows
+indexing; `NEXT_PUBLIC_SITE_URL` sets canonical and sitemap addresses. **Do not
+set it until the name is legally cleared.**
 
 ## Develop
 
@@ -64,7 +91,8 @@ hand cream, hand mirror and face roller have full-size pictures: `art-source/<id
 ## Verify visually
 
 Run `npm run dev` and click through every route in a real browser at ~1440px
-and ~390px: `/`, `/shop`, `/collections`, `/ritual`, `/about`, `/quiz`, `/cart`.
+and ~390px: `/`, `/shop`, `/collections`, `/ritual`, `/about`, `/quiz`, `/cart`, `/news`,
+`/signup`, `/account`, `/privacy`.
 
 `scripts/*.mjs` are the old headless-screenshot drivers. They hardcode a
 sandbox Chromium path and will not run as-is on another machine.
@@ -79,6 +107,5 @@ sandbox Chromium path and will not run as-is on another machine.
 - No default browser blue/purple on any link or button, in any state.
 - Minimal short copy. No insecurity-selling, fake urgency, or anti-aging
   fear framing. No unsupported claims.
-- Email signup stores the address in Convex (dev deployment for now).
-  Checkout is not connected; the cart is mock.
+- Checkout is not connected; the cart is mock.
 - Mouth tape is research-only — never feature it as a product.

@@ -2,10 +2,13 @@
 
 import { useState, type ReactNode } from "react";
 import { ColorSwatches } from "@/components/color-swatches";
+import ConceptNote from "@/components/concept-note";
+import Link from "@/components/link";
 import { useT } from "@/components/i18n";
 import ProductPhoto from "@/components/product-photo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { track } from "@/lib/analytics";
 import { money, type Product } from "@/lib/data";
 import { useShop } from "@/lib/store";
 
@@ -23,7 +26,13 @@ export default function ProductDetail({ product, trigger }: { product: Product; 
   const shots = shade ? product.shots?.[shade] : product.gallery;
 
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
+    <Sheet
+      open={open}
+      onOpenChange={(next) => {
+        if (next) track("product_view", product.id);
+        setOpen(next);
+      }}
+    >
       <SheetTrigger asChild>{trigger}</SheetTrigger>
       <SheetContent side="detail">
         <SheetClose
@@ -68,6 +77,12 @@ export default function ProductDetail({ product, trigger }: { product: Product; 
             {t(product.detail)}
           </SheetDescription>
           <ColorSwatches product={product} className="mt-5 -ml-1.5" />
+          <ConceptNote className="mt-4" />
+          {!product.id.includes("collection") && product.id !== "night-edit" && (
+            <Link href={`/shop/${product.id}`} className="link-u mt-3 w-fit py-1 text-[13px] text-burgundy">
+              {t("see the full page")} →
+            </Link>
+          )}
           <div className="mt-8 flex items-center justify-between gap-5">
             <p className="font-display text-[28px] leading-none text-charcoal tabular-nums">{t(money(product.price))}</p>
             <Button

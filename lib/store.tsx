@@ -9,6 +9,8 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { useViewer } from "@/components/viewer";
+import { track } from "@/lib/analytics";
 import { lineKey, MAX_QTY, parseBag, readBag, subscribeBag, updateBag, type SavedLine } from "@/lib/bag";
 import type { ColorId, Product } from "@/lib/data";
 import { useCatalog } from "@/lib/settings";
@@ -35,8 +37,6 @@ type ShopState = {
   total: number;
   email: string | null;
   signedUp: boolean;
-  signup: (email: string) => { ok: boolean; error?: string };
-  signOut: () => void;
   justAdded: string | null;
   /** Ambient mood the mesh background + interactive moments respond to. Front-end only. */
   mood: MeshMood;
@@ -62,7 +62,8 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const { lines: saved, picked } = useMemo(() => parseBag(raw), [raw]);
   const lines = useMemo(() => resolveLines(saved, byId), [saved, byId]);
   const [bagOpen, setBagOpen] = useState(false);
-  const [email, setEmail] = useState<string | null>(null);
+  const viewer = useViewer();
+  const email = viewer?.email ?? null;
   const [justAdded, setJustAdded] = useState<string | null>(null);
   const [mood, setMood] = useState<MeshMood>("calm");
   const pick = useCallback(
@@ -79,6 +80,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
         ? bag.lines.map((l) => (lineKey(l.id, l.color) === key ? { ...l, qty: Math.min(l.qty + qty, MAX_QTY) } : l))
         : [...bag.lines, { id: product.id, color, qty }],
     }));
+    track("add_to_bag", product.id);
     setJustAdded(product.id);
     window.setTimeout(() => setJustAdded((cur) => (cur === product.id ? null : cur)), 1600);
   }, [picked]);
@@ -93,20 +95,10 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
-  const removeFromBag = useCallback((key: string) => setQty(key, 0), [setQty]);
-
-  const signup = useCallback((raw: string) => {
-    const value = raw.trim().toLowerCase();
-    if (!value) return { ok: false, error: `add your email to claim ${discountPct}% off` };
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) {
-      return { ok: false, error: "that email doesn't look quite right — try again" };
-    }
-    // Simulated only: no backend, no network calls. The account is the email.
-    setEmail(value);
-    return { ok: true };
-  }, [discountPct]);
-
-  const signOut = useCallback(() => setEmail(null), []);
+  const removeFromBag = useCallback((key: string) => {
+    track("remove_from_bag", key.split(":")[0]);
+    setQty(key, 0);
+  }, [setQty]);
 
   const bagCount = useMemo(() => lines.reduce((s, l) => s + l.qty, 0), [lines]);
   const subtotal = useMemo(
@@ -114,8 +106,8 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     [lines]
   );
   const discount = useMemo(
-    () => (email ? Math.round(subtotal * discountPct) / 100 : 0),
-    [email, subtotal, discountPct]
+    () => (viewer ? Math.round(subtotal * discountPct) / 100 : 0),
+    [viewer, subtotal, discountPct]
   );
   const total = subtotal - discount;
 
@@ -133,9 +125,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     discount,
     total,
     email,
-    signedUp: email !== null,
-    signup,
-    signOut,
+    signedUp: viewer !== null,
     justAdded,
     mood,
     setMood,

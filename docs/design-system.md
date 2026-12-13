@@ -21,6 +21,8 @@ Brand values come from `evelina_business_vision.md`, which wins on conflict.
 
 ## Rules
 
+- Large burgundy surfaces use the leather (`leather`, `leather-strip`); buttons
+  and badges stay smooth, and light backgrounds stay as they are.
 - Ivory leads, burgundy is the accent. Raspberry is for seasonal campaigns and
   form errors only.
 - One primary button per view; other actions are text links.

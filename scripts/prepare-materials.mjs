@@ -138,18 +138,28 @@ await sharp(await sharp(upright).trim({ threshold: 20 }).png().toBuffer())
   .webp({ quality: 92 })
   .toFile(OUT + "clip.webp");
 
-/* ---------- leather: the grain lit from one side, in deep burgundy ---------- */
-const normal = await raw(sharp(SRC + "leather-normal.jpg").resize(800, 800));
-const lit = Buffer.alloc(800 * 800 * 3);
-for (let p = 0; p < 800 * 800; p++) {
-  const nx = normal.data[p * 4] / 127.5 - 1;
-  const ny = normal.data[p * 4 + 1] / 127.5 - 1;
-  const shade = clamp(1 + (-nx + ny) * 1.5, 0.45, 2);
-  const gloss = Math.max(0, -nx + ny) ** 2 * 60;
-  lit[p * 3] = clamp(84 * shade + gloss, 0, 255);
-  lit[p * 3 + 1] = clamp(13 * shade + gloss * 0.6, 0, 255);
-  lit[p * 3 + 2] = clamp(34 * shade + gloss * 0.7, 0, 255);
-}
-await sharp(lit, { raw: { width: 800, height: 800, channels: 3 } }).jpeg({ quality: 80 }).toFile(OUT + "leather.jpg");
+/* ---------- leather: crocodile, dyed deep burgundy and made to tile ---------- */
+const photo = () => sharp(SRC + "croc-leather.webp").resize(1024).greyscale();
+const hide = await photo().raw().toBuffer({ resolveWithObject: true });
+// the photograph is lit more on one side: dividing by its own blur levels it, so repeats don't show
+const light = await photo().blur(70).raw().toBuffer();
+const { width: HW, height: HH } = hide.info;
+const ch = hide.info.channels;
+const SEAM = 90; // the far edge is faded over the near one, so repeats meet cleanly
+const TW = HW - SEAM;
+const TH = HH - SEAM;
+const grey = (x, y) => clamp((hide.data[(y * HW + x) * ch] / Math.max(20, light[(y * HW + x) * ch])) * 128, 0, 255);
+const across = (x, y) => (x < SEAM ? grey(x, y) * (x / SEAM) + grey(x + TW, y) * (1 - x / SEAM) : grey(x, y));
+// crease, hide and the light on each scale, from dark to light
+const DYE = [[34, 0, 11], [66, 7, 25], [90, 15, 38], [112, 28, 52], [140, 52, 76]];
+const lit = Buffer.alloc(TW * TH * 3);
+for (let y = 0; y < TH; y++)
+  for (let x = 0; x < TW; x++) {
+    const v = y < SEAM ? across(x, y) * (y / SEAM) + across(x, y + TH) * (1 - y / SEAM) : across(x, y);
+    const t = clamp(v / 255) * (DYE.length - 1);
+    const step = Math.min(Math.floor(t), DYE.length - 2);
+    for (let c = 0; c < 3; c++) lit[(y * TW + x) * 3 + c] = DYE[step][c] + (DYE[step + 1][c] - DYE[step][c]) * (t - step);
+  }
+await sharp(lit, { raw: { width: TW, height: TH, channels: 3 } }).jpeg({ quality: 78 }).toFile(OUT + "leather.jpg");
 
 console.log("materials written");

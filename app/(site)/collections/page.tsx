@@ -32,7 +32,7 @@ function CollectionCard({
       className={cn(
         "lift relative flex h-full flex-col overflow-hidden rounded-lg p-6 sm:p-9",
         featured
-          ? "lacquer text-ivory shadow-lift"
+          ? "leather text-ivory"
           : "paper"
       )}
     >

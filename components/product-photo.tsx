@@ -2,7 +2,7 @@
 
 import { useT } from "@/components/i18n";
 import { cutoutSrc } from "@/components/color-swatches";
-import type { ColorId, Product } from "@/lib/data";
+import { COLORS, type ColorId, type Product } from "@/lib/data";
 import { useShop } from "@/lib/store";
 
 /**
@@ -26,11 +26,14 @@ export default function ProductPhoto({
   const t = useT();
   const shade = color ?? picked[product.id] ?? product.colors?.[0];
   const recolored = shade && shade !== product.colors?.[0];
+  const shot = shade && product.shots?.[shade]?.[0];
   if (product.photos && product.photos.length > 0) {
     return (
       <div
         className={`grid ${product.photos.length === 1 ? "grid-cols-1" : "grid-cols-2"} overflow-hidden bg-ivory-deep ${className}`}
         role="img"
+        // equal rows: otherwise tall pictures stretch them past the frame and get cut off
+        style={{ gridTemplateRows: `repeat(${Math.ceil(product.photos.length / (product.photos.length === 1 ? 1 : 2))}, minmax(0, 1fr))` }}
         aria-label={
           product.photos.length === 4
             ? `${t(product.name)} — ${t("the four night ritual pieces")}`
@@ -43,11 +46,18 @@ export default function ProductPhoto({
             src={src}
             alt=""
             loading={eager ? "eager" : "lazy"}
-            className={`h-full w-full object-cover ${
+            className={`h-full min-h-0 w-full object-cover ${
               product.photos!.length === 3 && i === 2 ? "col-span-2" : ""
             }`}
           />
         ))}
+      </div>
+    );
+  }
+  if (shot) {
+    return (
+      <div className={`overflow-hidden bg-ivory-deep ${className}`}>
+        <img src={shot} alt={`${t(product.name)}, ${t(COLORS[shade].name)}`} loading={eager ? "eager" : "lazy"} className="h-full w-full object-cover" />
       </div>
     );
   }

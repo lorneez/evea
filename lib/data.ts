@@ -10,6 +10,9 @@ export type ColorId = keyof typeof COLORS;
 const DARK_FIRST: ColorId[] = ["burgundy", "ivory", "blush", "rose", "charcoal"];
 
 /** The five that lead; everything else branches out from them. */
+const maskShots = (color: string) =>
+  ["", "-front", "-detail"].map((view) => `/products/sleep-mask/${color}${view}.jpg`);
+
 export const FEATURED = ["no-001", "sleep-mask", "eye-patches", "serum", "face-mist"];
 
 export type Product = {
@@ -29,6 +32,8 @@ export type Product = {
   art?: string;
   /** Color choices; the first is the one photographed. */
   colors?: ColorId[];
+  /** photographs of each color; the first is the card picture */
+  shots?: Partial<Record<ColorId, string[]>>;
 };
 
 export const PRODUCTS: Product[] = [
@@ -62,7 +67,13 @@ export const PRODUCTS: Product[] = [
     detail:
       "mulberry silk, cut wide, with a strap that stays put. darkness is the cheapest luxury there is — this is the good version of it.",
     photo: "/products/sleep-mask.jpg",
-    colors: DARK_FIRST,
+    // only the colors that have been photographed
+    colors: ["burgundy", "ivory", "rose"],
+    shots: {
+      burgundy: maskShots("burgundy"),
+      ivory: maskShots("ivory"),
+      rose: maskShots("rose"),
+    },
   },
   {
     id: "travel-case",

@@ -148,14 +148,24 @@ func source(_ name: String) -> CIImage? {
   return crop(s, t[0], t[1], t[2], t[3])
 }
 
-// the four existing photographs
-let photos = ["no-001": "lip-treatment", "moisturizer": "moisturizer", "sleep-mask": "sleep-mask", "travel-case": "travel-case"]
+// the four existing photographs (the sleep mask has its own flat shot per color)
+let photos = ["no-001": "lip-treatment", "moisturizer": "moisturizer", "travel-case": "travel-case"]
 var cuts: [String: CIImage] = [:]
 for (id, file) in photos {
   cuts[id] = try cutout(load("public/products/\(file).jpg")!)
 }
+cuts["sleep-mask"] = try cutout(load("art-source/sleep-mask/burgundy-front.webp")!)
 for (id, img) in cuts {
   try emit(id, img)
+}
+// photographed colors, on the same canvas size as the burgundy one
+for name in ["ivory", "rose"] {
+  let cut = fit(try cutout(load("art-source/sleep-mask/\(name)-front.webp")!), 800)
+  let w = CGFloat(manifest["sleep-mask"]!["w"]!), h = CGFloat(manifest["sleep-mask"]!["h"]!)
+  let base = fit(cuts["sleep-mask"]!, 800).extent
+  let sized = cut.transformed(by: .init(scaleX: base.width / cut.extent.width, y: base.height / cut.extent.height), highQualityDownsample: true)
+  let placed = atOrigin(sized).transformed(by: .init(translationX: (w - base.width) / 2, y: (h - base.height) / 2))
+  try png(placed.composited(over: CIImage(color: .clear).cropped(to: CGRect(x: 0, y: 0, width: w, height: h))), "\(out)/sleep-mask--\(name).png")
 }
 // the night edit: the four pieces standing together
 do {
@@ -166,7 +176,7 @@ do {
       .transformed(by: .init(translationX: x, y: y))
   }
   let group = place("moisturizer", 270, 40, 0)
-    .composited(over: place("sleep-mask", 250, 300, 10))
+    .composited(over: place("sleep-mask", 180, 300, 10))
     .composited(over: place("no-001", 560, 250, 170))
     .composited(over: place("travel-case", 640, 330, 180))
   try emit("night-edit", atOrigin(group))
@@ -228,7 +238,7 @@ func dye(_ i: CIImage, _ to: (Double, Double, Double), keepMetal: Bool) -> CIIma
   return CIImage(bitmapData: Data(px), bytesPerRow: w * 4, size: CGSize(width: w, height: h), format: .RGBA8, colorSpace: srgb)
 }
 // only plain single-material pieces can be dyed convincingly
-let colored = ["travel-case": "burgundy", "sleep-mask": "burgundy"]
+let colored = ["travel-case": "burgundy"]
 for (id, own) in colored {
   guard let base = load("\(out)/\(id).png") else { continue }
   for (name, rgb) in shades where name != own {

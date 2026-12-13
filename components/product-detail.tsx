@@ -16,8 +16,11 @@ import { useShop } from "@/lib/store";
  */
 export default function ProductDetail({ product, trigger }: { product: Product; trigger: ReactNode }) {
   const t = useT();
-  const { addToBag, setBagOpen, justAdded } = useShop();
+  const { addToBag, setBagOpen, justAdded, picked } = useShop();
   const [open, setOpen] = useState(false);
+  const [view, setView] = useState(0);
+  const shade = picked[product.id] ?? product.colors?.[0];
+  const shots = shade ? product.shots?.[shade] : undefined;
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -29,7 +32,29 @@ export default function ProductDetail({ product, trigger }: { product: Product; 
         >
           ×
         </SheetClose>
-        <ProductPhoto product={product} eager className="aspect-[4/3] w-full shrink-0 sm:aspect-square" />
+        {shots ? (
+          <div className="relative shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element -- served from public/ */}
+            <img src={shots[view]} alt={t(product.name)} className="aspect-[4/3] w-full object-cover sm:aspect-square" />
+            <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2">
+              {shots.map((src, i) => (
+                <button
+                  key={src}
+                  type="button"
+                  aria-label={`${t(product.name)} ${i + 1}/${shots.length}`}
+                  aria-pressed={i === view}
+                  onClick={() => setView(i)}
+                  className="size-14 overflow-hidden rounded-md border-2 border-white/80 shadow-md aria-pressed:border-burgundy"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={src} alt="" className="h-full w-full object-cover" />
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <ProductPhoto product={product} eager className="aspect-[4/3] w-full shrink-0 sm:aspect-square" />
+        )}
         <div className="flex flex-col p-6 sm:p-10">
           <p className="eyebrow">{t(product.no)}</p>
           <SheetTitle className="h-card mt-3 text-charcoal">{t(product.name)}</SheetTitle>

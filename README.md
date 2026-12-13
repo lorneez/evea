@@ -54,6 +54,9 @@ Originals are in `art-source/brand/`. `node scripts/prepare-brand.mjs` rebuilds
 the favicon, app icons, link previews and `public/brand/` (logos and social
 sizes).
 
+The sleep mask has its own photographs in `art-source/sleep-mask/`; run
+`node scripts/prepare-sleep-mask.mjs` before the Swift script after changing them.
+
 ## Verify visually
 
 Run `npm run dev` and click through every route in a real browser at ~1440px

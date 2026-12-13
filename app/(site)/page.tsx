@@ -156,7 +156,7 @@ export default function Home() {
 
       {/* ---------- the night edit ---------- */}
       <section className="page">
-        <Reveal className="lacquer grid items-center gap-12 rounded-[36px] p-8 sm:p-14 lg:grid-cols-2 lg:gap-20">
+        <Reveal className="leather grid items-center gap-12 rounded-[36px] p-8 sm:p-14 lg:grid-cols-2 lg:gap-20">
           <div>
             <p className="eyebrow !text-rose">{t("the whole ritual")}</p>
             <h2 className="h-section mt-4 !text-ivory">{t("the night edit")}</h2>

@@ -92,7 +92,7 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
 
   return (
     <>
-    <p className="relative z-10 bg-burgundy px-4 py-2 text-center text-[11px] tracking-[0.16em] text-ivory uppercase">
+    <p className="leather-strip relative z-10 px-4 py-2 text-center text-[11px] tracking-[0.16em] text-ivory uppercase">
       {t("free U.S. shipping on orders over ${n}", { n: FREE_SHIPPING_OVER })}
     </p>
     <header className="sticky top-0 z-[var(--z-header)] px-3 pt-3 sm:px-5">

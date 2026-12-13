@@ -1,13 +1,16 @@
 /* ---------- keepsakes: real leather, lace, paper, wax and a clip ---------- */
 
-/* the surface they are laid out on */
+/* large burgundy surfaces are leather; small controls stay smooth */
 .leather {
   background:
     radial-gradient(90% 70% at 30% 0%, rgb(255 214 214 / 0.14), transparent 60%),
     radial-gradient(120% 100% at 50% 50%, transparent 55%, rgb(20 0 6 / 0.55)),
-    url("/materials/leather.jpg") 0 0 / 400px;
+    url("/materials/leather.jpg") 0 0 / 620px;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 40px 70px -40px rgb(48 10 20 / 0.7);
 }
+
+/* the same hide on a thin band, without the panel's vignette and depth */
+.leather-strip { background: url("/materials/leather.jpg") 0 0 / 360px; }
 
 .keepsake {
   --lace: 66px;

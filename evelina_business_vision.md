@@ -302,3 +302,6 @@ GPT-generated artwork: a script "evéa" wordmark, an interlaced "ev" monogram, a
 - The artwork's burgundy is `#5A0214`, deeper than the palette's `#7B1E3A`. It is kept as supplied.
 - A logo does not clear the name: §8 still applies. No vector (SVG) originals exist yet.
 
+
+### Sleep mask concept (supplied Dec 12, 2026)
+Evelina is generating variations of each product; this is the first one in use. Silk mask with "evéa" embroidered, in burgundy, ivory and rose (her files call them bordeaux, crème, rose poudré; the site keeps its plain color names). Status in her manifest: **unverified design concept**, not a manufactured or tested product. The embroidered lettering differs from the logo files.
